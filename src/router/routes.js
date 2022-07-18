@@ -1,10 +1,13 @@
 const routes = [
   {
-    path: "/",
-    name: "home",
-    component: () => import("@/views/HomeView"),
-    meta: { title: "home" },
+    path: '/',
+    redirect: '/scene',
   },
-];
+  {
+    path: '/scene',
+    name: 'Scene',
+    component: () => import('@/views/Scene'),
+  },
+]
 
-export default routes;
+export default routes

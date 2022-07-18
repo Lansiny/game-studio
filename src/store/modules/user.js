@@ -5,7 +5,7 @@ const state = {
   // email: '',
   // username: '',
   // isLogin: false
-};
+}
 
 const mutations = {
   // SET_USER: (state, data) => {
@@ -15,7 +15,7 @@ const mutations = {
   // SET_LOGIN_STATUS: (state, data) => {
   //   state.isLogin = data
   // }
-};
+}
 
 const actions = {
   // async getInfo({ commit }) {
@@ -53,11 +53,11 @@ const actions = {
   //   logout()
   //   commit('SET_LOGIN_STATUS', false)
   // }
-};
+}
 
 export default {
   namespaced: true,
   state,
   mutations,
   actions,
-};
+}

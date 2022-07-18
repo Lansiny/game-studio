@@ -1,5 +1,5 @@
-import { createStore } from "vuex";
-import modules from "./modules";
-import getters from "./getters";
+import { createStore } from 'vuex'
+import modules from './modules'
+import getters from './getters'
 
-export default createStore({ modules, getters });
+export default createStore({ modules, getters })

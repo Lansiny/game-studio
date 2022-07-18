@@ -1,21 +1,22 @@
-import { createApp } from "vue";
+import { createApp } from "vue"
 
-import App from "@/App.vue";
-import store from "@/store";
-import router from "@/router";
+import App from "@/App.vue"
 
-import "normalize.css/normalize.css";
+import store from "@/store"
+import router from "@/router"
 
-import { getPageTitle } from "@/utils/page_title";
+import ElementPlus from "element-plus"
+import locale from "element-plus/lib/locale/lang/zh-cn"
+import * as ElementPlusIconsVue from "@element-plus/icons-vue"
+// import "element-plus/dist/index.css";
+import "@/assets/public.css"
+import "@/assets/theme.css"
 
-import installElementPlus from "@/plugins/element";
-import installSvg from "@/plugins/svg";
+const app = createApp(App)
+app.use(ElementPlus, { locale })
 
-router.beforeEach(async (to) => {
-  document.title = getPageTitle(to.meta.title);
-});
+for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
+  app.component(key, component)
+}
 
-const app = createApp(App);
-installElementPlus(app);
-installSvg(app);
-app.use(store).use(router).mount("#app");
+app.use(store).use(router).mount("#app")
