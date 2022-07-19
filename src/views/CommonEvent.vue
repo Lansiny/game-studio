@@ -1,6 +1,6 @@
 <template>
   <div>
-    <Main></Main>
+    <Main active-index="/CommonEvent"> CommonEvent </Main>
   </div>
 </template>
 

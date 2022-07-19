@@ -1,13 +1,13 @@
 <template>
   <div>
-    <Main></Main>
+    <Main active-index="/Generation"> Generation </Main>
   </div>
 </template>
 
 <script>
 import Main from '@/layout/Main.vue'
 export default {
-  name: 'ConfigSystem',
+  name: 'Generation',
   components: { Main },
   data() {
     return {}

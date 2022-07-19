@@ -9505,7 +9505,7 @@
   --el-menu-item-font-size: var(--el-font-size-base);
   --el-menu-item-hover-fill: var(--el-color-primary-light-9);
   --el-menu-border-color: var(--el-border-color);
-  --el-menu-base-level-padding: 20px;
+  --el-menu-base-level-padding: 6px;
   --el-menu-level-padding: 20px;
   --el-menu-icon-width: 24px;
   --el-menu-icon-transform-closed: none;

@@ -1,13 +1,17 @@
 <template>
   <div>
-    <Main></Main>
+    <Main active-index="/DB">
+      <el-affix :offset="0">
+        <!-- <el-button type="primary">Offset top 120px</el-button> -->
+      </el-affix>
+    </Main>
   </div>
 </template>
 
 <script>
 import Main from '@/layout/Main.vue'
 export default {
-  name: 'ConfigGeneration',
+  name: 'Database',
   components: { Main },
   data() {
     return {}

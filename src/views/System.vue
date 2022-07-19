@@ -1,13 +1,13 @@
 <template>
   <div>
-    <Main></Main>
+    <Main active-index="/System"> System </Main>
   </div>
 </template>
 
 <script>
 import Main from '@/layout/Main.vue'
 export default {
-  name: 'Database',
+  name: 'System',
   components: { Main },
   data() {
     return {}

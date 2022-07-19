@@ -1,6 +1,8 @@
 <template>
   <div>
-    <Main></Main>
+    <Main active-index="/Tile">
+      Tile
+    </Main>
   </div>
 </template>
 

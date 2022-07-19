@@ -1,13 +1,13 @@
 <template>
   <div>
-    <Main></Main>
+    <Main active-index="/Settings"> Settings </Main>
   </div>
 </template>
 
 <script>
 import Main from '@/layout/Main.vue'
 export default {
-  name: 'ConfigDisplay',
+  name: 'Settings',
   components: { Main },
   data() {
     return {}
