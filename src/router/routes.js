@@ -1,12 +1,12 @@
 const routes = [
   {
     path: '/',
-    redirect: '/Loading',
+    redirect: '/Project',
   },
   {
-    path: '/Loading',
-    name: 'Loading',
-    component: () => import('@/views/Loading.vue'),
+    path: '/Project',
+    name: 'Project',
+    component: () => import('@/views/Project.vue'),
   },
   {
     path: '/Scene',
@@ -14,9 +14,9 @@ const routes = [
     component: () => import('@/views/Scene.vue'),
   },
   {
-    path: '/DB',
-    name: 'DB',
-    component: () => import('@/views/DB.vue'),
+    path: '/Database',
+    name: 'Database',
+    component: () => import('@/views/Database.vue'),
   },
   {
     path: '/CommonEvent',

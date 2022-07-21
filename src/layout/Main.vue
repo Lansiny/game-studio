@@ -7,7 +7,7 @@
             <el-icon><MapLocation /></el-icon>
             <template #title>场景</template>
           </el-menu-item>
-          <el-menu-item index="/DB">
+          <el-menu-item index="/Database">
             <el-icon><Coin /></el-icon>
             <template #title>数据库</template>
           </el-menu-item>

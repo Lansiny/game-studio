@@ -2,6 +2,9 @@
   "name": "game_studio",
   "version": "0.0.1",
   "private": true,
+  "description": "一个简单的RPG游戏编辑器",
+  "author": "愿不觉",
+  "main": "background.js",
   "scripts": {
     "serve": "vue-cli-service serve",
     "build": "vue-cli-service build",
@@ -11,7 +14,6 @@
     "postinstall": "electron-builder install-app-deps",
     "postuninstall": "electron-builder install-app-deps"
   },
-  "main": "background.js",
   "dependencies": {
     "@element-plus/icons-vue": "^2.0.6",
     "core-js": "^3.8.3",
