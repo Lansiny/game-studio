@@ -1,13 +1,13 @@
 import { createRouter, createWebHashHistory } from "vue-router"
 import routes from "./routes"
-import setting from "@/settings"
+import project from '@/project'
 const router = createRouter({
   history: createWebHashHistory(),
   routes,
 })
 
 router.beforeEach(async to => {
-  document.title = setting.title
+  document.title = project.title
 })
 
 export default router

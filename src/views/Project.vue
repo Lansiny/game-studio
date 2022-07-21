@@ -11,11 +11,24 @@
 
 <script>
 import Menu from '@/layout/Menu.vue'
+// import project from '@/project'
+// const fs = window.require('fs')
 export default {
   name: 'Project',
   components: { Menu },
   data() {
     return {}
+  },
+  mounted() {
+    // let database = fs.readFileSync(project.dataPath, 'utf-8')
+    // console.log(database)
+    // if (!dataList) {
+    //   const database = JSON.parse(fs.readFileSync(project.dataPath, 'utf-8'))
+    //   dataList = database.dataList
+    // } else {
+    //   dataList = JSON.parse(dataList)
+    // }
+    // this.dataList = dataList
   },
   methods: {},
 }
