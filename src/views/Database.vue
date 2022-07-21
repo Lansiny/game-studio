@@ -300,7 +300,7 @@
                         attrObj.valueType === 'Select' &&
                         valueSelectObj.selectType === 'Manual'
                       "
-                      label="设置选项"
+                      label="选项列表"
                     >
                       <ul class="attr-option-list">
                         <li
@@ -318,7 +318,34 @@
                         </li>
                       </ul>
                     </el-form-item>
-
+                    <el-form-item
+                      v-show="
+                        !isTypeDefineMode &&
+                        attrObj.valueType === 'Select' &&
+                        valueSelectObj.selectType === 'Manual'
+                      "
+                      label="选项命名"
+                    >
+                      <el-input
+                        v-model="valueSelectObj.options[selectAttrOptionIndex]"
+                        :style="{ width: '250px' }"
+                      />
+                    </el-form-item>
+                    <el-form-item
+                      v-show="
+                        !isTypeDefineMode &&
+                        attrObj.valueType === 'Select' &&
+                        valueSelectObj.selectType === 'Manual'
+                      "
+                      label="选项操作"
+                    >
+                      <el-button-group>
+                        <el-button>插入</el-button>
+                        <el-button>删除</el-button>
+                        <el-button>上移</el-button>
+                        <el-button>下移</el-button>
+                      </el-button-group>
+                    </el-form-item>
                     <!-- Select-Path -->
                     <el-form-item
                       v-show="
@@ -398,12 +425,7 @@ export default {
                 assetsPath: '',
                 typeIndex: 0,
                 optionDefaultIndex: 0,
-                options: [
-                  {
-                    optionName: '',
-                    optionValue: 0,
-                  },
-                ],
+                options: ['无'],
               },
             },
           },
@@ -542,6 +564,7 @@ export default {
   border: 1px solid #eaedf1;
   width: 250px;
   height: 200px;
+  border-radius: 4px;
   li {
     font-family: '宋体';
     padding: 0;
