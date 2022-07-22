@@ -15,7 +15,7 @@
                     <div class="card-header">
                       <span class="card-hearder-label">数据类</span>
                       <div class="card-hearder-btn">
-                        <Button @click="changeLimitOfType">更改上限</Button>
+                        <Button @click="onChangeLimitBtn('数据类')">更改上限</Button>
                       </div>
                     </div>
                   </template>
@@ -25,6 +25,7 @@
                       :key="'type' + index"
                       :class="{ 'li-active': selectTypeIndex === index }"
                       :index="'type' + index"
+                      :title="type.typeDesc"
                       @click="selectType(index)"
                     >
                       <span class="label-list-id">{{ index + '&emsp;' }}</span>
@@ -43,7 +44,7 @@
                     <div class="card-header">
                       <span class="card-hearder-label">数据项</span>
                       <div class="card-hearder-btn">
-                        <Button @click="changeLimitOfItem">更改上限</Button>
+                        <Button @click="onChangeLimitBtn('数据项')">更改上限</Button>
                       </div>
                     </div>
                   </template>
@@ -83,7 +84,7 @@
                     <div class="card-header">
                       <span class="card-hearder-label">属性</span>
                       <div class="card-hearder-btn">
-                        <Button @click="changeLimitOfAttr">更改上限</Button>
+                        <Button @click="onChangeLimitBtn('属性')">更改上限</Button>
                       </div>
                     </div>
                   </template>
@@ -93,6 +94,7 @@
                       :key="'attr' + index"
                       :class="{ 'li-active': selectAttrIndex === index }"
                       :index="'attr' + index"
+                      :title="attr.attrDesc"
                       @click="selectAttr(index)"
                     >
                       <span class="label-list-id">{{ index + '&emsp;' }}</span>
@@ -122,7 +124,7 @@
                       </div>
                     </div>
                   </template>
-                  <el-form :model="attrObj" label-width="120px">
+                  <el-form :model="dataList[selectTypeIndex]" label-width="120px">
                     <!-- 类型定义 -->
                     <!-- 类型名称 -->
                     <el-form-item v-show="isTypeDefineMode" label="类型名称">
@@ -140,10 +142,10 @@
                         :autosize="{ minRows: 2, maxRows: 6 }"
                       />
                     </el-form-item>
-                    <!-- 数据项创建 -->
+                    <!-- 数据项命名 -->
                     <el-form-item v-show="isTypeDefineMode" label="数据项命名">
                       <el-select
-                        v-model="attrObj.namingType"
+                        v-model="dataList[selectTypeIndex].namingType"
                         placeholder="选择创建方式"
                         :style="{ width: '150px' }"
                       >
@@ -151,8 +153,8 @@
                         <el-option label="引用数据" value="Quote" />
                       </el-select>
                       <el-input
-                        v-show="attrObj.namingType === 'Quote'"
-                        v-model="attrObj.creationMethodQuoteFrom"
+                        v-show="dataList[selectTypeIndex].namingType === 'Quote'"
+                        v-model="dataList[selectTypeIndex].creationMethodQuoteFrom"
                         type="number"
                         :style="{ width: '150px' }"
                       >
@@ -160,6 +162,7 @@
                       </el-input>
                     </el-form-item>
 
+                    <!-- 属性定义 -->
                     <!-- 属性名称 -->
                     <el-form-item v-show="!isTypeDefineMode" label="属性名称">
                       <el-input v-model="attrObj.attrName" :style="{ width: '300px' }" />
@@ -311,7 +314,7 @@
                             'li-active': selectAttrOptionIndex === index,
                           }"
                           :index="'attrOptions' + index"
-                          @click="selectAttrOption(index)"
+                          @click="selectAttrOption(index, 'optionName')"
                         >
                           <span class="attr-option-id">{{ index + '&emsp;' }}</span>
                           <span class="attr-option-name">{{ option }}</span>
@@ -327,6 +330,7 @@
                       label="选项命名"
                     >
                       <el-input
+                        ref="optionName"
                         v-model="valueSelectObj.options[selectAttrOptionIndex]"
                         :style="{ width: '250px' }"
                       />
@@ -340,10 +344,10 @@
                       label="选项操作"
                     >
                       <el-button-group>
-                        <el-button>插入</el-button>
-                        <el-button>删除</el-button>
-                        <el-button>上移</el-button>
-                        <el-button>下移</el-button>
+                        <el-button @click="attrOptionInsert">插入</el-button>
+                        <el-button @click="attrOptionDel">删除</el-button>
+                        <el-button @click="attrOptionMoveUp">上移</el-button>
+                        <el-button @click="attrOptionMoveDown">下移</el-button>
                       </el-button-group>
                     </el-form-item>
                     <!-- Select-Path -->
@@ -361,6 +365,24 @@
               </div>
             </el-col>
           </el-row>
+          <!-- 更改上限 -->
+          <el-dialog v-model="isShowcChangeLimit" :title="currentChangeListType" width="500px">
+            <el-form :model="form">
+              <el-form-item label="数量上限">
+                <el-input-number
+                  v-model="newLimit"
+                  :style="{ width: '150px' }"
+                  controls-position="right"
+                />
+              </el-form-item>
+            </el-form>
+            <template #footer>
+              <span>
+                <el-button @click="isShowcChangeLimit = false">取消</el-button>
+                <el-button type="primary" @click="saveChangeLimit">确定</el-button>
+              </span>
+            </template>
+          </el-dialog>
         </el-main>
         <el-footer height="42px">
           <el-card v-if="dataList !== null" :body-style="{ padding: '5px' }">
@@ -394,6 +416,9 @@ export default {
   components: { Menu, Button },
   data() {
     return {
+      newLimit: 0,
+      currentChangeListType: '',
+      isShowcChangeLimit: false,
       isChange: false,
       isTypeDefineMode: false,
       isAttrDefineMode: true,
@@ -425,7 +450,7 @@ export default {
                 assetsPath: '',
                 typeIndex: 0,
                 optionDefaultIndex: 0,
-                options: ['无'],
+                options: [],
               },
             },
           },
@@ -478,16 +503,12 @@ export default {
       const loading = ElLoading.service({ lock: true, text: '数据保存中...' })
       this.saveData()
       loading.close()
-      // ElMessage({
-      //   message: '数据库保存成功。',
-      //   duration: 1000,
-      //   type: 'success',
-      // })
     },
     selectType(index) {
       this.selectTypeIndex = index
       this.selectItemIndex = 0
       this.selectAttrIndex = 0
+      this.selectAttrOptionIndex = 0
     },
     selectItem(index) {
       this.selectItemIndex = index
@@ -500,12 +521,101 @@ export default {
       this.selectAttrIndex = index
       this.selectAttrOptionIndex = 0
     },
-    selectAttrOption(index) {
+    selectAttrOption(index, ref) {
       this.selectAttrOptionIndex = index
+      this.$refs[ref].focus()
     },
-    changeLimitOfType() {},
-    changeLimitOfItem() {},
-    changeLimitOfAttr() {},
+    saveChangeLimit() {
+      const loading = ElLoading.service({ lock: true, text: '数据创建中...' })
+      if (this.currentChangeListType === '数据类') {
+        const num = this.newLimit - this.dataList.length
+        if (num > 0) {
+          for (let i = 0; i < num; i++) {
+            this.dataList.push(this.dataTemplate)
+          }
+        } else if (num < 0) {
+          for (let i = num; i < 0; i++) {
+            this.dataList.pop()
+          }
+        }
+      }
+      if (this.currentChangeListType === '数据项') {
+        const num = this.newLimit - this.dataList[this.selectTypeIndex].itemList.length
+        if (num > 0) {
+          for (let i = 0; i < num; i++) {
+            this.dataList[this.selectTypeIndex].itemList.push(this.dataTemplate.itemList[0])
+          }
+        } else if (num < 0) {
+          for (let i = num; i < 0; i++) {
+            this.dataList[this.selectTypeIndex].itemList.pop()
+          }
+        }
+      }
+      if (this.currentChangeListType === '属性') {
+        const num = this.newLimit - this.dataList[this.selectTypeIndex].attrList.length
+        if (num > 0) {
+          for (let i = 0; i < num; i++) {
+            this.dataList[this.selectTypeIndex].attrList.push(this.dataTemplate.attrList[0])
+          }
+        } else if (num < 0) {
+          for (let i = num; i < 0; i++) {
+            this.dataList[this.selectTypeIndex].attrList.pop()
+          }
+        }
+      }
+      loading.close()
+      this.isShowcChangeLimit = false
+      this.currentChangeListType = ''
+      this.newLimit = 0
+    },
+    onChangeLimitBtn(changeType) {
+      this.isShowcChangeLimit = true
+      this.currentChangeListType = changeType
+      if (changeType === '数据类') {
+        this.newLimit = this.dataList.length
+      }
+      if (changeType === '数据项') {
+        this.newLimit = this.dataList[this.selectTypeIndex].itemList.length
+      }
+      if (changeType === '属性') {
+        this.newLimit = this.dataList[this.selectTypeIndex].attrList.length
+      }
+    },
+    attrOptionInsert() {
+      const index = this.selectAttrOptionIndex
+      this.valueSelectObj.options.splice(index + 1, 0, '')
+      this.selectAttrOptionIndex = index + 1
+      this.selectAttrOption(this.selectAttrOptionIndex, 'optionName')
+    },
+    attrOptionDel() {
+      const index = this.selectAttrOptionIndex
+      this.valueSelectObj.options.splice(index, 1)
+      if (index > 0 && index === this.valueSelectObj.options.length) {
+        this.selectAttrOptionIndex = index - 1
+      }
+      this.selectAttrOption(this.selectAttrOptionIndex, 'optionName')
+    },
+    attrOptionMoveDown() {
+      const index = this.selectAttrOptionIndex
+      const temp = this.valueSelectObj.options[index]
+
+      if (index < this.valueSelectObj.options.length - 1) {
+        this.valueSelectObj.options.splice(index, 1)
+        this.valueSelectObj.options.splice(index + 1, 0, temp)
+        this.selectAttrOptionIndex = index + 1
+      }
+      this.selectAttrOption(this.selectAttrOptionIndex, 'optionName')
+    },
+    attrOptionMoveUp() {
+      const index = this.selectAttrOptionIndex
+      const temp = this.valueSelectObj.options[index]
+      if (index > 0) {
+        this.valueSelectObj.options.splice(index, 1)
+        this.valueSelectObj.options.splice(index - 1, 0, temp)
+        this.selectAttrOptionIndex = index - 1
+      }
+      this.selectAttrOption(this.selectAttrOptionIndex, 'optionName')
+    },
   },
 }
 </script>
