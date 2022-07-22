@@ -310,7 +310,6 @@
                           v-for="(option, index) in valueSelectObj.options"
                           :key="'attrOptions' + index"
                           :class="{
-                            'attr-option-list': true,
                             'li-active': selectAttrOptionIndex === index,
                           }"
                           :index="'attrOptions' + index"
@@ -634,7 +633,6 @@ export default {
   }
   .el-main {
     padding: 4px;
-    // padding-left: 4px;
     height: 100vh;
     background-color: #eaedf1;
   }
@@ -670,39 +668,34 @@ export default {
 }
 
 .attr-option-list {
-  // overflow-y: auto;
   border: 1px solid #eaedf1;
   width: 250px;
   height: 200px;
-  border-radius: 4px;
+  border-radius: 5px;
   li {
     font-family: '宋体';
-    padding: 0;
+    padding: 1px 0;
     margin: 0;
     font-size: 14px;
     user-select: none;
     border-radius: 4px;
-    height: 16px;
     line-height: normal;
-    border: 0;
     .attr-option-id {
       display: inline-block;
-      padding: 0 4px;
-      width: 40px;
+      padding-left: 4px;
+      width: 35px;
       text-align: right;
-      height: 16px;
+      line-height: normal;
     }
     .attr-option-name {
       display: inline-block;
-      padding-left: 0;
       text-align: left;
-      height: 16px;
+      line-height: normal;
     }
   }
 }
 
 .box-list {
-  // float: left;
   width: 100%;
   height: 100%;
   ul {
