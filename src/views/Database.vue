@@ -73,9 +73,44 @@
                       <span class="card-hearder-label">数据项编辑</span>
                     </div>
                   </template>
+                  <el-form label-width="120px">
+                    <el-form-item v-show="!isAttrDefineMode" label="数据项名称">
+                      <el-input
+                        ref="itemName"
+                        v-model="itemObj.itemName"
+                        :style="{ width: '300px' }"
+                      />
+                    </el-form-item>
+
+                    <div class="box-item-value">
+                      <el-form-item
+                        v-for="(itemAttr, index) in dataList[selectTypeIndex].attrList"
+                        v-show="!isAttrDefineMode && itemAttr.attrName !== ''"
+                        :key="'itemAttr' + index"
+                        :label="itemAttr.attrName"
+                      >
+                        <!-- <el-input-number
+                          v-model="dataList[selectTypeIndex].itemList[selectItemIndex].value[index]."
+                          :style="{ width: '150px' }"
+                          controls-position="right"
+                        /> -->
+                      </el-form-item>
+                    </div>
+
+                    <!-- 数据项操作 -->
+                    <el-form-item v-show="!isAttrDefineMode" label="数据项操作">
+                      <el-button-group>
+                        <el-button @click="itemCut">剪切</el-button>
+                        <el-button @click="itemCopy">复制</el-button>
+                        <el-button @click="itemPaste">粘贴</el-button>
+                        <el-button @click="itemClaer">清空</el-button>
+                      </el-button-group>
+                    </el-form-item>
+                  </el-form>
                 </el-card>
               </div>
             </el-col>
+
             <!-- 属性列表 -->
             <el-col v-show="isAttrDefineMode" :span="5">
               <div class="box-list">
@@ -88,7 +123,7 @@
                       </div>
                     </div>
                   </template>
-                  <ul>
+                  <ul v-show="!isTypeDefineMode">
                     <li
                       v-for="(attr, index) in dataList[selectTypeIndex].attrList"
                       :key="'attr' + index"
@@ -124,11 +159,12 @@
                       </div>
                     </div>
                   </template>
-                  <el-form :model="dataList[selectTypeIndex]" label-width="120px">
+                  <el-form label-width="120px">
                     <!-- 类型定义 -->
                     <!-- 类型名称 -->
                     <el-form-item v-show="isTypeDefineMode" label="类型名称">
                       <el-input
+                        ref="typeName"
                         v-model="dataList[selectTypeIndex].typeName"
                         :style="{ width: '300px' }"
                       />
@@ -142,7 +178,7 @@
                         :autosize="{ minRows: 2, maxRows: 6 }"
                       />
                     </el-form-item>
-                    <!-- 数据项命名 -->
+                    <!-- 数据项命名方式 -->
                     <el-form-item v-show="isTypeDefineMode" label="数据项命名">
                       <el-select
                         v-model="dataList[selectTypeIndex].namingType"
@@ -165,7 +201,11 @@
                     <!-- 属性定义 -->
                     <!-- 属性名称 -->
                     <el-form-item v-show="!isTypeDefineMode" label="属性名称">
-                      <el-input v-model="attrObj.attrName" :style="{ width: '300px' }" />
+                      <el-input
+                        ref="attrName"
+                        v-model="attrObj.attrName"
+                        :style="{ width: '300px' }"
+                      />
                     </el-form-item>
 
                     <!-- 属性说明 -->
@@ -178,9 +218,14 @@
                       />
                     </el-form-item>
 
-                    <!-- 属性类型 -->
+                    <!-- 属性值类型 -->
                     <el-form-item v-show="!isTypeDefineMode" label="属性类型">
-                      <el-select v-model="attrObj.valueType" :style="{ width: '150px' }">
+                      <el-select
+                        v-model="attrObj.valueType"
+                        :style="{ width: '150px', 'user-select': 'none' }"
+                        @change="seleteAttrType"
+                        @visible-change="selectAttrTypeFocus"
+                      >
                         <el-option label="数值" value="Number" />
                         <el-option label="字符串" value="String" />
                         <el-option label="开关" value="Switch" />
@@ -195,6 +240,7 @@
                       label="默认数值"
                     >
                       <el-input-number
+                        ref="attrNumberInput"
                         v-model="attrObj.default.valueNumber"
                         :style="{ width: '150px' }"
                         controls-position="right"
@@ -207,6 +253,7 @@
                       label="默认字符串"
                     >
                       <el-input
+                        ref="attrStringInput"
                         v-model="attrObj.valueString"
                         type="textarea"
                         :style="{ width: '500px' }"
@@ -313,7 +360,7 @@
                             'li-active': selectAttrOptionIndex === index,
                           }"
                           :index="'attrOptions' + index"
-                          @click="selectAttrOption(index, 'optionName')"
+                          @click="selectAttrOption(index)"
                         >
                           <span class="attr-option-id">{{ index + '&emsp;' }}</span>
                           <span class="attr-option-name">{{ option }}</span>
@@ -331,7 +378,7 @@
                       <el-input
                         ref="optionName"
                         v-model="valueSelectObj.options[selectAttrOptionIndex]"
-                        :style="{ width: '250px' }"
+                        :style="{ width: '252px' }"
                       />
                     </el-form-item>
                     <el-form-item
@@ -359,19 +406,47 @@
                       label="资源目录"
                     >
                     </el-form-item>
+
+                    <el-form-item v-show="!isTypeDefineMode" label="属性操作">
+                      <el-button-group>
+                        <el-button @click="attrCut">剪切</el-button>
+                        <el-button @click="attrCopy">复制</el-button>
+                        <el-button @click="attrPaste">粘贴</el-button>
+                        <el-button @click="attrClaer">清空</el-button>
+                      </el-button-group>
+                    </el-form-item>
+                    <el-form-item v-show="isTypeDefineMode" label="数据类操作">
+                      <el-button-group>
+                        <el-button @click="typeCut">剪切</el-button>
+                        <el-button @click="typeCopy">复制</el-button>
+                        <el-button @click="typePaste">粘贴</el-button>
+                        <el-button @click="typeClaer">清空</el-button>
+                      </el-button-group>
+                    </el-form-item>
                   </el-form>
                 </el-card>
               </div>
             </el-col>
           </el-row>
           <!-- 更改上限 -->
-          <el-dialog v-model="isShowcChangeLimit" :title="currentChangeListType" width="500px">
-            <el-form :model="form">
+          <el-dialog
+            v-model="isShowcChangeLimit"
+            top="30vh"
+            :title="currentChangeListType"
+            width="500px"
+            @opened="$refs['changeLimitInput'].focus()"
+          >
+            <el-form>
               <el-form-item label="数量上限">
                 <el-input-number
+                  ref="changeLimitInput"
                   v-model="newLimit"
+                  :min="1"
+                  :max="9999"
+                  value-on-clear="min"
                   :style="{ width: '150px' }"
                   controls-position="right"
+                  @keyup.enter="saveChangeLimit"
                 />
               </el-form-item>
             </el-form>
@@ -415,52 +490,21 @@ export default {
   components: { Menu, Button },
   data() {
     return {
+      attrClipboard: null,
+      typeClipboard: null,
+      itemClipboard: null,
       newLimit: 0,
       currentChangeListType: '',
       isShowcChangeLimit: false,
-      isChange: false,
       isTypeDefineMode: false,
-      isAttrDefineMode: true,
+      isAttrDefineMode: false,
+      seleteAttrTypeIndex: '',
       selectTypeIndex: 0,
       selectItemIndex: 0,
       defineModeSelectQuoteTypeIndex: 0,
       selectAttrIndex: 0,
       selectAttrOptionIndex: 0,
-      dataTemplate: {
-        typeName: '',
-        typeDesc: '',
-        namingType: 'Manual',
-        creationMethodQuoteFrom: 0,
-        attrList: [
-          {
-            attrName: '',
-            attrDesc: '',
-            valueType: 'Number',
-            default: {
-              valueQuote: {
-                typeIndex: 0,
-                itemIndex: 0,
-              },
-              valueNumber: 0,
-              valueString: '',
-              valueSwitch: false,
-              valueSelect: {
-                selectType: 'Manual',
-                assetsPath: '',
-                typeIndex: 0,
-                optionDefaultIndex: 0,
-                options: [],
-              },
-            },
-          },
-        ],
-        itemList: [
-          {
-            itemName: '',
-            value: [],
-          },
-        ],
-      },
+      dataTypeTemplate: null,
       dataList: null,
     }
   },
@@ -471,8 +515,12 @@ export default {
     attrObj() {
       return this.dataList[this.selectTypeIndex].attrList[this.selectAttrIndex]
     },
+    itemObj() {
+      return this.dataList[this.selectTypeIndex].itemList[this.selectItemIndex]
+    },
   },
-  mounted() {
+  created() {
+    this.dataTypeTemplate = project.dataTypeTemplate
     this.onDiscardChanges()
   },
   methods: {
@@ -503,70 +551,6 @@ export default {
       this.saveData()
       loading.close()
     },
-    selectType(index) {
-      this.selectTypeIndex = index
-      this.selectItemIndex = 0
-      this.selectAttrIndex = 0
-      this.selectAttrOptionIndex = 0
-    },
-    selectItem(index) {
-      this.selectItemIndex = index
-    },
-    selectDefineModeQuoteTypeIndex(index) {
-      this.defineModeSelectQuoteTypeIndex = index
-      this.dataList[this.selectTypeIndex].attrList[this.selectAttrIndex].default.itemIndex = 0
-    },
-    selectAttr(index) {
-      this.selectAttrIndex = index
-      this.selectAttrOptionIndex = 0
-    },
-    selectAttrOption(index, ref) {
-      this.selectAttrOptionIndex = index
-      this.$refs[ref].focus()
-    },
-    saveChangeLimit() {
-      const loading = ElLoading.service({ lock: true, text: '数据创建中...' })
-      if (this.currentChangeListType === '数据类') {
-        const num = this.newLimit - this.dataList.length
-        if (num > 0) {
-          for (let i = 0; i < num; i++) {
-            this.dataList.push(this.dataTemplate)
-          }
-        } else if (num < 0) {
-          for (let i = num; i < 0; i++) {
-            this.dataList.pop()
-          }
-        }
-      }
-      if (this.currentChangeListType === '数据项') {
-        const num = this.newLimit - this.dataList[this.selectTypeIndex].itemList.length
-        if (num > 0) {
-          for (let i = 0; i < num; i++) {
-            this.dataList[this.selectTypeIndex].itemList.push(this.dataTemplate.itemList[0])
-          }
-        } else if (num < 0) {
-          for (let i = num; i < 0; i++) {
-            this.dataList[this.selectTypeIndex].itemList.pop()
-          }
-        }
-      }
-      if (this.currentChangeListType === '属性') {
-        const num = this.newLimit - this.dataList[this.selectTypeIndex].attrList.length
-        if (num > 0) {
-          for (let i = 0; i < num; i++) {
-            this.dataList[this.selectTypeIndex].attrList.push(this.dataTemplate.attrList[0])
-          }
-        } else if (num < 0) {
-          for (let i = num; i < 0; i++) {
-            this.dataList[this.selectTypeIndex].attrList.pop()
-          }
-        }
-      }
-      loading.close()
-      this.isShowcChangeLimit = false
-      this.currentChangeListType = ''
-      this.newLimit = 0
-    },
     onChangeLimitBtn(changeType) {
       this.isShowcChangeLimit = true
       this.currentChangeListType = changeType
@@ -579,6 +563,168 @@ export default {
       if (changeType === '属性') {
         this.newLimit = this.dataList[this.selectTypeIndex].attrList.length
       }
+    },
+    saveChangeLimit() {
+      const loading = ElLoading.service({ lock: true, text: '数据创建中...' })
+      if (this.currentChangeListType === '数据类') {
+        const num = this.newLimit - this.dataList.length
+        if (num > 0) {
+          // 新建
+          for (let i = 0; i < num; i++) {
+            const { ...template } = this.dataTypeTemplate
+            this.dataList.push(template)
+          }
+        } else if (num < 0) {
+          // 删除
+          for (let i = num; i < 0; i++) {
+            this.dataList.pop()
+          }
+          // 判断索引是否出界
+          if (this.selectTypeIndex >= this.dataList.length) {
+            this.selectTypeIndex = this.dataList.length - 1
+          }
+        }
+      }
+      if (this.currentChangeListType === '数据项') {
+        const num = this.newLimit - this.dataList[this.selectTypeIndex].itemList.length
+        if (num > 0) {
+          // 新建
+          for (let i = 0; i < num; i++) {
+            const { ...template } = this.dataTypeTemplate.itemList[0]
+            const [...template2] = this.dataList[this.selectTypeIndex].attrList
+            template.value = template2
+            this.dataList[this.selectTypeIndex].itemList.push(template)
+          }
+        } else if (num < 0) {
+          // 删除
+          for (let i = num; i < 0; i++) {
+            this.dataList[this.selectTypeIndex].itemList.pop()
+          }
+          // 判断索引是否出界
+          if (this.selectItemIndex >= this.dataList[this.selectTypeIndex].itemList.length) {
+            this.selectItemIndex = this.dataList[this.selectTypeIndex].itemList.length - 1
+          }
+        }
+      }
+      if (this.currentChangeListType === '属性') {
+        const num = this.newLimit - this.dataList[this.selectTypeIndex].attrList.length
+        if (num > 0) {
+          // 新建
+          for (let i = 0; i < num; i++) {
+            const { ...template } = this.dataTypeTemplate.attrList[0]
+            this.dataList[this.selectTypeIndex].attrList.push(template)
+          }
+        } else if (num < 0) {
+          // 删除
+          for (let i = num; i < 0; i++) {
+            this.dataList[this.selectTypeIndex].attrList.pop()
+          }
+          // 判断索引是否出界
+          if (this.selectAttrIndex >= this.dataList[this.selectTypeIndex].attrList.length) {
+            this.selectAttrIndex = this.dataList[this.selectTypeIndex].attrList.length - 1
+          }
+        }
+      }
+      loading.close()
+      this.isShowcChangeLimit = false
+      this.currentChangeListType = ''
+      this.newLimit = 0
+    },
+    attrClaer() {
+      const { ...template } = this.dataTypeTemplate.attrList[0]
+      this.dataList[this.selectTypeIndex].attrList[this.selectAttrIndex] = template
+    },
+    attrCut() {
+      const { ...tmp } = this.attrObj
+      this.attrClipboard = tmp
+      this.attrClaer()
+    },
+    attrCopy() {
+      const { ...tmp } = this.attrObj
+      this.attrClipboard = tmp
+    },
+    attrPaste() {
+      const { ...tmp } = this.attrClipboard
+      this.dataList[this.selectTypeIndex].attrList[this.selectAttrIndex] = tmp
+    },
+    typeClaer() {
+      const { ...template } = this.dataTypeTemplate
+      this.dataList[this.selectTypeIndex] = template
+    },
+    typeCut() {
+      const { ...tmp } = this.dataList[this.selectTypeIndex]
+      this.typeClipboard = tmp
+      this.typeClaer()
+    },
+    typeCopy() {
+      const { ...tmp } = this.dataList[this.selectTypeIndex]
+      this.typeClipboard = tmp
+    },
+    typePaste() {
+      const { ...tmp } = this.typeClipboard
+      this.dataList[this.selectTypeIndex] = tmp
+    },
+    itemClaer() {
+      const { ...template } = this.dataTypeTemplate.itemList[0]
+      const [...template2] = this.dataList[this.selectTypeIndex].attrList
+      template.value = template2
+      this.dataList[this.selectTypeIndex].itemList[this.selectItemIndex] = template
+    },
+    itemCut() {
+      const { ...tmp } = this.dataList[this.selectTypeIndex].itemList[this.selectItemIndex]
+      this.itemClipboard = tmp
+      this.itemClaer()
+    },
+    itemCopy() {
+      const { ...tmp } = this.dataList[this.selectTypeIndex].itemList[this.selectItemIndex]
+      this.itemClipboard = tmp
+    },
+    itemPaste() {
+      const { ...tmp } = this.itemClipboard
+      this.dataList[this.selectTypeIndex].itemList[this.selectItemIndex] = tmp
+    },
+    selectType(index) {
+      this.selectTypeIndex = index
+      this.selectItemIndex = 0
+      this.selectAttrIndex = 0
+      this.selectAttrOptionIndex = 0
+      if (this.isTypeDefineMode) {
+        this.$refs['typeName'].focus()
+      }
+    },
+    selectItem(index) {
+      this.selectItemIndex = index
+      if (!this.isAttrDefineMode) {
+        this.$refs['itemName'].focus()
+      }
+    },
+    selectDefineModeQuoteTypeIndex(index) {
+      this.defineModeSelectQuoteTypeIndex = index
+      this.attrObj.default.itemIndex = 0
+    },
+    seleteAttrType(type) {
+      this.seleteAttrTypeIndex = type
+    },
+    selectAttrTypeFocus(flag) {
+      if (!flag) {
+        if (!this.isTypeDefineMode) {
+          if (this.seleteAttrTypeIndex === 'Number') {
+            this.$refs['attrNumberInput'].focus()
+          }
+          if (this.seleteAttrTypeIndex === 'String') {
+            this.$refs['attrStringInput'].focus()
+          }
+        }
+      }
+    },
+    selectAttr(index) {
+      this.selectAttrIndex = index
+      this.selectAttrOptionIndex = 0
+      this.$refs['attrName'].focus()
+    },
+    selectAttrOption(index) {
+      this.selectAttrOptionIndex = index
+      this.$refs['optionName'].focus()
     },
     attrOptionInsert() {
       const index = this.selectAttrOptionIndex
@@ -649,6 +795,10 @@ export default {
   border: 0;
 }
 
+.el-select .el-input__inner {
+  user-select: none;
+}
+
 .card-header {
   display: flex;
   justify-content: space-between;
@@ -667,10 +817,13 @@ export default {
   }
 }
 
+.box-item-value {
+}
+
 .attr-option-list {
   border: 1px solid #eaedf1;
   width: 250px;
-  height: 200px;
+  height: 180px;
   border-radius: 5px;
   li {
     font-family: '宋体';
