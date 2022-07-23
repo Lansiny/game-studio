@@ -37,7 +37,7 @@
             </el-col>
 
             <!-- 数据项列表 -->
-            <el-col v-show="!isAttrDefineMode" :span="6">
+            <el-col v-if="!isAttrDefineMode" :span="6">
               <div class="box-list">
                 <el-card :body-style="{ padding: '5px' }">
                   <template #header>
@@ -66,7 +66,7 @@
 
             <!-- 目前问题，属性设置更改后数据项无法同步 -->
             <!-- 数据项编辑 v-show="!isAttrDefineMode"-->
-            <el-col v-show="!isAttrDefineMode" :span="12">
+            <el-col v-if="!isAttrDefineMode" :span="12">
               <div class="box-list">
                 <el-card :body-style="{ padding: '5px', height: '100%', 'overflow-y': 'auto' }">
                   <template #header>
@@ -166,7 +166,7 @@
 
                     <el-divider />
                     <!-- 数据项操作 -->
-                    <el-form-item v-show="!isAttrDefineMode" label="数据项操作">
+                    <el-form-item v-if="!isAttrDefineMode" label="数据项操作">
                       <el-button-group>
                         <el-button @click="itemCut">剪切</el-button>
                         <el-button @click="itemCopy">复制</el-button>
@@ -180,7 +180,7 @@
             </el-col>
 
             <!-- 属性列表 -->
-            <el-col v-show="isAttrDefineMode" :span="6">
+            <el-col v-if="isAttrDefineMode" :span="6">
               <div class="box-list">
                 <el-card :body-style="{ padding: '5px' }">
                   <template #header>
@@ -191,11 +191,11 @@
                       </div>
                     </div>
                   </template>
-                  <ul v-show="!isTypeDefineMode">
+                  <ul>
                     <li
                       v-for="(attr, index) in dataList[selectTypeIndex].attrList"
                       :key="'attr' + index"
-                      :class="{ 'li-active': selectAttrIndex === index }"
+                      :class="{ 'li-active': selectAttrIndex === index, 'li-disabled': isTypeDefineMode }"
                       :index="'attr' + index"
                       :title="attr.attrDesc"
                       @click="selectAttr(index)"
@@ -209,7 +209,7 @@
             </el-col>
 
             <!-- 属性定义 -->
-            <el-col v-show="isAttrDefineMode" :span="12">
+            <el-col v-if="isAttrDefineMode" :span="12">
               <div class="box-list">
                 <el-card :body-style="{ padding: '5px' }">
                   <template #header>
@@ -231,8 +231,17 @@
                     <el-form-item v-show="isTypeDefineMode" label="类型名称">
                       <el-input ref="typeName" v-model="dataList[selectTypeIndex].typeName" :style="{ width: '280px' }" />
                     </el-form-item>
+                    <!-- 类型说明 -->
+                    <el-form-item v-if="isTypeDefineMode" label="类型说明">
+                      <el-input
+                        v-model="dataList[selectTypeIndex].typeDesc"
+                        type="textarea"
+                        :style="{ width: '280px' }"
+                        :autosize="{ minRows: 2, maxRows: 6 }"
+                      />
+                    </el-form-item>
                     <!-- 数据项命名方式 -->
-                    <el-form-item v-show="isTypeDefineMode" label="数据项命名">
+                    <el-form-item v-if="isTypeDefineMode" label="数据项命名">
                       <el-select
                         v-model="dataList[selectTypeIndex].namingType"
                         placeholder="选择创建方式"
@@ -242,7 +251,7 @@
                         <el-option label="引用数据" value="Quote" />
                       </el-select>
                       <el-input
-                        v-show="dataList[selectTypeIndex].namingType === 'Quote'"
+                        v-if="dataList[selectTypeIndex].namingType === 'Quote'"
                         v-model="dataList[selectTypeIndex].creationMethodQuoteFrom"
                         type="number"
                         :style="{ width: '140px' }"
@@ -262,9 +271,20 @@
                         @change="refreshItem"
                       />
                     </el-form-item>
-                    <el-divider />
+                    <!-- 属性说明 -->
+                    <el-form-item v-if="!isTypeDefineMode" label="属性说明">
+                      <el-input
+                        v-model="attrObj.attrDesc"
+                        type="textarea"
+                        :style="{ width: '280px' }"
+                        :autosize="{ minRows: 2, maxRows: 6 }"
+                        @change="refreshItem"
+                      />
+                    </el-form-item>
+
+                    <el-divider v-if="!isTypeDefineMode" />
                     <!-- 属性值类型 -->
-                    <el-form-item v-show="!isTypeDefineMode" label="属性类型">
+                    <el-form-item v-if="!isTypeDefineMode" label="属性类型">
                       <el-select
                         v-model="attrObj.valueType"
                         :style="{ width: '140px', 'user-select': 'none' }"
@@ -285,7 +305,6 @@
                         ref="attrNumberInput"
                         v-model="attrObj.default.valueNumber"
                         :style="{ width: '135px' }"
-                        controls-position="right"
                         @change="refreshItem"
                       />
                     </el-form-item>
@@ -304,7 +323,7 @@
                     </el-form-item>
 
                     <!-- Switch -->
-                    <el-form-item v-show="!isTypeDefineMode && attrObj.valueType === 'Switch'" label="默认状态">
+                    <el-form-item v-if="!isTypeDefineMode && attrObj.valueType === 'Switch'" label="默认状态">
                       <el-switch
                         v-model="attrObj.default.valueSwitch"
                         width="36px"
@@ -316,7 +335,7 @@
                     </el-form-item>
 
                     <!-- Quote -->
-                    <el-form-item v-show="!isTypeDefineMode && attrObj.valueType === 'Quote'" label="数据引用于">
+                    <el-form-item v-if="!isTypeDefineMode && attrObj.valueType === 'Quote'" label="数据引用于">
                       <el-select
                         v-model="attrObj.default.valueQuote.typeIndex"
                         placeholder="类型"
@@ -348,7 +367,7 @@
                     </el-form-item>
 
                     <!-- Select -->
-                    <el-form-item v-show="!isTypeDefineMode && attrObj.valueType === 'Select'" label="选项类型">
+                    <el-form-item v-if="!isTypeDefineMode && attrObj.valueType === 'Select'" label="选项类型">
                       <el-select v-model="valueSelectObj.selectType" :style="{ width: '140px' }" @change="refreshItem">
                         <el-option label="自定义" value="Manual" />
                         <el-option label="引用数据项" value="Item" />
@@ -358,7 +377,7 @@
 
                     <!-- Select-Item -->
                     <el-form-item
-                      v-show="!isTypeDefineMode && attrObj.valueType === 'Select' && valueSelectObj.selectType === 'Item'"
+                      v-if="!isTypeDefineMode && attrObj.valueType === 'Select' && valueSelectObj.selectType === 'Item'"
                       label="数据项引用于"
                     >
                       <el-select
@@ -379,7 +398,7 @@
 
                     <!-- Select-Manual -->
                     <el-form-item
-                      v-show="!isTypeDefineMode && attrObj.valueType === 'Select' && valueSelectObj.selectType === 'Manual'"
+                      v-if="!isTypeDefineMode && attrObj.valueType === 'Select' && valueSelectObj.selectType === 'Manual'"
                       label="选项列表"
                     >
                       <ul class="attr-option-list">
@@ -398,7 +417,7 @@
                       </ul>
                     </el-form-item>
                     <el-form-item
-                      v-show="!isTypeDefineMode && attrObj.valueType === 'Select' && valueSelectObj.selectType === 'Manual'"
+                      v-if="!isTypeDefineMode && attrObj.valueType === 'Select' && valueSelectObj.selectType === 'Manual'"
                       label="选项命名"
                     >
                       <el-input
@@ -409,7 +428,7 @@
                       />
                     </el-form-item>
                     <el-form-item
-                      v-show="!isTypeDefineMode && attrObj.valueType === 'Select' && valueSelectObj.selectType === 'Manual'"
+                      v-if="!isTypeDefineMode && attrObj.valueType === 'Select' && valueSelectObj.selectType === 'Manual'"
                       label="选项操作"
                     >
                       <el-button-group>
@@ -426,33 +445,14 @@
                     </el-form-item>
                     <!-- Select-Path -->
                     <el-form-item
-                      v-show="!isTypeDefineMode && attrObj.valueType === 'Select' && valueSelectObj.selectType === 'Path'"
+                      v-if="!isTypeDefineMode && attrObj.valueType === 'Select' && valueSelectObj.selectType === 'Path'"
                       label="资源目录"
                     >
                       暂未开放
                     </el-form-item>
                     <!-- 还差资源路径选择 -->
-                    <el-divider />
-                    <!-- 属性说明 -->
-                    <el-form-item v-show="!isTypeDefineMode" label="属性说明">
-                      <el-input
-                        v-model="attrObj.attrDesc"
-                        type="textarea"
-                        :style="{ width: '280px' }"
-                        :autosize="{ minRows: 2, maxRows: 6 }"
-                        @change="refreshItem"
-                      />
-                    </el-form-item>
-                    <!-- 类型说明 -->
-                    <el-form-item v-show="isTypeDefineMode" label="类型说明">
-                      <el-input
-                        v-model="dataList[selectTypeIndex].typeDesc"
-                        type="textarea"
-                        :style="{ width: '280px' }"
-                        :autosize="{ minRows: 2, maxRows: 6 }"
-                      />
-                    </el-form-item>
-                    <el-form-item v-show="!isTypeDefineMode" label="属性操作">
+                    <el-divider v-if="!isTypeDefineMode" />
+                    <el-form-item v-if="!isTypeDefineMode" label="属性操作">
                       <el-button-group>
                         <el-button @click="attrCut">剪切</el-button>
                         <el-button @click="attrCopy">复制</el-button>
@@ -460,7 +460,7 @@
                         <el-button @click="attrClaer">重置</el-button>
                       </el-button-group>
                     </el-form-item>
-                    <el-form-item v-show="isTypeDefineMode" label="数据类操作">
+                    <el-form-item v-if="isTypeDefineMode" label="数据类操作">
                       <el-button-group>
                         <el-button @click="typeCut">剪切</el-button>
                         <el-button @click="typeCopy">复制</el-button>
@@ -550,7 +550,7 @@ export default {
       isAttrDefineMode: true,
       currentEditItemAttr: 0,
       seleteAttrTypeIndex: '',
-      selectTypeIndex: 1,
+      selectTypeIndex: 0,
       selectItemIndex: 0,
       editModeSelectQuoteTypeIndex: 0,
       defineModeSelectQuoteTypeIndex: 0,
@@ -801,13 +801,11 @@ export default {
     },
     selectAttrTypeFocus(flag) {
       if (!flag) {
-        if (!this.isTypeDefineMode) {
-          if (this.seleteAttrTypeIndex === 'Number') {
-            this.$refs['attrNumberInput'].focus()
-          }
-          if (this.seleteAttrTypeIndex === 'String') {
-            this.$refs['attrStringInput'].focus()
-          }
+        if (this.seleteAttrTypeIndex === 'Number') {
+          this.$refs['attrNumberInput'].focus()
+        }
+        if (this.seleteAttrTypeIndex === 'String') {
+          this.$refs['attrStringInput'].focus()
         }
       }
     },
@@ -919,10 +917,6 @@ export default {
   }
 }
 
-.box-item-value {
-  // max-height: 500px;
-}
-
 .attr-option-list {
   border: 1px solid #eaedf1;
   width: 280px;
@@ -992,6 +986,18 @@ export default {
     .li-active:hover {
       background-color: var(--el-menu-active-color);
       color: #fff;
+    }
+    .li-disabled {
+      background-color: #fff;
+      color: #b9c2d0;
+    }
+    .li-disabled:hover {
+      background-color: #fff;
+      color: #b9c2d0;
+    }
+    .li-disabled:active {
+      background-color: #fff;
+      color: #b9c2d0;
     }
   }
 }
