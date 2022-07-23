@@ -64,6 +64,7 @@
               </div>
             </el-col>
 
+            <!-- 目前问题，属性删除后数据项无法同步 -->
             <!-- 数据项编辑 -->
             <el-col v-show="!isAttrDefineMode" :span="14">
               <div class="box-list">
@@ -73,7 +74,7 @@
                       <span class="card-hearder-label">数据项编辑</span>
                     </div>
                   </template>
-                  <el-form label-width="120px">
+                  <el-form label-width="140px">
                     <el-form-item v-show="!isAttrDefineMode" label="数据项名称">
                       <el-input
                         ref="itemName"
@@ -84,16 +85,61 @@
 
                     <div class="box-item-value">
                       <el-form-item
-                        v-for="(itemAttr, index) in dataList[selectTypeIndex].attrList"
-                        v-show="!isAttrDefineMode && itemAttr.attrName !== ''"
-                        :key="'itemAttr' + index"
-                        :label="itemAttr.attrName"
+                        v-for="(attr, index) in itemObj.value"
+                        v-show="!isAttrDefineMode && attr.attrName !== ''"
+                        :key="'attr' + index"
+                        :label="attr.attrName"
                       >
-                        <!-- <el-input-number
-                          v-model="dataList[selectTypeIndex].itemList[selectItemIndex].value[index]."
+                        <el-input-number
+                          v-show="!isAttrDefineMode && attr.valueType === 'Number'"
+                          v-model="itemObj.value[index].default.valueNumber"
                           :style="{ width: '150px' }"
                           controls-position="right"
-                        /> -->
+                        />
+                        <el-input
+                          v-show="!isAttrDefineMode && attr.valueType === 'String'"
+                          v-model="itemObj.value[index].default.valueString"
+                          type="textarea"
+                          :style="{ width: '500px' }"
+                          :autosize="{ minRows: 1, maxRows: 6 }"
+                        />
+                        <el-switch
+                          v-show="!isAttrDefineMode && attr.valueType === 'Switch'"
+                          v-model="itemObj.value[index].default.valueSwitch"
+                          active-text="开"
+                          inactive-text="关"
+                        />
+                        <el-select
+                          v-show="!isAttrDefineMode && attr.valueType === 'Quote'"
+                          v-model="itemObj.value[index].default.valueQuote.typeIndex"
+                          placeholder="类型"
+                          :style="{ width: '250px' }"
+                          filterable
+                          @change="selectEditModeQuoteTypeIndex"
+                          @visible-change="selectEditModeQuoteTypeIndexClear(index)"
+                        >
+                          <el-option
+                            v-for="(type, index2) in dataList"
+                            :key="'quoteTypeIndex' + index2"
+                            :label="index2 + '\t' + type.typeName"
+                            :value="index2"
+                          />
+                        </el-select>
+                        <el-select
+                          v-show="!isAttrDefineMode && attr.valueType === 'Quote'"
+                          v-model="itemObj.value[index].default.valueQuote.itemIndex"
+                          placeholder="数据项"
+                          :style="{ width: '250px' }"
+                          filterable
+                        >
+                          <el-option
+                            v-for="(item, index2) in dataList[editModeSelectQuoteTypeIndex]
+                              .itemList"
+                            :key="'quoteItemIndex' + index2"
+                            :label="index2 + '\t' + item.itemName"
+                            :value="index2"
+                          />
+                        </el-select>
                       </el-form-item>
                     </div>
 
@@ -103,7 +149,7 @@
                         <el-button @click="itemCut">剪切</el-button>
                         <el-button @click="itemCopy">复制</el-button>
                         <el-button @click="itemPaste">粘贴</el-button>
-                        <el-button @click="itemClaer">清空</el-button>
+                        <el-button @click="itemClaer">重置</el-button>
                       </el-button-group>
                     </el-form-item>
                   </el-form>
@@ -159,7 +205,7 @@
                       </div>
                     </div>
                   </template>
-                  <el-form label-width="120px">
+                  <el-form label-width="140px">
                     <!-- 类型定义 -->
                     <!-- 类型名称 -->
                     <el-form-item v-show="isTypeDefineMode" label="类型名称">
@@ -268,8 +314,8 @@
                     >
                       <el-switch
                         v-model="attrObj.default.valueSwitch"
-                        active-text="开启"
-                        inactive-text="关闭"
+                        active-text="开"
+                        inactive-text="关"
                       />
                     </el-form-item>
 
@@ -279,7 +325,7 @@
                       label="数据引用于"
                     >
                       <el-select
-                        v-model="attrObj.default.typeIndex"
+                        v-model="attrObj.default.valueQuote.typeIndex"
                         placeholder="类型"
                         :style="{ width: '250px' }"
                         filterable
@@ -288,12 +334,12 @@
                         <el-option
                           v-for="(option, index) in dataList"
                           :key="'quoteTypeIndex' + index"
-                          :label="index + '&emsp;' + option.typeName"
+                          :label="index + '\t' + option.typeName"
                           :value="index"
                         />
                       </el-select>
                       <el-select
-                        v-model="attrObj.default.itemIndex"
+                        v-model="attrObj.default.valueQuote.itemIndex"
                         placeholder="数据项"
                         :style="{ width: '250px' }"
                         filterable
@@ -301,7 +347,7 @@
                         <el-option
                           v-for="(item, index) in dataList[defineModeSelectQuoteTypeIndex].itemList"
                           :key="'quoteItemIndex' + index"
-                          :label="index + '&emsp;' + item.itemName"
+                          :label="index + '\t' + item.itemName"
                           :value="index"
                         />
                       </el-select>
@@ -392,8 +438,15 @@
                       <el-button-group>
                         <el-button @click="attrOptionInsert">插入</el-button>
                         <el-button @click="attrOptionDel">删除</el-button>
-                        <el-button @click="attrOptionMoveUp">上移</el-button>
-                        <el-button @click="attrOptionMoveDown">下移</el-button>
+                        <el-button :disabled="selectAttrOptionIndex <= 0" @click="attrOptionMoveUp">
+                          上移
+                        </el-button>
+                        <el-button
+                          :disabled="selectAttrOptionIndex >= valueSelectObj.options.length - 1"
+                          @click="attrOptionMoveDown"
+                        >
+                          下移
+                        </el-button>
                       </el-button-group>
                     </el-form-item>
                     <!-- Select-Path -->
@@ -412,7 +465,7 @@
                         <el-button @click="attrCut">剪切</el-button>
                         <el-button @click="attrCopy">复制</el-button>
                         <el-button @click="attrPaste">粘贴</el-button>
-                        <el-button @click="attrClaer">清空</el-button>
+                        <el-button @click="attrClaer">重置</el-button>
                       </el-button-group>
                     </el-form-item>
                     <el-form-item v-show="isTypeDefineMode" label="数据类操作">
@@ -420,7 +473,7 @@
                         <el-button @click="typeCut">剪切</el-button>
                         <el-button @click="typeCopy">复制</el-button>
                         <el-button @click="typePaste">粘贴</el-button>
-                        <el-button @click="typeClaer">清空</el-button>
+                        <el-button @click="typeClaer">重置</el-button>
                       </el-button-group>
                     </el-form-item>
                   </el-form>
@@ -498,9 +551,11 @@ export default {
       isShowcChangeLimit: false,
       isTypeDefineMode: false,
       isAttrDefineMode: false,
+      currentEditItemAttr: 0,
       seleteAttrTypeIndex: '',
       selectTypeIndex: 0,
       selectItemIndex: 0,
+      editModeSelectQuoteTypeIndex: 0,
       defineModeSelectQuoteTypeIndex: 0,
       selectAttrIndex: 0,
       selectAttrOptionIndex: 0,
@@ -519,20 +574,16 @@ export default {
       return this.dataList[this.selectTypeIndex].itemList[this.selectItemIndex]
     },
   },
-  created() {
+  mounted() {
+    const loading = ElLoading.service({ lock: true, text: '数据读取中...' })
     this.dataTypeTemplate = project.dataTypeTemplate
-    this.onDiscardChanges()
+    this.loadData()
+    loading.close()
   },
   methods: {
     loadData() {
-      let dataList = window.localStorage.getItem('dataList')
-      if (!dataList) {
-        const database = JSON.parse(fs.readFileSync(project.dataPath, 'utf-8'))
-        dataList = database.dataList
-      } else {
-        dataList = JSON.parse(dataList)
-      }
-      this.dataList = dataList
+      const database = JSON.parse(fs.readFileSync(project.dataPath, 'utf-8'))
+      this.dataList = database.dataList
     },
     saveData() {
       // test
@@ -701,6 +752,12 @@ export default {
     selectDefineModeQuoteTypeIndex(index) {
       this.defineModeSelectQuoteTypeIndex = index
       this.attrObj.default.itemIndex = 0
+    },
+    selectEditModeQuoteTypeIndex(index) {
+      this.editModeSelectQuoteTypeIndex = index
+    },
+    selectEditModeQuoteTypeIndexClear(index) {
+      this.itemObj.value[index].default.itemIndex = 0
     },
     seleteAttrType(type) {
       this.seleteAttrTypeIndex = type
