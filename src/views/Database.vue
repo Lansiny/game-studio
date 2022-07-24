@@ -5,6 +5,52 @@
         <Menu active-index="/Database"></Menu>
       </el-aside>
       <el-container>
+        <el-header height="42px">
+          <el-card v-if="dataList !== null" :body-style="{ padding: '5px' }">
+            <el-button-group>
+              <el-button @click="onSaveChanges">保存</el-button>
+              <el-button @click="onDiscardChanges">还原</el-button>
+            </el-button-group>
+            <el-divider direction="vertical" />
+            <el-switch
+              v-model="isDefineMode"
+              active-text="定义模式"
+              inactive-text="编辑模式"
+              width="36px"
+              style="--el-switch-on-color: #b9c2d0; --el-switch-off-color: #b9c2d0"
+            />
+
+            <el-divider direction="vertical" />
+            <el-switch
+              v-model="isTypeDefineMode"
+              active-text="类型定义"
+              inactive-text="属性定义"
+              width="36px"
+              style="--el-switch-on-color: #b9c2d0; --el-switch-off-color: #b9c2d0"
+              :disabled="!isDefineMode"
+            />
+            <el-divider direction="vertical" />
+            {{ currentListFocusText[currentListFocus.ulName] }}
+            <el-button-group v-if="currentListFocus.ulName==='type'">
+              <el-button @click="typeCut">剪切</el-button>
+              <el-button @click="typeCopy">复制</el-button>
+              <el-button @click="typePaste">粘贴</el-button>
+              <el-button @click="typeClaer">重置</el-button>
+            </el-button-group>
+            <el-button-group v-if="currentListFocus.ulName==='attr'">
+              <el-button @click="attrCut">剪切</el-button>
+              <el-button @click="attrCopy">复制</el-button>
+              <el-button @click="attrPaste">粘贴</el-button>
+              <el-button @click="attrClaer">重置</el-button>
+            </el-button-group>
+            <el-button-group v-if="currentListFocus.ulName==='item'">
+              <el-button @click="itemCut">剪切</el-button>
+              <el-button @click="itemCopy">复制</el-button>
+              <el-button @click="itemPaste">粘贴</el-button>
+              <el-button @click="itemClaer">重置</el-button>
+            </el-button-group>
+          </el-card>
+        </el-header>
         <el-main>
           <el-row v-if="dataList !== null" :gutter="4">
             <!-- 类型列表 -->
@@ -13,9 +59,9 @@
                 <el-card :body-style="{ padding: '5px' }">
                   <template #header>
                     <div class="card-header">
-                      <span class="card-hearder-label">数据类</span>
+                      <span class="card-hearder-label">类型</span>
                       <div class="card-hearder-btn">
-                        <el-button @click="onChangeLimitBtn('数据类')">更改上限</el-button>
+                        <el-button @click="onChangeLimitBtn('类型')">更改上限</el-button>
                       </div>
                     </div>
                   </template>
@@ -42,16 +88,16 @@
               </div>
             </el-col>
 
-            <!-- 数据项和属性列表 -->
+            <!-- 数据和属性列表 -->
             <el-col :span="6">
-              <!-- 数据项列表 -->
+              <!-- 数据列表 -->
               <div v-if="!isDefineMode" class="box-list">
                 <el-card :body-style="{ padding: '5px' }">
                   <template #header>
                     <div class="card-header">
-                      <span class="card-hearder-label">数据项</span>
+                      <span class="card-hearder-label">数据</span>
                       <div class="card-hearder-btn">
-                        <el-button @click="onChangeLimitBtn('数据项')">更改上限</el-button>
+                        <el-button @click="onChangeLimitBtn('数据')">更改上限</el-button>
                       </div>
                     </div>
                   </template>
@@ -109,6 +155,7 @@
                 </el-card>
               </div>
             </el-col>
+
             <!-- 控件栏 -->
             <el-col :span="12">
               <!-- 编辑模式-->
@@ -116,11 +163,11 @@
                 <el-card :body-style="{ padding: '5px', height: '100%', 'overflow-y': 'auto' }">
                   <template #header>
                     <div class="card-header">
-                      <span class="card-hearder-label">数据项编辑</span>
+                      <span class="card-hearder-label">数据编辑</span>
                     </div>
                   </template>
                   <el-form :inline="true" label-width="130px" label-position="top">
-                    <el-form-item label="数据项名称">
+                    <el-form-item label="数据名称">
                       <el-input ref="itemName" v-model="itemObj.itemName" :style="{ width: '280px' }" />
                     </el-form-item>
                     <el-divider />
@@ -165,14 +212,14 @@
                       <el-select
                         v-if="attr.valueType === 'Quote'"
                         v-model="itemObj.value[index].default.valueQuote.itemIndex"
-                        placeholder="数据项"
+                        placeholder="数据"
                         :style="{ width: '280px' }"
                         filterable
                       >
                         <el-option
                           v-for="(item, index2) in dataList[editModeSelectQuoteTypeIndex].itemList"
                           :key="'quoteItemIndex' + index2"
-                          :label="'数据项 ' + index2 + '\t&emsp;' + item.itemName"
+                          :label="'数据 ' + index2 + '\t&emsp;' + item.itemName"
                           :value="index2"
                         />
                       </el-select>
@@ -208,17 +255,6 @@
                       </el-select>
                       <!-- 还差资源路径选择 -->
                     </el-form-item>
-
-                    <el-divider />
-                    <!-- 数据项操作 -->
-                    <el-form-item v-if="!isDefineMode" label="数据项操作">
-                      <el-button-group>
-                        <el-button @click="itemCut">剪切</el-button>
-                        <el-button @click="itemCopy">复制</el-button>
-                        <el-button @click="itemPaste">粘贴</el-button>
-                        <el-button @click="itemClaer">重置</el-button>
-                      </el-button-group>
-                    </el-form-item>
                   </el-form>
                 </el-card>
               </div>
@@ -245,8 +281,8 @@
                         :autosize="{ minRows: 2, maxRows: 6 }"
                       />
                     </el-form-item>
-                    <!-- 数据项命名方式 -->
-                    <el-form-item label="数据项命名">
+                    <!-- 数据命名方式 -->
+                    <el-form-item label="数据命名">
                       <el-select
                         v-model="dataList[selectTypeIndex].namingType"
                         placeholder="选择创建方式"
@@ -264,15 +300,6 @@
                       >
                         <template #prepend>类型</template>
                       </el-input>
-                    </el-form-item>
-                    <!-- 数据类操作 -->
-                    <el-form-item label="数据类操作">
-                      <el-button-group>
-                        <el-button @click="typeCut">剪切</el-button>
-                        <el-button @click="typeCopy">复制</el-button>
-                        <el-button @click="typePaste">粘贴</el-button>
-                        <el-button @click="typeClaer">重置</el-button>
-                      </el-button-group>
                     </el-form-item>
                   </el-form>
                 </el-card>
@@ -377,7 +404,7 @@
                       </el-select>
                       <el-select
                         v-model="attrObj.default.valueQuote.itemIndex"
-                        placeholder="数据项"
+                        placeholder="数据"
                         :style="{ width: '280px' }"
                         filterable
                         @change="refreshItem"
@@ -385,7 +412,7 @@
                         <el-option
                           v-for="(item, index) in dataList[defineModeSelectQuoteTypeIndex].itemList"
                           :key="'quoteItemIndex' + index"
-                          :label="'数据项 ' + index + '\t&emsp;' + item.itemName"
+                          :label="'数据 ' + index + '\t&emsp;' + item.itemName"
                           :value="index"
                         />
                       </el-select>
@@ -395,7 +422,7 @@
                     <el-form-item v-show="attrObj.valueType === 'Select'" label="选项设定方式">
                       <el-select v-model="valueSelectObj.selectType" :style="{ width: '140px' }" @change="refreshItem">
                         <el-option label="自定义" value="Manual" />
-                        <el-option label="引用数据项" value="Item" />
+                        <el-option label="引用数据" value="Item" />
                         <el-option label="引用资源路径" value="Path" />
                       </el-select>
                     </el-form-item>
@@ -403,7 +430,7 @@
                     <!-- Select-Item -->
                     <el-form-item
                       v-show="attrObj.valueType === 'Select' && valueSelectObj.selectType === 'Item'"
-                      label="数据项引用于"
+                      label="数据引用于"
                     >
                       <el-select
                         v-model="valueSelectObj.typeIndex"
@@ -479,22 +506,12 @@
                     >
                       暂未开放
                     </el-form-item>
-
-                    <!-- 属性操作 -->
-                    <el-divider />
-                    <el-form-item v-if="!isTypeDefineMode" label="属性操作">
-                      <el-button-group>
-                        <el-button @click="attrCut">剪切</el-button>
-                        <el-button @click="attrCopy">复制</el-button>
-                        <el-button @click="attrPaste">粘贴</el-button>
-                        <el-button @click="attrClaer">重置</el-button>
-                      </el-button-group>
-                    </el-form-item>
                   </el-form>
                 </el-card>
               </div>
             </el-col>
           </el-row>
+
           <!-- 更改上限 -->
           <el-dialog
             v-model="isShowcChangeLimit"
@@ -525,31 +542,6 @@
             </template>
           </el-dialog>
         </el-main>
-        <el-footer height="42px">
-          <el-card v-if="dataList !== null" :body-style="{ padding: '5px' }">
-            <el-button-group>
-              <el-button @click="onDiscardChanges">全部还原</el-button>
-              <el-button @click="refreshItem">刷新数据</el-button>
-              <el-button @click="onSaveChanges">保存变更</el-button>
-            </el-button-group>
-            <el-divider direction="vertical" />
-            <el-switch
-              v-model="isDefineMode"
-              active-text="定义模式"
-              inactive-text="编辑模式"
-              style="--el-switch-on-color: #b9c2d0; --el-switch-off-color: #b9c2d0"
-            />
-
-            <el-divider direction="vertical" />
-            <el-switch
-              v-model="isTypeDefineMode"
-              active-text="类型定义"
-              inactive-text="属性定义"
-              style="--el-switch-on-color: #b9c2d0; --el-switch-off-color: #b9c2d0"
-              :disabled="!isDefineMode"
-            />
-          </el-card>
-        </el-footer>
       </el-container>
     </el-container>
   </div>
@@ -569,6 +561,12 @@ export default {
   components: { Menu },
   data() {
     return {
+      currentListFocusText: {
+        '': '',
+        type: '类型',
+        item: '数据',
+        attr: '属性',
+      },
       currentListFocus: {
         ulName: 'type',
         liIndex: 0,
@@ -774,10 +772,10 @@ export default {
     onChangeLimitBtn(changeType) {
       this.isShowcChangeLimit = true
       this.currentChangeListName = changeType
-      if (changeType === '数据类') {
+      if (changeType === '类型') {
         this.newLimit = this.dataList.length
       }
-      if (changeType === '数据项') {
+      if (changeType === '数据') {
         this.newLimit = this.dataList[this.selectTypeIndex].itemList.length
       }
       if (changeType === '属性') {
@@ -785,7 +783,7 @@ export default {
       }
     },
     saveChangeLimit() {
-      if (this.currentChangeListName === '数据类') {
+      if (this.currentChangeListName === '类型') {
         const num = this.newLimit - this.dataList.length
         if (num > 0) {
           // 新建
@@ -804,7 +802,7 @@ export default {
           }
         }
       }
-      if (this.currentChangeListName === '数据项') {
+      if (this.currentChangeListName === '数据') {
         const num = this.newLimit - this.dataList[this.selectTypeIndex].itemList.length
         if (num > 0) {
           // 新建
@@ -833,7 +831,7 @@ export default {
             const { ...template } = this.dataTypeTemplate.attrList[0]
             this.dataList[this.selectTypeIndex].attrList.push(template)
           }
-          //更新数据项
+          //更新数据
           for (let i = 0; i < this.dataList[this.selectTypeIndex].itemList.length; i++) {
             for (let j = 0; j < num; j++) {
               const { ...template } = this.dataTypeTemplate.attrList[0]
@@ -849,7 +847,7 @@ export default {
           if (this.selectAttrIndex >= this.dataList[this.selectTypeIndex].attrList.length) {
             this.selectAttrIndex = this.dataList[this.selectTypeIndex].attrList.length - 1
           }
-          //更新数据项
+          //更新数据
           for (let i = 0; i < this.dataList[this.selectTypeIndex].itemList.length; i++) {
             for (let j = num; j < 0; j++) {
               this.dataList[this.selectTypeIndex].itemList[i].value.pop()
@@ -1017,6 +1015,11 @@ export default {
 
 .container {
   height: 100vh;
+  .el-header {
+    padding: 0 4px;
+    margin-top: 4px;
+    background-color: #eaedf1;
+  }
   .el-aside {
     padding: 0;
     width: 36px;
