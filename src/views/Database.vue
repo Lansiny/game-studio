@@ -31,19 +31,19 @@
             />
             <el-divider direction="vertical" />
             {{ currentListFocusText[currentListFocus.ulName] }}
-            <el-button-group v-if="currentListFocus.ulName==='type'">
+            <el-button-group v-if="currentListFocus.ulName === 'type'">
               <el-button @click="typeCut">剪切</el-button>
               <el-button @click="typeCopy">复制</el-button>
               <el-button @click="typePaste">粘贴</el-button>
               <el-button @click="typeClaer">重置</el-button>
             </el-button-group>
-            <el-button-group v-if="currentListFocus.ulName==='attr'">
+            <el-button-group v-if="currentListFocus.ulName === 'attr'">
               <el-button @click="attrCut">剪切</el-button>
               <el-button @click="attrCopy">复制</el-button>
               <el-button @click="attrPaste">粘贴</el-button>
               <el-button @click="attrClaer">重置</el-button>
             </el-button-group>
-            <el-button-group v-if="currentListFocus.ulName==='item'">
+            <el-button-group v-if="currentListFocus.ulName === 'item'">
               <el-button @click="itemCut">剪切</el-button>
               <el-button @click="itemCopy">复制</el-button>
               <el-button @click="itemPaste">粘贴</el-button>
@@ -703,7 +703,7 @@ export default {
     handlelistdblclik(index, listName) {
       if (listName === 'type') {
         this.isDefineMode = true
-        this.isTypeDefineMode = !this.isTypeDefineMode
+        this.isTypeDefineMode = true
       }
       if (listName === 'attr' && this.isTypeDefineMode === false) {
         this.isDefineMode = false
