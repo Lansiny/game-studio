@@ -6,7 +6,7 @@
       </el-aside>
       <el-container>
         <el-header height="42px">
-          <el-card v-if="dataList !== null" :body-style="{ padding: '5px' }">
+          <el-card v-if="dataList !== null" :body-style="{ padding: '5px', 'font-size': '15px' }">
             <el-button-group>
               <el-button @click="onSaveChanges">保存</el-button>
               <el-button @click="onDiscardChanges">还原</el-button>
@@ -77,7 +77,6 @@
                       tabindex="-1"
                       @click="selectType(index)"
                       @focus="handleListFocus(index, 'type')"
-                      @blus="currentListFocus.ulName = ''"
                       @dblclick="handlelistdblclik(index, 'type')"
                     >
                       <span class="label-list-id">{{ index + '&emsp;' }}</span>
@@ -112,7 +111,6 @@
                       tabindex="-1"
                       @click="selectItem(index)"
                       @focus="handleListFocus(index, 'item')"
-                      @blus="currentListFocus.ulName = ''"
                       @dblclick="handlelistdblclik(index, 'item')"
                     >
                       <span class="label-list-id">{{ index + '&emsp;' }}</span>
@@ -145,7 +143,6 @@
                       tabindex="-1"
                       @click="selectAttr(index)"
                       @focus="handleListFocus(index, 'attr')"
-                      @blus="currentListFocus.ulName = ''"
                       @dblclick="handlelistdblclik(index, 'attr')"
                     >
                       <span class="label-list-id">{{ index + '&emsp;' }}</span>
@@ -158,7 +155,7 @@
 
             <!-- 控件栏 -->
             <el-col :span="12">
-              <!-- 编辑模式-->
+              <!-- 数据编辑-->
               <div v-if="!isDefineMode" class="box-list">
                 <el-card :body-style="{ padding: '5px', height: '100%', 'overflow-y': 'auto' }">
                   <template #header>
@@ -291,6 +288,9 @@
                         <el-option label="手动命名" value="Manual" />
                         <el-option label="引用数据" value="Quote" />
                       </el-select>
+
+                      <!-- TODO: 新增-数据命名方式 -->
+                      
                       <!-- 选择引用的类型 -->
                       <el-input
                         v-if="dataList[selectTypeIndex].namingType === 'Quote'"
@@ -552,7 +552,7 @@ import Menu from '@/layout/Menu.vue'
 
 import { ElLoading } from 'element-plus'
 
-import project from '@/project'
+import settings from '@/settings'
 
 const fs = window.require('fs')
 
@@ -568,9 +568,11 @@ export default {
         attr: '属性',
       },
       currentListFocus: {
-        ulName: 'type',
+        ulName: 'item',
         liIndex: 0,
       },
+      isTypeDefineMode: false,
+      isDefineMode: false,
       listNameMaxLength: 0,
       attrClipboard: null,
       typeClipboard: null,
@@ -578,8 +580,6 @@ export default {
       newLimit: 0,
       currentChangeListName: '',
       isShowcChangeLimit: false,
-      isTypeDefineMode: false,
-      isDefineMode: true,
       currentEditItemAttr: 0,
       seleteAttrTypeIndex: '',
       selectTypeIndex: 0,
@@ -588,8 +588,8 @@ export default {
       defineModeSelectQuoteTypeIndex: 0,
       selectAttrIndex: 0,
       selectAttrOptionIndex: 0,
-      dataTypeTemplate: null,
       dataList: null,
+      dataTypeTemplate: null,
     }
   },
   computed: {
@@ -626,10 +626,11 @@ export default {
       this.listNameMaxLength = ((document.body.clientWidth / 24) * 6 - 50) / 16
     },
     handleKeydown(e) {
+      // XXX优化-按键监听需要优化
       // e.preventDefault()
       if (this.$route.path === '/Database') {
         // Cut
-        if (e.key === 'x' && e.ctrlKey) {
+        if (e.key === 'x' && e.ctrlKey && e.shiftKey) {
           if (this.currentListFocus.ulName === 'attr') {
             const { ...tmp } = this.attrObj
             this.attrClipboard = tmp
@@ -652,7 +653,7 @@ export default {
           }
         }
         // Copy
-        if (e.key === 'c' && e.ctrlKey) {
+        if (e.key === 'c' && e.ctrlKey && e.shiftKey) {
           if (this.currentListFocus.ulName === 'attr') {
             const { ...tmp } = this.attrObj
             this.attrClipboard = tmp
@@ -667,7 +668,7 @@ export default {
           }
         }
         // Paste
-        if (e.key === 'v' && e.ctrlKey) {
+        if (e.key === 'v' && e.ctrlKey && e.shiftKey) {
           if (this.currentListFocus.ulName === 'attr') {
             const { ...tmp } = this.attrClipboard
             this.dataList[this.selectTypeIndex].attrList[this.selectAttrIndex] = tmp
@@ -682,7 +683,7 @@ export default {
           }
         }
         // Clear
-        if (e.key === 'Delete') {
+        if (e.key === 'Delete' && e.ctrlKey && e.shiftKey) {
           if (this.currentListFocus.ulName === 'attr') {
             const { ...template } = this.dataTypeTemplate.attrList[0]
             this.dataList[this.selectTypeIndex].attrList[this.selectAttrIndex] = template
@@ -731,15 +732,16 @@ export default {
       this.currentListFocus.liIndex = index
     },
     loadData() {
-      this.dataTypeTemplate = project.dataTypeTemplate
-      const database = JSON.parse(fs.readFileSync(project.dataPath, 'utf-8'))
+      // XXX: 重写-数据库加载
+      this.dataTypeTemplate = settings.dataTypeTemplate
+      const database = JSON.parse(fs.readFileSync(settings.dataPath, 'utf-8'))
       this.dataList = database.dataList
     },
     saveData() {
-      // test
-      const database = JSON.parse(fs.readFileSync(project.dataPath, 'utf-8'))
+      // XXX: 重写-数据库保存
+      const database = JSON.parse(fs.readFileSync(settings.dataPath, 'utf-8'))
       database.dataList = this.dataList
-      fs.writeFileSync(project.dataPath, JSON.stringify(database))
+      fs.writeFileSync(settings.dataPath, JSON.stringify(database))
       // window.localStorage.setItem('dataList', JSON.stringify(this.dataList))
     },
     ellipsis(str) {
@@ -1013,30 +1015,6 @@ export default {
   height: 100%;
 }
 
-.container {
-  height: 100vh;
-  .el-header {
-    padding: 0 4px;
-    margin-top: 4px;
-    background-color: #eaedf1;
-  }
-  .el-aside {
-    padding: 0;
-    width: 36px;
-    background-color: var(--el-menu-bg-color);
-  }
-  .el-main {
-    padding: 4px;
-    height: 100vh;
-    background-color: #eaedf1;
-  }
-  .el-footer {
-    padding: 0 4px;
-    margin-bottom: 4px;
-    background-color: #eaedf1;
-  }
-}
-
 .el-card {
   height: 100%;
   width: 100%;
@@ -1150,15 +1128,15 @@ export default {
     }
     .li-disabled {
       background-color: #fff;
-      color: #b9c2d0;
+      color: var(--el-disabled-text-color);
     }
     .li-disabled:hover {
       background-color: #fff;
-      color: #b9c2d0;
+      color: var(--el-disabled-text-color);
     }
     .li-disabled:active {
       background-color: #fff;
-      color: #b9c2d0;
+      color: var(--el-disabled-text-color);
     }
   }
 }

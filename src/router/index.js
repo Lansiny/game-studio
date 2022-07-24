@@ -1,6 +1,6 @@
 import { createRouter, createWebHashHistory } from "vue-router"
 import routes from "./routes"
-import project from '@/project'
+import project from '@/settings'
 const router = createRouter({
   history: createWebHashHistory(),
   routes,

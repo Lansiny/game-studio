@@ -6,10 +6,8 @@
 export default {
   // 全局配置
   title: 'Game Studio',
-  language: '简体中文',
-  assetsPath: '',
-  dataPath: 'C:\\Users\\Lansiny\\Desktop\\project\\database.json',
-  // 数据类空模板
+  dataPath: 'C:\\Users\\Lansiny\\Desktop\\project\\Data\\Database.json',
+  // XXX: 重写-数据类空模板
   dataTypeTemplate: {
     typeName: '',
     typeDesc: '',
@@ -46,3 +44,12 @@ export default {
     ],
   },
 }
+
+// BUG-这有大问题
+// HACK-这里不明确
+// FIXME-这里需要修复
+// TODO-这里要写新功能
+// INFO-这是没用的信息
+// NOTE-这是一些笔记
+// TAG-这是定位用的
+// XXX-这是临时写的

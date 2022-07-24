@@ -24,6 +24,7 @@ module.exports = {
     'vue/multi-word-component-names': 0,
     'vue/max-attributes-per-line': 0,
     'vue/no-unused-components': 0,
-    'vue/html-indent': 0
+    'vue/html-indent': 0,
+    'vue/no-v-model-argument': 0,
   },
 }

@@ -1,48 +1,48 @@
 <template>
   <div>
-    <el-menu class="menu" :default-active="activeIndex" :collapse="isCollapse" router>
+    <el-menu class="menu" :default-active="activeIndex" :collapse="true" router>
       <el-menu-item index="/Project">
-        <el-icon><Folder /></el-icon>
+        <el-icon :size="20"><Folder /></el-icon>
         <template #title>项目</template>
       </el-menu-item>
       <el-menu-item index="/Scene">
-        <el-icon><MapLocation /></el-icon>
+        <el-icon :size="20"><MapLocation /></el-icon>
         <template #title>场景</template>
       </el-menu-item>
       <el-menu-item index="/Database">
-        <el-icon><Coin /></el-icon>
+        <el-icon :size="20"><Coin /></el-icon>
         <template #title>数据库</template>
       </el-menu-item>
       <el-menu-item index="/CommonEvent">
-        <el-icon><Phone /></el-icon>
+        <el-icon :size="20"><Phone /></el-icon>
         <template #title>通用事件</template>
       </el-menu-item>
       <el-menu-item index="/Tile">
-        <el-icon><Cpu /></el-icon>
+        <el-icon :size="20"><Cpu /></el-icon>
         <template #title>地图元件</template>
       </el-menu-item>
       <el-menu-item index="/System">
-        <el-icon><Operation /></el-icon>
+        <el-icon :size="20"><Operation /></el-icon>
         <template #title>基本设置</template>
       </el-menu-item>
       <el-menu-item index="/Display">
-        <el-icon><Monitor /></el-icon>
+        <el-icon :size="20"><Monitor /></el-icon>
         <template #title>显示设置</template>
       </el-menu-item>
       <el-menu-item index="/Generation">
-        <el-icon><Box /></el-icon>
+        <el-icon :size="20"><Box /></el-icon>
         <template #title>游戏部署</template>
       </el-menu-item>
       <el-menu-item index="/Settings">
-        <el-icon><Setting /></el-icon>
+        <el-icon :size="20"><Setting /></el-icon>
         <template #title>编辑器选项</template>
       </el-menu-item>
       <el-menu-item index="/Manual">
-        <el-icon><Reading /></el-icon>
+        <el-icon :size="20"><Reading /></el-icon>
         <template #title>手册</template>
       </el-menu-item>
       <el-menu-item index="/About">
-        <el-icon><InfoFilled /></el-icon>
+        <el-icon :size="20"><InfoFilled /></el-icon>
         <template #title>关于</template>
       </el-menu-item>
     </el-menu>
@@ -57,18 +57,8 @@ export default {
       type: String,
       required: true,
       default() {
-        return '/Scene'
+        return '/Project'
       },
-    },
-  },
-  data() {
-    return {
-      isCollapse: true,
-    }
-  },
-  methods: {
-    test() {
-      console.log(this.defaultOpeneds)
     },
   },
 }

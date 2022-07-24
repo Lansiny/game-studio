@@ -3,7 +3,11 @@
     <el-container class="container">
       <el-aside><Menu active-index="/Project"> </Menu></el-aside>
       <el-container>
-        <el-main> Project </el-main>
+        <el-main>
+          <!-- TODO: 项目文件读取功能 -->
+          <!-- <input v-show="false" ref="fileRef" type="file" @change="changeFile" /> -->
+          <el-button @click="handleSelectFileBtn">打开工程</el-button>
+        </el-main>
       </el-container>
     </el-container>
   </div>
@@ -11,47 +15,36 @@
 
 <script>
 import Menu from '@/layout/Menu.vue'
-// import project from '@/project'
 // const fs = window.require('fs')
+const { dialog } = window.require('@electron/remote')
+
 export default {
   name: 'Project',
   components: { Menu },
   data() {
-    return {}
+    return {
+      projectFilePath: '',
+    }
   },
-  mounted() {
-    // let database = fs.readFileSync(project.dataPath, 'utf-8')
-    // console.log(database)
-    // if (!dataList) {
-    //   const database = JSON.parse(fs.readFileSync(project.dataPath, 'utf-8'))
-    //   dataList = database.dataList
-    // } else {
-    //   dataList = JSON.parse(dataList)
-    // }
-    // this.dataList = dataList
+  mounted() {},
+  methods: {
+    handleSelectFileBtn() {
+      const path = dialog.showOpenDialogSync({
+        title: '请选择文件 game.project',
+        defaultPath:'game.project',
+        filters: [{ name: 'Project', extensions: ['project'] }],
+      })[0]
+      console.log(path)
+      // this.$refs.fileRef.dispatchEvent(new MouseEvent('click'))
+      // dialog.showOpenDialog({
+      //   title: '请选择你的文件',
+      // })
+    },
+    // changeFile(parm) {
+    //   console.log(parm)
+    // },
   },
-  methods: {},
 }
 </script>
 
-<style lang="less" scoped>
-.container {
-  height: 100vh;
-  .el-aside {
-    padding: 0;
-    width: 36px;
-    background-color: var(--el-menu-bg-color);
-  }
-  .el-main {
-    padding: 4px;
-    // padding-left: 4px;
-    height: 100vh;
-    background-color: #eaedf1;
-  }
-  .el-footer {
-    padding: 0 4px;
-    margin-bottom: 4px;
-    background-color: #eaedf1;
-  }
-}
-</style>
+<style lang="less" scoped></style>

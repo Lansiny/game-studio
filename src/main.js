@@ -6,14 +6,15 @@ import store from '@/store'
 import router from '@/router'
 
 import ElementPlus from 'element-plus'
-import locale from 'element-plus/lib/locale/lang/zh-cn'
+// import locale from 'element-plus/lib/locale/lang/zh-cn'
 import * as ElementPlusIconsVue from '@element-plus/icons-vue'
-// import "element-plus/dist/index.css";
+
 import '@/assets/public.css'
 import '@/assets/theme.css'
 
 const app = createApp(App)
-app.use(ElementPlus, { locale })
+
+app.use(ElementPlus)
 
 for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
   app.component(key, component)

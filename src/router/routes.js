@@ -24,9 +24,9 @@ const routes = [
     component: () => import('@/views/CommonEvent.vue'),
   },
   {
-    path: '/tile',
-    name: 'Tile',
-    component: () => import('@/views/Tile.vue'),
+    path: '/Tileset',
+    name: 'Tileset',
+    component: () => import('@/views/Tileset.vue'),
   },
   {
     path: '/System',
