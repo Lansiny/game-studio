@@ -30,8 +30,9 @@
                       :title="type.typeDesc"
                       tabindex="-1"
                       @click="selectType(index)"
-                      @focus="listFocus(index, 'type')"
-                      @dblclick="listdblclik(index, 'type')"
+                      @focus="handleListFocus(index, 'type')"
+                      @blus="currentListFocus.ulName = ''"
+                      @dblclick="handlelistdblclik(index, 'type')"
                     >
                       <span class="label-list-id">{{ index + '&emsp;' }}</span>
                       <span class="label-list-name">{{ ellipsis(type.typeName) }}</span>
@@ -64,8 +65,9 @@
                       }"
                       tabindex="-1"
                       @click="selectItem(index)"
-                      @focus="listFocus(index, 'item')"
-                      @dblclick="listdblclik(index, 'item')"
+                      @focus="handleListFocus(index, 'item')"
+                      @blus="currentListFocus.ulName = ''"
+                      @dblclick="handlelistdblclik(index, 'item')"
                     >
                       <span class="label-list-id">{{ index + '&emsp;' }}</span>
                       <span class="label-list-name">{{ ellipsis(item.itemName) }}</span>
@@ -96,8 +98,9 @@
                       :title="attr.attrDesc"
                       tabindex="-1"
                       @click="selectAttr(index)"
-                      @focus="listFocus(index, 'attr')"
-                      @dblclick="listdblclik(index, 'attr')"
+                      @focus="handleListFocus(index, 'attr')"
+                      @blus="currentListFocus.ulName = ''"
+                      @dblclick="handlelistdblclik(index, 'attr')"
                     >
                       <span class="label-list-id">{{ index + '&emsp;' }}</span>
                       <span class="label-list-name">{{ ellipsis(attr.attrName) }}</span>
@@ -608,15 +611,98 @@ export default {
     },
   },
   mounted() {
-    this.listNameMaxLength = ((document.body.clientWidth / 24) * 6 - 50) / 16
-    window.addEventListener('resize', () => {
-      this.listNameMaxLength = ((document.body.clientWidth / 24) * 6 - 50) / 16
-    })
-    this.dataTypeTemplate = project.dataTypeTemplate
+    this.handleResize()
     this.loadData()
+    window.addEventListener('resize', this.handleResize)
+    window.addEventListener('keydown', this.handleKeydown)
+  },
+  beforeDestroy() {
+    window.removeEventListener('resize', this.$_handleResizeChart)
+    window.removeEventListener('keydown', this.handleKeydown)
   },
   methods: {
-    listdblclik(index, listName) {
+    log() {
+      console.log('test')
+    },
+    handleResize() {
+      this.listNameMaxLength = ((document.body.clientWidth / 24) * 6 - 50) / 16
+    },
+    handleKeydown(e) {
+      // e.preventDefault()
+      if (this.$route.path === '/Database') {
+        // Cut
+        if (e.key === 'x' && e.ctrlKey) {
+          if (this.currentListFocus.ulName === 'attr') {
+            const { ...tmp } = this.attrObj
+            this.attrClipboard = tmp
+            const { ...template } = this.dataTypeTemplate.attrList[0]
+            this.dataList[this.selectTypeIndex].attrList[this.selectAttrIndex] = template
+          }
+          if (this.currentListFocus.ulName === 'item') {
+            const { ...tmp } = this.dataList[this.selectTypeIndex].itemList[this.selectItemIndex]
+            this.itemClipboard = tmp
+            const { ...template } = this.dataTypeTemplate.itemList[0]
+            const [...template2] = this.dataList[this.selectTypeIndex].attrList
+            template.value = template2
+            this.dataList[this.selectTypeIndex].itemList[this.selectItemIndex] = template
+          }
+          if (this.currentListFocus.ulName === 'type') {
+            const { ...tmp } = this.dataList[this.selectTypeIndex]
+            this.typeClipboard = tmp
+            const { ...template } = this.dataTypeTemplate
+            this.dataList[this.selectTypeIndex] = template
+          }
+        }
+        // Copy
+        if (e.key === 'c' && e.ctrlKey) {
+          if (this.currentListFocus.ulName === 'attr') {
+            const { ...tmp } = this.attrObj
+            this.attrClipboard = tmp
+          }
+          if (this.currentListFocus.ulName === 'item') {
+            const { ...tmp } = this.dataList[this.selectTypeIndex].itemList[this.selectItemIndex]
+            this.itemClipboard = tmp
+          }
+          if (this.currentListFocus.ulName === 'type') {
+            const { ...tmp } = this.dataList[this.selectTypeIndex]
+            this.typeClipboard = tmp
+          }
+        }
+        // Paste
+        if (e.key === 'v' && e.ctrlKey) {
+          if (this.currentListFocus.ulName === 'attr') {
+            const { ...tmp } = this.attrClipboard
+            this.dataList[this.selectTypeIndex].attrList[this.selectAttrIndex] = tmp
+          }
+          if (this.currentListFocus.ulName === 'item') {
+            const { ...tmp } = this.itemClipboard
+            this.dataList[this.selectTypeIndex].itemList[this.selectItemIndex] = tmp
+          }
+          if (this.currentListFocus.ulName === 'type') {
+            const { ...tmp } = this.typeClipboard
+            this.dataList[this.selectTypeIndex] = tmp
+          }
+        }
+        // Clear
+        if (e.key === 'Delete') {
+          if (this.currentListFocus.ulName === 'attr') {
+            const { ...template } = this.dataTypeTemplate.attrList[0]
+            this.dataList[this.selectTypeIndex].attrList[this.selectAttrIndex] = template
+          }
+          if (this.currentListFocus.ulName === 'item') {
+            const { ...template } = this.dataTypeTemplate.itemList[0]
+            const [...template2] = this.dataList[this.selectTypeIndex].attrList
+            template.value = template2
+            this.dataList[this.selectTypeIndex].itemList[this.selectItemIndex] = template
+          }
+          if (this.currentListFocus.ulName === 'type') {
+            const { ...template } = this.dataTypeTemplate
+            this.dataList[this.selectTypeIndex] = template
+          }
+        }
+      }
+    },
+    handlelistdblclik(index, listName) {
       if (listName === 'type') {
         this.isDefineMode = true
         this.isTypeDefineMode = !this.isTypeDefineMode
@@ -634,7 +720,7 @@ export default {
         this.isTypeDefineMode = false
       }
     },
-    listFocus(index, listName) {
+    handleListFocus(index, listName) {
       if (listName === 'attr') {
         this.currentListFocus.ulName = 'attr'
       }
@@ -647,6 +733,7 @@ export default {
       this.currentListFocus.liIndex = index
     },
     loadData() {
+      this.dataTypeTemplate = project.dataTypeTemplate
       const database = JSON.parse(fs.readFileSync(project.dataPath, 'utf-8'))
       this.dataList = database.dataList
     },
