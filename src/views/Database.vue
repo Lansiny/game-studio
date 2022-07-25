@@ -289,7 +289,7 @@
                         <el-option label="引用数据" value="Quote" />
                       </el-select>
 
-                      <!-- TODO: 新增-数据命名方式 -->
+                      <!-- TODO: 新增 数据命名方式 -->
                       
                       <!-- 选择引用的类型 -->
                       <el-input
@@ -732,13 +732,13 @@ export default {
       this.currentListFocus.liIndex = index
     },
     loadData() {
-      // XXX: 重写-数据库加载
+      // XXX: 重写 数据库加载
       this.dataTypeTemplate = settings.dataTypeTemplate
       const database = JSON.parse(fs.readFileSync(settings.dataPath, 'utf-8'))
       this.dataList = database.dataList
     },
     saveData() {
-      // XXX: 重写-数据库保存
+      // XXX: 重写 数据库保存
       const database = JSON.parse(fs.readFileSync(settings.dataPath, 'utf-8'))
       database.dataList = this.dataList
       fs.writeFileSync(settings.dataPath, JSON.stringify(database))

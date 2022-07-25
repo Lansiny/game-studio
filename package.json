@@ -14,14 +14,55 @@
     "postinstall": "electron-builder install-app-deps",
     "postuninstall": "electron-builder install-app-deps"
   },
+  "build": {
+    "productName": "game_studio",
+    "appId": "xxxxx",
+    "copyright": "xxxx",
+    "publish": [
+      {
+        "provider": "GitHub",
+        "url": "http://xxxxx/"
+      }
+    ],
+    "compression": "store",
+    "directories": {
+      "output": "build"
+    },
+    "extraResources": {
+      "from": "./extraResources/",
+      "to": "extraResources"
+    },
+    "asar": false,
+    "win": {
+      "icon": "xxx/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "ia32"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "guid": "xxxx",
+      "perMachine": true,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "installerIcon": "xxx/aaa.ico",
+      "uninstallerIcon": "xxx/bbb.ico",
+      "installerHeaderIcon": "xxx/aaa.ico",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": false,
+      "shortcutName": "Game Studio"
+    }
+  },
   "dependencies": {
-    "@ant-design/icons-vue": "^6.1.0",
     "@electron/remote": "^2.0.8",
     "@element-plus/icons-vue": "^2.0.6",
-    "ant-design-vue": "^3.2.10",
     "core-js": "^3.23.5",
     "element-plus": "^2.2.10",
-    "md5": "^2.3.0",
     "vue": "^3.2.13",
     "vue-router": "^4.0.3",
     "vuex": "^4.0.0"
@@ -35,7 +76,7 @@
     "@vue/cli-plugin-vuex": "~5.0.0",
     "@vue/cli-service": "~5.0.0",
     "electron": "^13.0.0",
-    "electron-devtools-installer": "^3.1.0",
+    "electron-devtools-installer": "^3.2.0",
     "eslint": "^7.32.0",
     "eslint-config-prettier": "^8.3.0",
     "eslint-plugin-prettier": "^4.0.0",
@@ -44,7 +85,6 @@
     "less-loader": "^8.0.0",
     "lint-staged": "^11.1.2",
     "prettier": "^2.4.1",
-    "svg-sprite-loader": "^6.0.11",
     "vue-cli-plugin-electron-builder": "~2.1.1"
   },
   "gitHooks": {

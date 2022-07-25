@@ -1,0 +1,49 @@
+{
+  "dataList": [
+    {
+      "typeName": "",
+      "typeDesc": "",
+      "namingType": "Manual",
+      "creationMethodQuoteFrom": 0,
+      "attrList": [
+        {
+          "attrName": "",
+          "attrDesc": "",
+          "valueType": "Number",
+          "default": {
+            "valueQuote": { "typeIndex": 0, "itemIndex": 0 },
+            "valueNumber": 0,
+            "valueString": "",
+            "valueSwitch": false,
+            "valueSelect": { "selectType": "Manual", "assetsPath": "", "typeIndex": 0, "optionDefaultIndex": 0, "options": [] }
+          }
+        }
+      ],
+      "itemList": [
+        {
+          "itemName": "",
+          "value": [
+            {
+              "attrName": "",
+              "attrDesc": "",
+              "valueType": "Number",
+              "default": {
+                "valueQuote": { "typeIndex": 0, "itemIndex": 0 },
+                "valueNumber": 0,
+                "valueString": "",
+                "valueSwitch": false,
+                "valueSelect": {
+                  "selectType": "Manual",
+                  "assetsPath": "",
+                  "typeIndex": 0,
+                  "optionDefaultIndex": 0,
+                  "options": []
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,3 +1,5 @@
+// import Project from '@/views/Project.vue'
+
 const routes = [
   {
     path: '/',

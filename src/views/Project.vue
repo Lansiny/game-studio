@@ -4,8 +4,7 @@
       <el-aside><Menu active-index="/Project"> </Menu></el-aside>
       <el-container>
         <el-main>
-          <!-- TODO: 项目文件读取功能 -->
-          <!-- <input v-show="false" ref="fileRef" type="file" @change="changeFile" /> -->
+          <!-- TODO: 新增 项目文件读取功能 -->
           <el-button @click="handleSelectFileBtn">打开工程</el-button>
         </el-main>
       </el-container>
@@ -35,14 +34,7 @@ export default {
         filters: [{ name: 'Project', extensions: ['project'] }],
       })[0]
       console.log(path)
-      // this.$refs.fileRef.dispatchEvent(new MouseEvent('click'))
-      // dialog.showOpenDialog({
-      //   title: '请选择你的文件',
-      // })
     },
-    // changeFile(parm) {
-    //   console.log(parm)
-    // },
   },
 }
 </script>

@@ -1,27 +1,16 @@
 'use strict'
 
-import { app, protocol, BrowserWindow, Menu, globalShortcut } from 'electron'
-import { createProtocol } from 'vue-cli-plugin-electron-builder/lib'
+const { session, app, protocol, BrowserWindow, Menu, globalShortcut } = require('electron')
+const { createProtocol } = require('vue-cli-plugin-electron-builder/lib')
+const path = require('path')
+const windowConfig = require('./window_config')
 const isDevelopment = process.env.NODE_ENV !== 'production'
 
 // Scheme must be registered before the app is ready
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { secure: true, standard: true } }])
 
 async function createWindow() {
-  const win = new BrowserWindow({
-    // icon: "./assets/logo.png",
-    resizable: true,
-    backgroundColor: '#fff',
-    center: true,
-    width: 1280,
-    height: 720,
-    minWidth: 1280,
-    minHeight: 720,
-    webPreferences: {
-      nodeIntegration: true,
-      contextIsolation: false
-    },
-  })
+  const win = new BrowserWindow(windowConfig.main)
 
   require('@electron/remote/main').initialize()
   require('@electron/remote/main').enable(win.webContents)
@@ -36,13 +25,10 @@ async function createWindow() {
     win.loadURL('app://./index.html')
   }
 
-  globalShortcut.register('CommandOrControl+Shift+I', function () {
-    if (win.webContents.isDevToolsOpened() && !process.env.IS_TEST) {
-      win.webContents.closeDevTools()
-    } else {
-      win.webContents.openDevTools({ mode: 'detach' })
-    }
-  })
+  // 开发模式按快捷键打开调试工具
+  if (isDevelopment && !process.env.IS_TEST) {
+    win.webContents.openDevTools({ mode: 'detach' })
+  }
 
   win.once('ready-to-show', () => {
     win.show()
@@ -64,10 +50,18 @@ app.on('activate', () => {
   if (BrowserWindow.getAllWindows().length === 0) createWindow()
 })
 
-// This method will be called when Electron has finished
-// initialization and is ready to create browser windows.
-// Some APIs can only be used after this event occurs.
 app.on('ready', async () => {
+  // TIPS: 运行electron:serve时会报警告
+  // 按提示删除manifest.json下的两个字段即可，其实不改也没影响。
+  if (isDevelopment && !process.env.IS_TEST) {
+    session.defaultSession
+      .loadExtension(path.join(process.cwd(), '/extraResources/devTools'))
+      .catch(e => {
+        console.error('Vue Devtools 安装失败:', e.toString())
+      })
+      .then(e => {})
+  }
+
   createWindow()
 })
 
