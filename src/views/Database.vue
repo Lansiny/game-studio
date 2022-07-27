@@ -14,8 +14,8 @@
             <el-divider direction="vertical" />
             <el-switch
               v-model="isDefineMode"
-              active-text="定义模式"
-              inactive-text="编辑模式"
+              active-text="定义"
+              inactive-text="编辑"
               width="36px"
               style="--el-switch-on-color: #b9c2d0; --el-switch-off-color: #b9c2d0"
             />
@@ -23,31 +23,31 @@
             <el-divider direction="vertical" />
             <el-switch
               v-model="isTypeDefineMode"
-              active-text="类型定义"
-              inactive-text="属性定义"
+              active-text="类型"
+              inactive-text="属性"
               width="36px"
               style="--el-switch-on-color: #b9c2d0; --el-switch-off-color: #b9c2d0"
               :disabled="!isDefineMode"
             />
             <el-divider direction="vertical" />
             {{ currentListFocus.ulName }}
-            <el-button-group v-if="currentListFocus.ulName === 'type'">
+            <el-button-group v-if="currentListFocus.ulName === '类型'">
               <el-button @click="typeCut">剪切</el-button>
               <el-button @click="typeCopy">复制</el-button>
               <el-button @click="typePaste">粘贴</el-button>
-              <el-button @click="typeClaer">重置</el-button>
+              <el-button @click="typeClear">重置</el-button>
             </el-button-group>
-            <el-button-group v-if="currentListFocus.ulName === 'attr'">
+            <el-button-group v-if="currentListFocus.ulName === '属性'">
               <el-button @click="attrCut">剪切</el-button>
               <el-button @click="attrCopy">复制</el-button>
               <el-button @click="attrPaste">粘贴</el-button>
-              <el-button @click="attrClaer">重置</el-button>
+              <el-button @click="attrClear">重置</el-button>
             </el-button-group>
-            <el-button-group v-if="currentListFocus.ulName === 'item'">
+            <el-button-group v-if="currentListFocus.ulName === '数据'">
               <el-button @click="itemCut">剪切</el-button>
               <el-button @click="itemCopy">复制</el-button>
               <el-button @click="itemPaste">粘贴</el-button>
-              <el-button @click="itemClaer">重置</el-button>
+              <el-button @click="itemClear">重置</el-button>
             </el-button-group>
           </el-card>
         </el-header>
