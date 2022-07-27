@@ -30,7 +30,7 @@
               :disabled="!isDefineMode"
             />
             <el-divider direction="vertical" />
-            {{ currentListFocusText[currentListFocus.ulName] }}
+            {{ currentListFocus.ulName }}
             <el-button-group v-if="currentListFocus.ulName === 'type'">
               <el-button @click="typeCut">剪切</el-button>
               <el-button @click="typeCopy">复制</el-button>
@@ -71,13 +71,16 @@
                       :key="'type' + index"
                       :class="{
                         'li-active': selectTypeIndex === index,
-                        'li-focus': currentListFocus.ulName === 'type' && currentListFocus.liIndex === index,
+                        'li-focus': currentListFocus.ulName === '类型' && currentListFocus.liIndex === index,
                       }"
                       :title="type.typeDesc"
                       tabindex="-1"
                       @click="selectType(index)"
-                      @focus="handleListFocus(index, 'type')"
-                      @dblclick="handlelistdblclik(index, 'type')"
+                      @dblclick="handlelistdblclik(index, '类型')"
+                      @keydown.ctrl.x="typeCut"
+                      @keydown.ctrl.c="typeCopy"
+                      @keydown.ctrl.v="typePaste"
+                      @keydown.delete="typeClear"
                     >
                       <span class="label-list-id">{{ index + '&emsp;' }}</span>
                       <span class="label-list-name">{{ ellipsis(type.typeName) }}</span>
@@ -106,12 +109,15 @@
                       :key="'item' + index"
                       :class="{
                         'li-active': selectItemIndex === index,
-                        'li-focus': currentListFocus.ulName === 'item' && currentListFocus.liIndex === index,
+                        'li-focus': currentListFocus.ulName === '数据' && currentListFocus.liIndex === index,
                       }"
                       tabindex="-1"
                       @click="selectItem(index)"
-                      @focus="handleListFocus(index, 'item')"
-                      @dblclick="handlelistdblclik(index, 'item')"
+                      @dblclick="handlelistdblclik(index, '数据')"
+                      @keydown.ctrl.x="itemCut"
+                      @keydown.ctrl.c="itemCopy"
+                      @keydown.ctrl.v="itemPaste"
+                      @keydown.delete="itemClear"
                     >
                       <span class="label-list-id">{{ index + '&emsp;' }}</span>
                       <span class="label-list-name">{{ ellipsis(item.itemName) }}</span>
@@ -137,13 +143,16 @@
                       :key="'attr' + index"
                       :class="{
                         'li-active': selectAttrIndex === index,
-                        'li-focus': currentListFocus.ulName === 'attr' && currentListFocus.liIndex === index,
+                        'li-focus': currentListFocus.ulName === '属性' && currentListFocus.liIndex === index,
                       }"
                       :title="attr.attrDesc"
                       tabindex="-1"
                       @click="selectAttr(index)"
-                      @focus="handleListFocus(index, 'attr')"
-                      @dblclick="handlelistdblclik(index, 'attr')"
+                      @dblclick="handlelistdblclik(index, '属性')"
+                      @keydown.ctrl.x="attrCut"
+                      @keydown.ctrl.c="attrCopy"
+                      @keydown.ctrl.v="attrPaste"
+                      @keydown.delete="attrClear"
                     >
                       <span class="label-list-id">{{ index + '&emsp;' }}</span>
                       <span class="label-list-name">{{ ellipsis(attr.attrName) }}</span>
@@ -290,7 +299,7 @@
                       </el-select>
 
                       <!-- TODO 数据命名方式 -->
-                      
+
                       <!-- 选择引用的类型 -->
                       <el-input
                         v-if="dataList[selectTypeIndex].namingType === 'Quote'"
@@ -526,7 +535,7 @@
                   ref="changeLimitInput"
                   v-model="newLimit"
                   :min="1"
-                  :max="9999"
+                  :max="10000"
                   value-on-clear="min"
                   :style="{ width: '150px' }"
                   controls-position="right"
@@ -561,14 +570,8 @@ export default {
   components: { Menu },
   data() {
     return {
-      currentListFocusText: {
-        '': '',
-        type: '类型',
-        item: '数据',
-        attr: '属性',
-      },
       currentListFocus: {
-        ulName: 'item',
+        ulName: '数据',
         liIndex: 0,
       },
       isTypeDefineMode: false,
@@ -612,124 +615,31 @@ export default {
     this.handleResize()
     this.loadData()
     window.addEventListener('resize', this.handleResize)
-    window.addEventListener('keydown', this.handleKeydown)
   },
   beforeDestroy() {
-    window.removeEventListener('resize', this.$_handleResizeChart)
-    window.removeEventListener('keydown', this.handleKeydown)
+    window.removeEventListener('resize', this.handleResize)
   },
   methods: {
-    log() {
-      console.log('test')
-    },
     handleResize() {
       this.listNameMaxLength = ((document.body.clientWidth / 24) * 6 - 50) / 16
     },
-    handleKeydown(e) {
-      // XXX 按键监听需要优化
-      // e.preventDefault()
-      if (this.$route.path === '/Database') {
-        // Cut
-        if (e.key === 'x' && e.ctrlKey && e.shiftKey) {
-          if (this.currentListFocus.ulName === 'attr') {
-            const { ...tmp } = this.attrObj
-            this.attrClipboard = tmp
-            const { ...template } = this.dataTypeTemplate.attrList[0]
-            this.dataList[this.selectTypeIndex].attrList[this.selectAttrIndex] = template
-          }
-          if (this.currentListFocus.ulName === 'item') {
-            const { ...tmp } = this.dataList[this.selectTypeIndex].itemList[this.selectItemIndex]
-            this.itemClipboard = tmp
-            const { ...template } = this.dataTypeTemplate.itemList[0]
-            const [...template2] = this.dataList[this.selectTypeIndex].attrList
-            template.value = template2
-            this.dataList[this.selectTypeIndex].itemList[this.selectItemIndex] = template
-          }
-          if (this.currentListFocus.ulName === 'type') {
-            const { ...tmp } = this.dataList[this.selectTypeIndex]
-            this.typeClipboard = tmp
-            const { ...template } = this.dataTypeTemplate
-            this.dataList[this.selectTypeIndex] = template
-          }
-        }
-        // Copy
-        if (e.key === 'c' && e.ctrlKey && e.shiftKey) {
-          if (this.currentListFocus.ulName === 'attr') {
-            const { ...tmp } = this.attrObj
-            this.attrClipboard = tmp
-          }
-          if (this.currentListFocus.ulName === 'item') {
-            const { ...tmp } = this.dataList[this.selectTypeIndex].itemList[this.selectItemIndex]
-            this.itemClipboard = tmp
-          }
-          if (this.currentListFocus.ulName === 'type') {
-            const { ...tmp } = this.dataList[this.selectTypeIndex]
-            this.typeClipboard = tmp
-          }
-        }
-        // Paste
-        if (e.key === 'v' && e.ctrlKey && e.shiftKey) {
-          if (this.currentListFocus.ulName === 'attr') {
-            const { ...tmp } = this.attrClipboard
-            this.dataList[this.selectTypeIndex].attrList[this.selectAttrIndex] = tmp
-          }
-          if (this.currentListFocus.ulName === 'item') {
-            const { ...tmp } = this.itemClipboard
-            this.dataList[this.selectTypeIndex].itemList[this.selectItemIndex] = tmp
-          }
-          if (this.currentListFocus.ulName === 'type') {
-            const { ...tmp } = this.typeClipboard
-            this.dataList[this.selectTypeIndex] = tmp
-          }
-        }
-        // Clear
-        if (e.key === 'Delete' && e.ctrlKey && e.shiftKey) {
-          if (this.currentListFocus.ulName === 'attr') {
-            const { ...template } = this.dataTypeTemplate.attrList[0]
-            this.dataList[this.selectTypeIndex].attrList[this.selectAttrIndex] = template
-          }
-          if (this.currentListFocus.ulName === 'item') {
-            const { ...template } = this.dataTypeTemplate.itemList[0]
-            const [...template2] = this.dataList[this.selectTypeIndex].attrList
-            template.value = template2
-            this.dataList[this.selectTypeIndex].itemList[this.selectItemIndex] = template
-          }
-          if (this.currentListFocus.ulName === 'type') {
-            const { ...template } = this.dataTypeTemplate
-            this.dataList[this.selectTypeIndex] = template
-          }
-        }
-      }
-    },
     handlelistdblclik(index, listName) {
-      if (listName === 'type') {
+      if (listName === '类型') {
         this.isDefineMode = true
         this.isTypeDefineMode = true
       }
-      if (listName === 'attr' && this.isTypeDefineMode === false) {
+      if (listName === '属性' && this.isTypeDefineMode === false) {
         this.isDefineMode = false
         this.isTypeDefineMode = false
       }
-      if (listName === 'attr' && this.isTypeDefineMode === true) {
+      if (listName === '属性' && this.isTypeDefineMode === true) {
         this.isDefineMode = true
         this.isTypeDefineMode = false
       }
-      if (listName === 'item') {
+      if (listName === '数据') {
         this.isDefineMode = true
         this.isTypeDefineMode = false
       }
-    },
-    handleListFocus(index, listName) {
-      if (listName === 'attr') {
-        this.currentListFocus.ulName = 'attr'
-      }
-      if (listName === 'type') {
-        this.currentListFocus.ulName = 'type'
-      }
-      if (listName === 'item') {
-        this.currentListFocus.ulName = 'item'
-      }
-      this.currentListFocus.liIndex = index
     },
     loadData() {
       // XXX 数据库加载
@@ -861,14 +771,14 @@ export default {
       this.currentChangeListName = ''
       this.newLimit = 0
     },
-    attrClaer() {
+    attrClear() {
       const { ...template } = this.dataTypeTemplate.attrList[0]
       this.dataList[this.selectTypeIndex].attrList[this.selectAttrIndex] = template
     },
     attrCut() {
       const { ...tmp } = this.attrObj
       this.attrClipboard = tmp
-      this.attrClaer()
+      this.attrClear()
     },
     attrCopy() {
       const { ...tmp } = this.attrObj
@@ -878,14 +788,14 @@ export default {
       const { ...tmp } = this.attrClipboard
       this.dataList[this.selectTypeIndex].attrList[this.selectAttrIndex] = tmp
     },
-    typeClaer() {
+    typeClear() {
       const { ...template } = this.dataTypeTemplate
       this.dataList[this.selectTypeIndex] = template
     },
     typeCut() {
       const { ...tmp } = this.dataList[this.selectTypeIndex]
       this.typeClipboard = tmp
-      this.typeClaer()
+      this.typeClear()
     },
     typeCopy() {
       const { ...tmp } = this.dataList[this.selectTypeIndex]
@@ -895,19 +805,19 @@ export default {
       const { ...tmp } = this.typeClipboard
       this.dataList[this.selectTypeIndex] = tmp
     },
-    itemClaer() {
+    itemClear() {
       const { ...template } = this.dataTypeTemplate.itemList[0]
       const [...template2] = this.dataList[this.selectTypeIndex].attrList
       template.value = template2
       this.dataList[this.selectTypeIndex].itemList[this.selectItemIndex] = template
     },
     itemCut() {
-      const { ...tmp } = this.dataList[this.selectTypeIndex].itemList[this.selectItemIndex]
+      const { ...tmp } = this.itemObj
       this.itemClipboard = tmp
-      this.itemClaer()
+      this.itemClear()
     },
     itemCopy() {
-      const { ...tmp } = this.dataList[this.selectTypeIndex].itemList[this.selectItemIndex]
+      const { ...tmp } = this.itemObj
       this.itemClipboard = tmp
     },
     itemPaste() {
@@ -921,15 +831,21 @@ export default {
         this.selectAttrOptionIndex = 0
       }
       this.selectTypeIndex = index
-      if (this.isTypeDefineMode) {
-        // this.$refs['typeName'].focus()
-      }
+      this.currentListFocus.ulName = '类型'
+      this.currentListFocus.liIndex = index
     },
     selectItem(index) {
       this.selectItemIndex = index
-      if (!this.isDefineMode) {
-        // this.$refs['itemName'].focus()
+      this.currentListFocus.ulName = '数据'
+      this.currentListFocus.liIndex = index
+    },
+    selectAttr(index) {
+      if (this.selectAttrIndex !== index) {
+        this.selectAttrOptionIndex = 0
       }
+      this.selectAttrIndex = index
+      this.currentListFocus.ulName = '属性'
+      this.currentListFocus.liIndex = index
     },
     selectDefineModeQuoteTypeIndex(index) {
       if (this.defineModeSelectQuoteTypeIndex !== index) {
@@ -958,14 +874,7 @@ export default {
         }
       }
     },
-    selectAttr(index) {
-      if (this.selectAttrIndex !== index) {
-        this.selectAttrOptionIndex = 0
-      }
-      this.selectAttrIndex = index
 
-      // this.$refs['attrName'].focus()
-    },
     selectAttrOption(index) {
       this.selectAttrOptionIndex = index
       this.$refs['optionName'].focus()

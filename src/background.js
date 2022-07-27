@@ -49,15 +49,15 @@ app.on('activate', () => {
 })
 
 app.on('ready', async () => {
-  // TIPS: 打包前要删除devTools
-  if (isDevelopment && !process.env.IS_TEST) {
-    session.defaultSession
-      .loadExtension(path.join(process.cwd(), '/extraResources/devTools'))
-      .catch(e => {
-        console.error('Vue Devtools 安装失败:', e.toString())
-      })
-      .then(e => {})
-  }
+  // TIPS 打包前要删除devTools，不需要的话注释掉
+  // if (isDevelopment && !process.env.IS_TEST) {
+  //   session.defaultSession
+  //     .loadExtension(path.join(process.cwd(), '/extraResources/devTools'))
+  //     .catch(e => {
+  //       console.error('Vue Devtools 安装失败:', e.toString())
+  //     })
+  //     .then(e => {})
+  // }
 
   createWindow()
 })

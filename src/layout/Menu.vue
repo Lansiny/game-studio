@@ -17,7 +17,7 @@
         <el-icon :size="20"><Phone /></el-icon>
         <template #title>通用事件</template>
       </el-menu-item>
-      <el-menu-item index="/Tile">
+      <el-menu-item index="/Tileset">
         <el-icon :size="20"><Cpu /></el-icon>
         <template #title>地图元件</template>
       </el-menu-item>
