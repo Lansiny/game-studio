@@ -4,7 +4,7 @@
       <el-aside><Menu active-index="/Project"> </Menu></el-aside>
       <el-container>
         <el-main>
-          <!-- TODO: 新增 项目文件读取功能 -->
+          <!-- TODO 项目文件读取功能 -->
           <el-button @click="handleSelectFileBtn">打开工程</el-button>
         </el-main>
       </el-container>

@@ -18,14 +18,12 @@ async function createWindow() {
   Menu.setApplicationMenu(null)
 
   if (process.env.WEBPACK_DEV_SERVER_URL) {
-    // Load the url of the dev server if in development mode
     await win.loadURL(process.env.WEBPACK_DEV_SERVER_URL)
   } else {
     createProtocol('app')
     win.loadURL('app://./index.html')
   }
 
-  // 开发模式按快捷键打开调试工具
   if (isDevelopment && !process.env.IS_TEST) {
     win.webContents.openDevTools({ mode: 'detach' })
   }
@@ -51,8 +49,7 @@ app.on('activate', () => {
 })
 
 app.on('ready', async () => {
-  // TIPS: 运行electron:serve时会报警告
-  // 按提示删除manifest.json下的两个字段即可，其实不改也没影响。
+  // TIPS: 打包前要删除devTools
   if (isDevelopment && !process.env.IS_TEST) {
     session.defaultSession
       .loadExtension(path.join(process.cwd(), '/extraResources/devTools'))

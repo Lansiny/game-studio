@@ -9,7 +9,7 @@ export default {
   // 全局配置
   title: 'Game Studio',
   dataPath,
-  // XXX: 重写-数据类空模板
+  // XXX 数据类空模板
   dataTypeTemplate: {
     typeName: '',
     typeDesc: '',
