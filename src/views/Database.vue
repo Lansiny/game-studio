@@ -99,6 +99,9 @@
                     <div class="card-header">
                       <span class="card-hearder-label">数据</span>
                       <div class="card-hearder-btn">
+                        <el-button title="如果用引用方式命名数据,引用类型的数据更改后,需要进行刷新." @click="refreshItemList">
+                          刷新
+                        </el-button>
                         <el-button @click="onChangeLimitBtn('数据')">更改上限</el-button>
                       </div>
                     </div>
@@ -312,7 +315,6 @@
                         <el-option label="手动命名" value="Manual" />
                         <el-option label="引用数据" value="Quote" />
                       </el-select>
-                      <span style="color: var(--el-color-danger)">&emsp;※ 改为引用时会重置相应的数据名称</span>
                     </el-form-item>
                     <!-- 选择引用的类型 -->
                     <el-form-item v-if="dataList[selectTypeIndex].namingType === 'Quote'" label="类型选择">
@@ -321,7 +323,6 @@
                         placeholder="类型"
                         :style="{ width: '280px' }"
                         filterable
-                        @change="handleChangenamingQuoteFrom"
                       >
                         <el-option
                           v-for="(option, index) in dataList"
@@ -330,6 +331,18 @@
                           :value="index"
                         />
                       </el-select>
+                      <span class="tips" style="color: var(--el-color-danger)">
+                        ※ 1. 若选择引用命名方式，此类型数据的数量和名称无法再手动更改，并需要刷新列表重新创建和命名数据。
+                      </span>
+                      <span class="tips" style="color: var(--el-color-warning)">
+                        ※ 2. 若更改此处的引用的类型，需要手动刷新此类型的数据列表。
+                      </span>
+                      <span class="tips" style="color: var(--el-color-warning)">
+                        ※ 3. 每次更改引用类型的数据名称或数量后，需要手动刷新此类型的数据列表。
+                      </span>
+                      <span class="tips" style="color: var(--el-color-success)">
+                        ※ 4. 如果是不小心点错，则不要刷新数据列表。
+                      </span>
                     </el-form-item>
                   </el-form>
                 </el-card>
@@ -380,7 +393,7 @@
                         <el-option label="引用数据" value="Quote" />
                         <el-option label="指定选项" value="Select" />
                       </el-select>
-                      <span style="color: var(--el-color-danger)">&emsp;※ 更改此项时已有数据会保留。</span>
+                      <span class="tips" style="color: var(--el-color-success)">※ 更改此项会保留已有数据。</span>
                     </el-form-item>
 
                     <!-- Number -->
@@ -558,6 +571,7 @@
                   value-on-clear="min"
                   :style="{ width: '150px' }"
                   controls-position="right"
+                  :disabled="dataList[selectTypeIndex].namingType === 'Quote'"
                   @keyup.enter="saveChangeLimit"
                 />
               </el-form-item>
@@ -743,23 +757,17 @@ export default {
         }
       }
     },
-    handleChangenamingQuoteFrom(index) {
-      this.newLimit = this.dataList[index].itemList.length
-      this.currentChangeListName = '数据'
-      this.saveChangeLimit()
-      for (let i = 0; i < this.dataList[this.selectTypeIndex].itemList.length; i++) {
-        this.dataList[this.selectTypeIndex].itemList[i].itemName = this.dataList[index].itemList[i].itemName
+    refreshItemList() {
+      if (this.dataList[this.selectTypeIndex].namingType === 'Quote') {
+        const index = this.dataList[this.selectTypeIndex].namingQuoteFrom
+        this.newLimit = this.dataList[index].itemList.length
+        this.currentChangeListName = '数据'
+        this.saveChangeLimit()
+        for (let i = 0; i < this.dataList[this.selectTypeIndex].itemList.length; i++) {
+          this.dataList[this.selectTypeIndex].itemList[i].itemName = this.dataList[index].itemList[i].itemName
+        }
       }
     },
-    // refreshItem() {
-    //   for (let i = 0; i < this.dataList[this.selectTypeIndex].itemList.length; i++) {
-    //     this.dataList[this.selectTypeIndex].itemList[i].value[this.selectAttrIndex].attrName = this.attrObj.attrName
-    //     this.dataList[this.selectTypeIndex].itemList[i].value[this.selectAttrIndex].attrDesc = this.attrObj.attrDesc
-    //     this.dataList[this.selectTypeIndex].itemList[i].value[this.selectAttrIndex].valueType = this.attrObj.valueType
-    //     const { ...template } = this.attrObj.default
-    //     this.dataList[this.selectTypeIndex].itemList[i].value[this.selectAttrIndex].default = template
-    //   }
-    // },
     onDiscardChanges() {
       const loading = ElLoading.service({ lock: true, text: '正在读取...' })
       this.loadData()
@@ -1043,6 +1051,13 @@ export default {
     user-select: none;
     margin-top: 6px;
   }
+}
+
+.tips {
+  margin: 5px;
+  display: inline-block;
+  width: 290px;
+  line-height: normal;
 }
 
 .attr-option-list {
