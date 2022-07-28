@@ -8,13 +8,14 @@ if (process.env.NODE_ENV === 'development') {
 export default {
   // 全局配置
   title: 'Game Studio',
+  // XXX 临时数据路径
   dataPath,
-  // XXX 数据类空模板
+  // 数据类空模板
   dataTypeTemplate: {
     typeName: '',
     typeDesc: '',
     namingType: 'Manual',
-    creationMethodQuoteFrom: 0,
+    namingQuoteFrom: 0,
     attrList: [
       {
         attrName: '',
@@ -41,7 +42,27 @@ export default {
     itemList: [
       {
         itemName: '',
-        value: [],
+        itemDesc: '',
+        value: [
+          {
+            attrName: '',
+            attrDesc: '',
+            valueType: 'Number',
+            default: {
+              valueQuote: { typeIndex: 0, itemIndex: 0 },
+              valueNumber: 0,
+              valueString: '',
+              valueSwitch: false,
+              valueSelect: {
+                selectType: 'Manual',
+                assetsPath: '',
+                typeIndex: 0,
+                optionDefaultIndex: 0,
+                options: [],
+              },
+            },
+          },
+        ],
       },
     ],
   },

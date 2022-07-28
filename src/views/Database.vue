@@ -30,7 +30,7 @@
               :disabled="!isDefineMode"
             />
             <el-divider direction="vertical" />
-            {{ currentListFocus.ulName }}
+            {{ currentListFocus.ulName + '操作' }}
             <el-button-group v-if="currentListFocus.ulName === '类型'">
               <el-button @click="typeCut">剪切</el-button>
               <el-button @click="typeCopy">复制</el-button>
@@ -112,6 +112,7 @@
                         'li-focus': currentListFocus.ulName === '数据' && currentListFocus.liIndex === index,
                       }"
                       tabindex="-1"
+                      :title="itemObj.itemDesc"
                       @click="selectItem(index)"
                       @dblclick="handlelistdblclik(index, '数据')"
                       @keydown.ctrl.x="itemCut"
@@ -174,7 +175,20 @@
                   </template>
                   <el-form :inline="true" label-width="130px" label-position="top">
                     <el-form-item label="数据名称">
-                      <el-input ref="itemName" v-model="itemObj.itemName" :style="{ width: '280px' }" />
+                      <el-input
+                        ref="itemName"
+                        v-model="itemObj.itemName"
+                        :style="{ width: '280px' }"
+                        :disabled="dataList[selectTypeIndex].namingType === 'Quote'"
+                      />
+                    </el-form-item>
+                    <el-form-item label="注释">
+                      <el-input
+                        v-model="itemObj.itemDesc"
+                        type="textarea"
+                        :style="{ width: '280px' }"
+                        :autosize="{ minRows: 1, maxRows: 6 }"
+                      />
                     </el-form-item>
                     <el-divider />
                     <el-form-item v-for="(attr, index) in itemAttrEditList" :key="'attr' + index" :label="attr.attrName">
@@ -279,9 +293,10 @@
                       <el-input ref="typeName" v-model="dataList[selectTypeIndex].typeName" :style="{ width: '280px' }" />
                     </el-form-item>
                     <!-- 类型说明 -->
-                    <el-form-item label="类型说明">
+                    <el-form-item label="注释">
                       <el-input
                         v-model="dataList[selectTypeIndex].typeDesc"
+                        placeholder="鼠标停留在列表上时会出现提示，留空则不显示。"
                         type="textarea"
                         :style="{ width: '280px' }"
                         :autosize="{ minRows: 2, maxRows: 6 }"
@@ -297,18 +312,24 @@
                         <el-option label="手动命名" value="Manual" />
                         <el-option label="引用数据" value="Quote" />
                       </el-select>
-
-                      <!-- TODO 数据命名方式 -->
-
-                      <!-- 选择引用的类型 -->
-                      <el-input
-                        v-if="dataList[selectTypeIndex].namingType === 'Quote'"
-                        v-model="dataList[selectTypeIndex].creationMethodQuoteFrom"
-                        type="number"
-                        :style="{ width: '140px' }"
+                      <span style="color: var(--el-color-danger)">&emsp;※ 改为引用时会重置相应的数据名称</span>
+                    </el-form-item>
+                    <!-- 选择引用的类型 -->
+                    <el-form-item v-if="dataList[selectTypeIndex].namingType === 'Quote'" label="类型选择">
+                      <el-select
+                        v-model="dataList[selectTypeIndex].namingQuoteFrom"
+                        placeholder="类型"
+                        :style="{ width: '280px' }"
+                        filterable
+                        @change="handleChangenamingQuoteFrom"
                       >
-                        <template #prepend>类型</template>
-                      </el-input>
+                        <el-option
+                          v-for="(option, index) in dataList"
+                          :key="'itemNamingIndex' + index"
+                          :label="'类型 ' + index + '\t&emsp;' + option.typeName"
+                          :value="index"
+                        />
+                      </el-select>
                     </el-form-item>
                   </el-form>
                 </el-card>
@@ -327,29 +348,30 @@
                       <el-input
                         ref="attrName"
                         v-model="attrObj.attrName"
-                        placeholder="建议小于七个字"
+                        placeholder="留空则不在数据编辑界面显示"
                         :style="{ width: '280px' }"
-                        @change="refreshItem"
+                        @change="handleAttrNameChange"
                       />
                     </el-form-item>
                     <!-- 属性说明 -->
-                    <el-form-item label="属性说明">
+                    <el-form-item label="注释">
                       <el-input
                         v-model="attrObj.attrDesc"
+                        placeholder="鼠标停留在列表上时会出现提示，留空则不显示。"
                         type="textarea"
                         :style="{ width: '280px' }"
                         :autosize="{ minRows: 2, maxRows: 6 }"
-                        @change="refreshItem"
+                        @change="handleAttrDescChange"
                       />
                     </el-form-item>
-
                     <el-divider />
+
                     <!-- 属性值类型 -->
                     <el-form-item label="属性类型">
                       <el-select
                         v-model="attrObj.valueType"
                         :style="{ width: '140px', 'user-select': 'none' }"
-                        @change="seleteAttrType"
+                        @change="handleValueTypeChange"
                         @visible-change="selectAttrTypeFocus"
                       >
                         <el-option label="数值" value="Number" />
@@ -358,16 +380,12 @@
                         <el-option label="引用数据" value="Quote" />
                         <el-option label="指定选项" value="Select" />
                       </el-select>
+                      <span style="color: var(--el-color-danger)">&emsp;※ 更改此项时已有数据会保留。</span>
                     </el-form-item>
 
                     <!-- Number -->
                     <el-form-item v-show="attrObj.valueType === 'Number'" label="默认数值">
-                      <el-input-number
-                        ref="attrNumberInput"
-                        v-model="attrObj.default.valueNumber"
-                        :style="{ width: '135px' }"
-                        @change="refreshItem"
-                      />
+                      <el-input-number ref="attrNumberInput" v-model="attrObj.default.valueNumber" :style="{ width: '135px' }" />
                     </el-form-item>
 
                     <!-- String -->
@@ -379,7 +397,6 @@
                         :style="{ width: '280px' }"
                         :autosize="{ minRows: 1, maxRows: 6 }"
                         resize="horizontal"
-                        @change="refreshItem"
                       />
                     </el-form-item>
 
@@ -391,12 +408,11 @@
                         active-text="是"
                         inactive-text="否"
                         style="--el-switch-on-color: #b9c2d0; --el-switch-off-color: #b9c2d0"
-                        @change="refreshItem"
                       />
                     </el-form-item>
 
                     <!-- Quote -->
-                    <el-form-item v-show="attrObj.valueType === 'Quote'" label="数据引用">
+                    <el-form-item v-show="attrObj.valueType === 'Quote'" label="默认引用">
                       <el-select
                         v-model="attrObj.default.valueQuote.typeIndex"
                         placeholder="类型"
@@ -416,7 +432,6 @@
                         placeholder="数据"
                         :style="{ width: '280px' }"
                         filterable
-                        @change="refreshItem"
                       >
                         <el-option
                           v-for="(item, index) in dataList[defineModeSelectQuoteTypeIndex].itemList"
@@ -429,7 +444,11 @@
 
                     <!-- Select -->
                     <el-form-item v-show="attrObj.valueType === 'Select'" label="选项设定方式">
-                      <el-select v-model="valueSelectObj.selectType" :style="{ width: '140px' }" @change="refreshItem">
+                      <el-select
+                        v-model="valueSelectObj.selectType"
+                        :style="{ width: '140px' }"
+                        @change="handleValueSelectChange"
+                      >
                         <el-option label="自定义" value="Manual" />
                         <el-option label="引用数据" value="Item" />
                         <el-option label="引用资源路径" value="Path" />
@@ -446,7 +465,7 @@
                         placeholder="类型"
                         :style="{ width: '280px' }"
                         filterable
-                        @change="refreshItem"
+                        @change="handleValueSelectChange"
                       >
                         <el-option
                           v-for="(option, index) in dataList"
@@ -486,7 +505,7 @@
                         ref="optionName"
                         v-model="valueSelectObj.options[selectAttrOptionIndex]"
                         :style="{ width: '282px' }"
-                        @change="refreshItem"
+                        @change="handleValueSelectChange"
                       />
                     </el-form-item>
                     <!-- 选项操作 -->
@@ -508,12 +527,12 @@
                     </el-form-item>
 
                     <!-- Select-Path -->
-                    <!-- 引用资源路径暂未完成 -->
+                    <!-- TODO 引用资源路径 -->
                     <el-form-item
                       v-show="attrObj.valueType === 'Select' && valueSelectObj.selectType === 'Path'"
                       label="资源目录"
                     >
-                      暂未开放
+                      暂未完成
                     </el-form-item>
                   </el-form>
                 </el-card>
@@ -627,18 +646,25 @@ export default {
       if (listName === '类型') {
         this.isDefineMode = true
         this.isTypeDefineMode = true
+        this.selectType(index)
       }
       if (listName === '属性' && this.isTypeDefineMode === false) {
         this.isDefineMode = false
         this.isTypeDefineMode = false
+        this.currentListFocus.ulName = '数据'
+        this.currentListFocus.liIndex = 0
       }
       if (listName === '属性' && this.isTypeDefineMode === true) {
         this.isDefineMode = true
         this.isTypeDefineMode = false
+        this.currentListFocus.ulName = '属性'
+        this.currentListFocus.liIndex = 0
       }
       if (listName === '数据') {
         this.isDefineMode = true
         this.isTypeDefineMode = false
+        this.currentListFocus.ulName = '属性'
+        this.currentListFocus.liIndex = 0
       }
     },
     loadData() {
@@ -662,15 +688,78 @@ export default {
       }
       return str
     },
-    refreshItem() {
+    handleAttrNameChange() {
       for (let i = 0; i < this.dataList[this.selectTypeIndex].itemList.length; i++) {
         this.dataList[this.selectTypeIndex].itemList[i].value[this.selectAttrIndex].attrName = this.attrObj.attrName
-        this.dataList[this.selectTypeIndex].itemList[i].value[this.selectAttrIndex].attrDesc = this.attrObj.attrDesc
-        this.dataList[this.selectTypeIndex].itemList[i].value[this.selectAttrIndex].valueType = this.attrObj.valueType
-        const { ...template } = this.attrObj.default
-        this.dataList[this.selectTypeIndex].itemList[i].value[this.selectAttrIndex].default = template
       }
     },
+    handleAttrDescChange() {
+      for (let i = 0; i < this.dataList[this.selectTypeIndex].itemList.length; i++) {
+        this.dataList[this.selectTypeIndex].itemList[i].value[this.selectAttrIndex].attrDesc = this.attrObj.attrDesc
+      }
+    },
+    handleValueTypeChange(type) {
+      this.seleteAttrTypeIndex = type
+      for (let i = 0; i < this.dataList[this.selectTypeIndex].itemList.length; i++) {
+        this.dataList[this.selectTypeIndex].itemList[i].value[this.selectAttrIndex].valueType = this.attrObj.valueType
+        const { ...template } = this.attrObj.default
+        if (type === 'Number') {
+          this.dataList[this.selectTypeIndex].itemList[i].value[this.selectAttrIndex].default.valueNumber = template.valueNumber
+        }
+        if (type === 'String') {
+          this.dataList[this.selectTypeIndex].itemList[i].value[this.selectAttrIndex].default.valueString = template.valueString
+        }
+        if (type === 'Switch') {
+          this.dataList[this.selectTypeIndex].itemList[i].value[this.selectAttrIndex].default.valueSwitch = template.valueSwitch
+        }
+        if (type === 'Select') {
+          this.dataList[this.selectTypeIndex].itemList[i].value[this.selectAttrIndex].default.valueSelect = template.valueSelect
+        }
+        if (type === 'Quote') {
+          this.dataList[this.selectTypeIndex].itemList[i].value[this.selectAttrIndex].default.valueQuote = template.valueQuote
+        }
+      }
+    },
+    handleValueSelectChange() {
+      for (let i = 0; i < this.dataList[this.selectTypeIndex].itemList.length; i++) {
+        const { ...template } = this.attrObj.default
+        this.dataList[this.selectTypeIndex].itemList[i].value[this.selectAttrIndex].default.valueSelect.selectType =
+          template.valueSelect.selectType
+      }
+      if (this.valueSelectObj.selectType === 'Item') {
+        for (let i = 0; i < this.dataList[this.selectTypeIndex].itemList.length; i++) {
+          const { ...template } = this.attrObj.default
+          this.dataList[this.selectTypeIndex].itemList[i].value[this.selectAttrIndex].default.valueSelect.typeIndex =
+            template.valueSelect.typeIndex
+        }
+      }
+      if (this.valueSelectObj.selectType === 'Manual') {
+        for (let i = 0; i < this.dataList[this.selectTypeIndex].itemList.length; i++) {
+          const { ...template } = this.attrObj.default
+          this.dataList[this.selectTypeIndex].itemList[i].value[this.selectAttrIndex].default.valueSelect.optionDefaultIndex =
+            template.valueSelect.optionDefaultIndex
+          this.dataList[this.selectTypeIndex].itemList[i].value[this.selectAttrIndex].default.valueSelect.options =
+            template.valueSelect.options
+        }
+      }
+    },
+    handleChangenamingQuoteFrom(index) {
+      this.newLimit = this.dataList[index].itemList.length
+      this.currentChangeListName = '数据'
+      this.saveChangeLimit()
+      for (let i = 0; i < this.dataList[this.selectTypeIndex].itemList.length; i++) {
+        this.dataList[this.selectTypeIndex].itemList[i].itemName = this.dataList[index].itemList[i].itemName
+      }
+    },
+    // refreshItem() {
+    //   for (let i = 0; i < this.dataList[this.selectTypeIndex].itemList.length; i++) {
+    //     this.dataList[this.selectTypeIndex].itemList[i].value[this.selectAttrIndex].attrName = this.attrObj.attrName
+    //     this.dataList[this.selectTypeIndex].itemList[i].value[this.selectAttrIndex].attrDesc = this.attrObj.attrDesc
+    //     this.dataList[this.selectTypeIndex].itemList[i].value[this.selectAttrIndex].valueType = this.attrObj.valueType
+    //     const { ...template } = this.attrObj.default
+    //     this.dataList[this.selectTypeIndex].itemList[i].value[this.selectAttrIndex].default = template
+    //   }
+    // },
     onDiscardChanges() {
       const loading = ElLoading.service({ lock: true, text: '正在读取...' })
       this.loadData()
@@ -852,17 +941,12 @@ export default {
         this.attrObj.default.itemIndex = 0
       }
       this.defineModeSelectQuoteTypeIndex = index
-      this.refreshItem()
     },
     selectEditModeQuoteTypeIndex(index) {
       this.editModeSelectQuoteTypeIndex = index
     },
     selectEditModeQuoteTypeIndexClear(index) {
       this.itemObj.value[index].default.itemIndex = 0
-    },
-    seleteAttrType(type) {
-      this.seleteAttrTypeIndex = type
-      this.refreshItem()
     },
     selectAttrTypeFocus(flag) {
       if (!flag) {
@@ -874,17 +958,16 @@ export default {
         }
       }
     },
-
     selectAttrOption(index) {
       this.selectAttrOptionIndex = index
       this.$refs['optionName'].focus()
-      this.refreshItem()
     },
     attrOptionInsert() {
       const index = this.selectAttrOptionIndex
       this.valueSelectObj.options.splice(index + 1, 0, '')
       this.selectAttrOptionIndex = index + 1
       this.selectAttrOption(this.selectAttrOptionIndex, 'optionName')
+      this.handleValueSelectChange()
     },
     attrOptionDel() {
       const index = this.selectAttrOptionIndex
@@ -893,6 +976,7 @@ export default {
         this.selectAttrOptionIndex = index - 1
       }
       this.selectAttrOption(this.selectAttrOptionIndex, 'optionName')
+      this.handleValueSelectChange()
     },
     attrOptionMoveDown() {
       const index = this.selectAttrOptionIndex
@@ -904,6 +988,7 @@ export default {
         this.selectAttrOptionIndex = index + 1
       }
       this.selectAttrOption(this.selectAttrOptionIndex, 'optionName')
+      this.handleValueSelectChange()
     },
     attrOptionMoveUp() {
       const index = this.selectAttrOptionIndex
@@ -914,6 +999,7 @@ export default {
         this.selectAttrOptionIndex = index - 1
       }
       this.selectAttrOption(this.selectAttrOptionIndex, 'optionName')
+      this.handleValueSelectChange()
     },
   },
 }

@@ -49,7 +49,7 @@ app.on('activate', () => {
 })
 
 app.on('ready', async () => {
-  // TIPS 打包前要删除devTools，不需要的话注释掉
+  // 打包前要删除devTools，不需要的话注释掉
   // if (isDevelopment && !process.env.IS_TEST) {
   //   session.defaultSession
   //     .loadExtension(path.join(process.cwd(), '/extraResources/devTools'))
