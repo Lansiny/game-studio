@@ -1,15 +1,8 @@
-const path = window.require('path')
 
-// database test
-let dataPath = path.join(process.cwd(), '/resources/extraResources', 'template/data/database.json')
-if (process.env.NODE_ENV === 'development') {
-  dataPath = path.join(process.cwd(), '/extraResources', 'template/data/database.json')
-}
 export default {
   // 全局配置
-  title: 'Game Studio',
-  // XXX 临时数据路径
-  dataPath,
+  defaultTitle: 'Game Studio',
+
   // 数据类空模板
   dataTypeTemplate: {
     typeName: '',

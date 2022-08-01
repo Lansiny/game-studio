@@ -1,4 +1,3 @@
-// import Project from '@/views/Project.vue'
 
 const routes = [
   {
@@ -31,14 +30,14 @@ const routes = [
     component: () => import('@/views/Tileset.vue'),
   },
   {
-    path: '/System',
-    name: 'System',
-    component: () => import('@/views/System.vue'),
+    path: '/SystemConfig',
+    name: 'SystemConfig',
+    component: () => import('@/views/SystemConfig.vue'),
   },
   {
-    path: '/Display',
-    name: 'Display',
-    component: () => import('@/views/Display.vue'),
+    path: '/DispalyConfig',
+    name: 'DispalyConfig',
+    component: () => import('@/views/DisplayConfig.vue'),
   },
   {
     path: '/Generation',
@@ -46,9 +45,9 @@ const routes = [
     component: () => import('@/views/Generation.vue'),
   },
   {
-    path: '/Settings',
-    name: 'Settings',
-    component: () => import('@/views/Settings.vue'),
+    path: '/EditorConfig',
+    name: 'EditorConfig',
+    component: () => import('@/views/EditorConfig.vue'),
   },
   {
     path: '/Manual',

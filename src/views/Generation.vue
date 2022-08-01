@@ -1,7 +1,7 @@
 <template>
   <div>
     <el-container class="container">
-      <el-aside><Menu active-index="/Generation"> </Menu></el-aside>
+      <el-aside><Menu active-index="/Generation"></Menu></el-aside>
       <el-container>
         <el-main> Generation </el-main>
       </el-container>

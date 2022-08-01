@@ -1,9 +1,9 @@
 'use strict'
 
-const { session, app, protocol, BrowserWindow, Menu, globalShortcut } = require('electron')
+const { app, protocol, BrowserWindow, Menu, globalShortcut } = require('electron')
 const { createProtocol } = require('vue-cli-plugin-electron-builder/lib')
-const path = require('path')
-const windowConfig = require('./window_config')
+
+const windowConfig = require('./windowConfig')
 const isDevelopment = process.env.NODE_ENV !== 'production'
 
 // Scheme must be registered before the app is ready

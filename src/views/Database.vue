@@ -1,54 +1,74 @@
 <template>
   <div>
     <el-container class="container">
-      <el-aside>
-        <Menu active-index="/Database"></Menu>
-      </el-aside>
+      <el-aside><Menu active-index="/Database"></Menu></el-aside>
       <el-container>
         <el-header height="42px">
-          <el-card v-if="dataList !== null" :body-style="{ padding: '5px', 'font-size': '15px' }">
-            <el-button-group>
-              <el-button @click="onSaveChanges">保存</el-button>
-              <el-button @click="onDiscardChanges">还原</el-button>
-            </el-button-group>
-            <el-divider direction="vertical" />
-            <el-switch
-              v-model="isDefineMode"
-              active-text="定义"
-              inactive-text="编辑"
-              width="36px"
-              style="--el-switch-on-color: #b9c2d0; --el-switch-off-color: #b9c2d0"
-            />
-
-            <el-divider direction="vertical" />
-            <el-switch
-              v-model="isTypeDefineMode"
-              active-text="类型"
-              inactive-text="属性"
-              width="36px"
-              style="--el-switch-on-color: #b9c2d0; --el-switch-off-color: #b9c2d0"
-              :disabled="!isDefineMode"
-            />
-            <el-divider direction="vertical" />
-            {{ currentListFocus.ulName + '操作' }}
-            <el-button-group v-if="currentListFocus.ulName === '类型'">
-              <el-button @click="typeCut">剪切</el-button>
-              <el-button @click="typeCopy">复制</el-button>
-              <el-button @click="typePaste">粘贴</el-button>
-              <el-button @click="typeClear">重置</el-button>
-            </el-button-group>
-            <el-button-group v-if="currentListFocus.ulName === '属性'">
-              <el-button @click="attrCut">剪切</el-button>
-              <el-button @click="attrCopy">复制</el-button>
-              <el-button @click="attrPaste">粘贴</el-button>
-              <el-button @click="attrClear">重置</el-button>
-            </el-button-group>
-            <el-button-group v-if="currentListFocus.ulName === '数据'">
-              <el-button @click="itemCut">剪切</el-button>
-              <el-button @click="itemCopy">复制</el-button>
-              <el-button @click="itemPaste">粘贴</el-button>
-              <el-button @click="itemClear">重置</el-button>
-            </el-button-group>
+          <el-card v-if="dataList !== null" :body-style="{ padding: '5px 10px', 'font-size': '15px' }">
+            <el-row>
+              <el-col :span="3">
+                <span class="title">{{ currentDB }}</span>
+              </el-col>
+              <el-col :span="13">
+                <el-divider direction="vertical" />
+                <el-button-group>
+                  <el-button type="primary" plain @click="onSaveChanges">保存</el-button>
+                  <el-button type="danger" plain @click="onDiscardChanges">还原</el-button>
+                </el-button-group>
+                <el-divider direction="vertical" />
+                {{ currentListFocus.ulName + '操作' }}
+                <el-button-group v-if="currentListFocus.ulName === '类型'">
+                  <el-button type="warning" plain @click="typeCut">剪切</el-button>
+                  <el-button type="success" plain @click="typeCopy">复制</el-button>
+                  <el-button type="warning" plain @click="typePaste">粘贴</el-button>
+                  <el-button type="danger" plain @click="typeClear">清空</el-button>
+                </el-button-group>
+                <el-button-group v-if="currentListFocus.ulName === '属性'">
+                  <el-button type="warning" plain @click="attrCut">剪切</el-button>
+                  <el-button type="success" plain @click="attrCopy">复制</el-button>
+                  <el-button type="warning" plain @click="attrPaste">粘贴</el-button>
+                  <el-button type="danger" plain @click="attrClear">清空</el-button>
+                </el-button-group>
+                <el-button-group v-if="currentListFocus.ulName === '数据'">
+                  <el-button type="warning" plain @click="itemCut">剪切</el-button>
+                  <el-button type="success" plain @click="itemCopy">复制</el-button>
+                  <el-button type="warning" plain @click="itemPaste">粘贴</el-button>
+                  <el-button type="danger" plain @click="itemClear">清空</el-button>
+                </el-button-group>
+              </el-col>
+              <el-col :span="8">
+                <div style="float: right">
+                  <el-divider direction="vertical" />
+                  <el-select
+                    v-model="currentDB"
+                    placeholder="选择数据库"
+                    :style="{ width: '120px' }"
+                    @change="handleDatabaseChange"
+                  >
+                    <el-option label="游戏数据库" value="游戏数据库" />
+                    <el-option label="动态数据库" value="动态数据库" />
+                    <el-option label="系统数据库" value="系统数据库" />
+                  </el-select>
+                  <el-divider direction="vertical" />
+                  <el-switch
+                    v-model="isDefineMode"
+                    active-text="定义"
+                    inactive-text="编辑"
+                    width="36px"
+                    style="--el-switch-on-color: #b9c2d0; --el-switch-off-color: #b9c2d0"
+                  />
+                  <el-divider direction="vertical" />
+                  <el-switch
+                    v-model="isTypeDefineMode"
+                    active-text="类型"
+                    inactive-text="属性"
+                    width="36px"
+                    style="--el-switch-on-color: #b9c2d0; --el-switch-off-color: #b9c2d0"
+                    :disabled="!isDefineMode"
+                  />
+                </div>
+              </el-col>
+            </el-row>
           </el-card>
         </el-header>
         <el-main>
@@ -59,9 +79,9 @@
                 <el-card :body-style="{ padding: '5px' }">
                   <template #header>
                     <div class="card-header">
-                      <span class="card-hearder-label">类型</span>
+                      <span class="card-hearder-label">类型列表</span>
                       <div class="card-hearder-btn">
-                        <el-button @click="onChangeLimitBtn('类型')">更改上限</el-button>
+                        <el-button type="info" plain @click="onChangeLimitBtn('类型')">更改上限</el-button>
                       </div>
                     </div>
                   </template>
@@ -97,12 +117,10 @@
                 <el-card :body-style="{ padding: '5px' }">
                   <template #header>
                     <div class="card-header">
-                      <span class="card-hearder-label">数据</span>
+                      <span class="card-hearder-label">数据列表</span>
                       <div class="card-hearder-btn">
-                        <el-button title="如果用引用方式命名数据,引用类型的数据更改后,需要进行刷新." @click="refreshItemList">
-                          刷新
-                        </el-button>
-                        <el-button @click="onChangeLimitBtn('数据')">更改上限</el-button>
+                        <el-button type="info" plain @click="refreshItemList"> 刷新 </el-button>
+                        <el-button type="info" plain @click="onChangeLimitBtn('数据')">更改上限</el-button>
                       </div>
                     </div>
                   </template>
@@ -135,9 +153,9 @@
                 <el-card :body-style="{ padding: '5px' }">
                   <template #header>
                     <div class="card-header">
-                      <span class="card-hearder-label">属性</span>
+                      <span class="card-hearder-label">属性列表</span>
                       <div class="card-hearder-btn">
-                        <el-button @click="onChangeLimitBtn('属性')">更改上限</el-button>
+                        <el-button type="info" plain @click="onChangeLimitBtn('属性')">更改上限</el-button>
                       </div>
                     </div>
                   </template>
@@ -425,7 +443,7 @@
                     </el-form-item>
 
                     <!-- Quote -->
-                    <el-form-item v-show="attrObj.valueType === 'Quote'" label="默认引用">
+                    <el-form-item v-show="attrObj.valueType === 'Quote'" label="默认引用类型">
                       <el-select
                         v-model="attrObj.default.valueQuote.typeIndex"
                         placeholder="类型"
@@ -440,6 +458,8 @@
                           :value="index"
                         />
                       </el-select>
+                    </el-form-item>
+                    <el-form-item v-show="attrObj.valueType === 'Quote'" label="默认引用数据">
                       <el-select
                         v-model="attrObj.default.valueQuote.itemIndex"
                         placeholder="数据"
@@ -596,13 +616,12 @@ import { ElLoading } from 'element-plus'
 
 import settings from '@/settings'
 
-const fs = window.require('fs')
-
 export default {
   name: 'Database',
   components: { Menu },
   data() {
     return {
+      currentDB: '游戏数据库',
       currentListFocus: {
         ulName: '数据',
         liIndex: 0,
@@ -647,6 +666,7 @@ export default {
   mounted() {
     this.handleResize()
     this.loadData()
+    this.dataTypeTemplate = settings.dataTypeTemplate
     window.addEventListener('resize', this.handleResize)
   },
   beforeDestroy() {
@@ -682,17 +702,22 @@ export default {
       }
     },
     loadData() {
-      // XXX 数据库加载
-      this.dataTypeTemplate = settings.dataTypeTemplate
-      const database = JSON.parse(fs.readFileSync(settings.dataPath, 'utf-8'))
-      this.dataList = database.dataList
+      if (this.currentDB === '游戏数据库') {
+        this.dataList = this.$store.getters.gameDB
+      } else if (this.currentDB === '动态数据库') {
+        this.dataList = this.$store.getters.activeDB
+      } else if (this.currentDB === '系统数据库') {
+        this.dataList = this.$store.getters.systemDB
+      }
     },
     saveData() {
-      // XXX 数据库保存
-      const database = JSON.parse(fs.readFileSync(settings.dataPath, 'utf-8'))
-      database.dataList = this.dataList
-      fs.writeFileSync(settings.dataPath, JSON.stringify(database))
-      // window.localStorage.setItem('dataList', JSON.stringify(this.dataList))
+      if (this.currentDB === '游戏数据库') {
+        this.$store.commit('Database/writeGameDB', this.dataList)
+      } else if (this.currentDB === '动态数据库') {
+        this.$store.commit('Database/writeActiveDB', this.dataList)
+      } else if (this.currentDB === '系统数据库') {
+        this.$store.commit('Database/writeSystemDB', this.dataList)
+      }
     },
     ellipsis(str) {
       const maxLength = this.listNameMaxLength
@@ -701,6 +726,9 @@ export default {
         return str.slice(0, maxLength - 1) + '...'
       }
       return str
+    },
+    handleDatabaseChange(type) {
+      this.loadData()
     },
     handleAttrNameChange() {
       for (let i = 0; i < this.dataList[this.selectTypeIndex].itemList.length; i++) {
@@ -1052,7 +1080,11 @@ export default {
     margin-top: 6px;
   }
 }
-
+.title {
+  display: block;
+  margin-top: 3px;
+  font-size: 18px;
+}
 .tips {
   margin: 5px;
   display: inline-block;
@@ -1099,10 +1131,6 @@ export default {
       font-size: 14px;
       user-select: none;
       border-radius: 4px;
-
-      // white-space: nowrap;
-      // overflow: hidden;
-      // text-overflow: ellipsis;
       .label-list-id {
         display: inline-block;
         padding: 0 4px;

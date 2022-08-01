@@ -1,7 +1,7 @@
 <template>
   <div>
     <el-container class="container">
-      <el-aside><Menu active-index="/Tileset"> </Menu></el-aside>
+      <el-aside><Menu active-index="/Tileset"></Menu></el-aside>
       <el-container>
         <el-main> Tileset </el-main>
       </el-container>

@@ -1,9 +1,9 @@
 <template>
   <div>
     <el-container class="container">
-      <el-aside><Menu active-index="/Display"> </Menu></el-aside>
+      <el-aside><Menu active-index="/SystemConfig"></Menu></el-aside>
       <el-container>
-        <el-main> Display </el-main>
+        <el-main> SystemConfig </el-main>
       </el-container>
     </el-container>
   </div>
@@ -12,7 +12,7 @@
 <script>
 import Menu from '@/layout/Menu.vue'
 export default {
-  name: 'Display',
+  name: 'SystemConfig',
   components: { Menu },
   data() {
     return {}

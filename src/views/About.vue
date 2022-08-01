@@ -1,7 +1,7 @@
 <template>
   <div>
     <el-container class="container">
-      <el-aside><Menu active-index="/About"> </Menu></el-aside>
+      <el-aside><Menu active-index="/About"></Menu></el-aside>
       <el-container>
         <el-main> About </el-main>
       </el-container>
@@ -21,6 +21,4 @@ export default {
 }
 </script>
 
-<style lang="less" scoped>
-
-</style>
+<style lang="less" scoped></style>
