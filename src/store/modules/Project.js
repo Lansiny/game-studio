@@ -2,11 +2,15 @@ export default {
   namespaced: true,
   state: {
     isAlreadyOpenProject: false,
-    prefixPath: '',
+    files: '',
+    prefixPath: ''
   },
   mutations: {
-    setPrefixPath: (state, prefixPath) => {
+    setPrefixPath: (state, prefixPath = '') => {
       state.prefixPath = prefixPath
+    },
+    setFiles: (state, files = {}) => {
+      state.files = JSON.stringify(files)
     },
     setProjectOpenStatus: state => {
       state.isAlreadyOpenProject = true

@@ -1,15 +1,15 @@
 export default {
   namespaced: true,
   state: {
-    status: {},
-    config: {},
+    status: '',
+    config: '',
   },
   mutations: {
     writeStatus: (state, status = {}) => {
-      state.status = JSON.parse(JSON.stringify(status))
+      state.status = JSON.stringify(status)
     },
     writeConfig: (state, config = {}) => {
-      state.config = JSON.parse(JSON.stringify(config))
+      state.config = JSON.stringify(config)
     },
     clear: state => {
       state.config = ''

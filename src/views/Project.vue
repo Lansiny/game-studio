@@ -60,23 +60,40 @@ export default {
         }
       }
     },
+    getSceneFileName(num) {
+      if (num <= 9999 && num > 999) {
+        return num
+      } else if (num <= 999 && num > 99) {
+        return '0' + num
+      } else if (num <= 99 && num > 9) {
+        return '00' + num
+      } else if (num <= 9 && num >= 0) {
+        return '000' + num
+      }
+    },
     handelSaveProject() {
       const loading = ElLoading.service({ lock: true, text: '正在保存...' })
-      // this.$store.commit('Database/writeGameDB', GameDB.dataList)
-      // this.$store.commit('Database/writeActiveDB', ActiveDB.dataList)
-      // this.$store.commit('Database/writeSystemDB', SystemDB.dataList)
-      // this.$store.commit('CommonEvent/write', CommonEvent.commonEventList)
-      // this.$store.commit('Tileset/write', Tileset.tilesetList)
-      // this.$store.commit('DisplayConfig/write', DisplayConfig)
-      // this.$store.commit('SystemConfig/write', SystemConfig)
-      // this.$store.commit('Scene/write', Scene)
-      // this.$store.commit('Resource/write', Resource)
-      // this.$store.commit('Editor/writeStatus', EditorStatus)
-      // this.$store.commit('Editor/writeConfig', EditorConfig)
+      const files = this.$store.getters.files
+
+      fs.writeFileSync(files.Data['GameDB.json'], JSON.stringify({ dataList: this.$store.getters.gameDB }))
+      fs.writeFileSync(files.Data['ActiveDB.json'], JSON.stringify({ dataList: this.$store.getters.activeDB }))
+      fs.writeFileSync(files.Data['SystemDB.json'], JSON.stringify({ dataList: this.$store.getters.systemDB }))
+      fs.writeFileSync(files.Data['Tileset.json'], JSON.stringify({ tilesetList: this.$store.getters.tilesetList }))
+      fs.writeFileSync(files.Data['CommonEvent.json'], JSON.stringify({ commonEventList: this.$store.getters.commonEventList }))
+      fs.writeFileSync(files.Data['SystemConfig.json'], JSON.stringify(this.$store.getters.systemConfig))
+      fs.writeFileSync(files.Data['DisplayConfig.json'], JSON.stringify(this.$store.getters.displayConfig))
+      fs.writeFileSync(files['EditorStatus.json'], JSON.stringify(this.$store.getters.editorStatus))
+      fs.writeFileSync(files['EditorConfig.json'], JSON.stringify(this.$store.getters.editorConfig))
+
+      const Scene = this.$store.getters.sceneList
+      for (let i = 0; i < Scene.length; i++) {
+        fs.writeFileSync(
+          path.join(this.$store.getters.prefixPath, '/Scene', '/Map_' + this.getSceneFileName(Scene[i].id) + '.json'),
+          JSON.stringify(Scene[i])
+        )
+      }
+
       loading.close()
-      // TODO 项目保存功能
-      ElMessage('该功能未完成.')
-      
     },
     handleNewProjectBtn() {
       const loading = ElLoading.service({ lock: true, text: '正在创建...' })
@@ -86,9 +103,7 @@ export default {
     },
     handleCloseProjectBtn() {
       const loading = ElLoading.service({ lock: true, text: '正在关闭...' })
-
       this.$store.commit('Database/clear')
-
       this.$store.commit('CommonEvent/clear')
       this.$store.commit('Tileset/clear')
       this.$store.commit('DisplayConfig/clear')
@@ -96,9 +111,7 @@ export default {
       this.$store.commit('Scene/clear')
       this.$store.commit('Resource/clear')
       this.$store.commit('Editor/clear')
-
       this.$store.commit('Project/setProjectCloseStatus')
-
       document.title = settings.defaultTitle
       this.isAllEnable = false
       loading.close()
@@ -110,12 +123,10 @@ export default {
         filters: [{ name: 'Project', extensions: ['project'] }],
       })[0]
       const loading = ElLoading.service({ lock: true, text: '正在读取...' })
-
       const tmpArr = projectPath.split('\\')
       tmpArr.pop()
       this.prefixPath = tmpArr.join('\\') + '\\'
       this.isShowProgressDialog = true
-
       const files = this.loadFile(this.prefixPath, this.pathList)
 
       const ActiveDB = JSON.parse(fs.readFileSync(files.Data['ActiveDB.json'], 'utf-8'))
@@ -137,9 +148,13 @@ export default {
       }
       const Scene = []
       for (let key in files.Scene) {
-        const stat = fs.lstatSync(files.Scene[key])
-        if (!stat.isDirectory()) {
-          Scene.push(JSON.parse(fs.readFileSync(files.Scene[key], 'utf-8')))
+        if (key) {
+          const stat = fs.lstatSync(files.Scene[key])
+          if (!stat.isDirectory()) {
+            const index = parseInt(key.split('_')[1].split('.')[0])
+            Scene[index] = JSON.parse(fs.readFileSync(files.Scene[key], 'utf-8'))
+            Scene[index].id = index
+          }
         }
       }
 
@@ -156,10 +171,10 @@ export default {
       this.$store.commit('Editor/writeConfig', EditorConfig)
 
       this.$store.commit('Project/setProjectOpenStatus')
+      this.$store.commit('Project/setFiles', files)
       this.$store.commit('Project/setPrefixPath', this.prefixPath)
       document.title = this.$store.getters.editorTitle
       this.isAllEnable = true
-
       loading.close()
     },
   },

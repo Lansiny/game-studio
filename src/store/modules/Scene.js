@@ -5,7 +5,7 @@ export default {
   },
   mutations: {
     write: (state, sceneList = []) => {
-      state.sceneList = JSON.parse(JSON.stringify(sceneList))
+      state.sceneList = JSON.stringify(sceneList)
     },
     clear: state => {
       state.sceneList = ''
