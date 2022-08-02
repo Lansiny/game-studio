@@ -15,7 +15,16 @@
             "valueNumber": 0,
             "valueString": "",
             "valueSwitch": false,
-            "valueSelect": { "selectType": "Manual", "assetsPath": "", "typeIndex": 0, "optionDefaultIndex": 0, "options": [] }
+            "valueSelect": {
+              "selectType": "Item",
+              "assetsType": "",
+              "assetsDir": "",
+              "assetsDefaultPath": "",
+              "typeIndex": 0,
+              "itemDefaultIndex": 0,
+              "optionDefaultIndex": 0,
+              "options": []
+            }
           }
         }
       ],
@@ -34,12 +43,16 @@
                 "valueString": "",
                 "valueSwitch": false,
                 "valueSelect": {
-                  "selectType": "Manual",
-                  "assetsPath": "",
+                  "selectType": "Item",
+                  "assetsType": "",
+                  "assetsDir": "",
+                  "assetsDefaultPath": "",
                   "typeIndex": 0,
+                  "itemDefaultIndex": 0,
                   "optionDefaultIndex": 0,
                   "options": []
-                }
+                },
+                "itemIndex": 0
               }
             }
           ]

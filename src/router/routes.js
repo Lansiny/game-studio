@@ -35,8 +35,8 @@ const routes = [
     component: () => import('@/views/SystemConfig.vue'),
   },
   {
-    path: '/DispalyConfig',
-    name: 'DispalyConfig',
+    path: '/DisplayConfig',
+    name: 'DisplayConfig',
     component: () => import('@/views/DisplayConfig.vue'),
   },
   {

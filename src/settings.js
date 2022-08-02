@@ -1,4 +1,3 @@
-
 export default {
   // 全局配置
   defaultTitle: 'Game Studio',
@@ -24,8 +23,11 @@ export default {
           valueSwitch: false,
           valueSelect: {
             selectType: 'Manual',
-            assetsPath: '',
+            assetsType: '',
+            assetsDir: '',
+            assetsDefaultPath: '',
             typeIndex: 0,
+            itemDefaultIndex: 0,
             optionDefaultIndex: 0,
             options: [],
           },
@@ -48,8 +50,11 @@ export default {
               valueSwitch: false,
               valueSelect: {
                 selectType: 'Manual',
-                assetsPath: '',
+                assetsType: '',
+                assetsDir: '',
+                assetsDefaultPath: '',
                 typeIndex: 0,
+                itemDefaultIndex: 0,
                 optionDefaultIndex: 0,
                 options: [],
               },

@@ -449,7 +449,7 @@
                         placeholder="类型"
                         :style="{ width: '280px' }"
                         filterable
-                        @change="selectDefineModeQuoteTypeIndex"
+                        @change="selectDefineModeSelectQuoteTypeIndex"
                       >
                         <el-option
                           v-for="(option, index) in dataList"
@@ -489,21 +489,36 @@
                     </el-form-item>
 
                     <!-- Select-Item -->
-                    <el-form-item
-                      v-show="attrObj.valueType === 'Select' && valueSelectObj.selectType === 'Item'"
-                      label="条目引用于"
-                    >
+                    <el-form-item v-show="attrObj.valueType === 'Select' && valueSelectObj.selectType === 'Item'" label="引用于">
                       <el-select
                         v-model="valueSelectObj.typeIndex"
                         placeholder="类型"
                         :style="{ width: '280px' }"
                         filterable
-                        @change="handleValueSelectChange"
+                        @change="selectDefineModeSelectItemTypeIndex"
                       >
                         <el-option
                           v-for="(option, index) in dataList"
-                          :key="'valueSelectTypeIndex' + index"
+                          :key="'valueSelectItemTypeIndex' + index"
                           :label="'类型 ' + index + '\t&emsp;' + option.typeName"
+                          :value="index"
+                        />
+                      </el-select>
+                    </el-form-item>
+                    <el-form-item
+                      v-show="attrObj.valueType === 'Select' && valueSelectObj.selectType === 'Item'"
+                      label="默认条目"
+                    >
+                      <el-select
+                        v-model="valueSelectObj.itemDefaultIndex"
+                        placeholder="条目"
+                        :style="{ width: '280px' }"
+                        filterable
+                      >
+                        <el-option
+                          v-for="(option, index) in dataList[defineModeSelectItemTypeIndex].itemList"
+                          :key="'valueSelectItemOptionIndex' + index"
+                          :label="'条目 ' + index + '\t&emsp;' + option.itemName"
                           :value="index"
                         />
                       </el-select>
@@ -641,6 +656,7 @@ export default {
       selectItemIndex: 0,
       editModeSelectQuoteTypeIndex: 0,
       defineModeSelectQuoteTypeIndex: 0,
+      defineModeSelectItemTypeIndex: 0,
       selectAttrIndex: 0,
       selectAttrOptionIndex: 0,
       dataList: null,
@@ -762,7 +778,7 @@ export default {
         }
       }
     },
-    handleValueSelectChange() {
+    handleValueSelectChange(type) {
       for (let i = 0; i < this.dataList[this.selectTypeIndex].itemList.length; i++) {
         const { ...template } = this.attrObj.default
         this.dataList[this.selectTypeIndex].itemList[i].value[this.selectAttrIndex].default.valueSelect.selectType =
@@ -773,6 +789,8 @@ export default {
           const { ...template } = this.attrObj.default
           this.dataList[this.selectTypeIndex].itemList[i].value[this.selectAttrIndex].default.valueSelect.typeIndex =
             template.valueSelect.typeIndex
+          this.dataList[this.selectTypeIndex].itemList[i].value[this.selectAttrIndex].default.valueSelect.itemDefaultIndex =
+            template.valueSelect.itemDefaultIndex
         }
       }
       if (this.valueSelectObj.selectType === 'Manual') {
@@ -972,9 +990,16 @@ export default {
       this.currentListFocus.ulName = '属性'
       this.currentListFocus.liIndex = index
     },
-    selectDefineModeQuoteTypeIndex(index) {
+    selectDefineModeSelectItemTypeIndex(index) {
+      if (this.defineModeSelectItemTypeIndex !== index) {
+        this.attrObj.default.valueSelect.itemDefaultIndex = 0
+      }
+      this.defineModeSelectItemTypeIndex = index
+      this.handleValueSelectChange('Item')
+    },
+    selectDefineModeSelectQuoteTypeIndex(index) {
       if (this.defineModeSelectQuoteTypeIndex !== index) {
-        this.attrObj.default.itemIndex = 0
+        this.attrObj.default.valueQuote.itemIndex = 0
       }
       this.defineModeSelectQuoteTypeIndex = index
     },
