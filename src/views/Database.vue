@@ -29,7 +29,7 @@
                   <el-button type="warning" plain @click="attrPaste">粘贴</el-button>
                   <el-button type="danger" plain @click="attrClear">清空</el-button>
                 </el-button-group>
-                <el-button-group v-if="currentListFocus.ulName === '数据'">
+                <el-button-group v-if="currentListFocus.ulName === '条目'">
                   <el-button type="warning" plain @click="itemCut">剪切</el-button>
                   <el-button type="success" plain @click="itemCopy">复制</el-button>
                   <el-button type="warning" plain @click="itemPaste">粘贴</el-button>
@@ -79,7 +79,7 @@
                 <el-card :body-style="{ padding: '5px' }">
                   <template #header>
                     <div class="card-header">
-                      <span class="card-hearder-label">类型列表</span>
+                      <span class="card-hearder-label">类型</span>
                       <div class="card-hearder-btn">
                         <el-button type="info" plain @click="onChangeLimitBtn('类型')">更改上限</el-button>
                       </div>
@@ -110,17 +110,17 @@
               </div>
             </el-col>
 
-            <!-- 数据和属性列表 -->
+            <!-- 条目和属性列表 -->
             <el-col :span="6">
-              <!-- 数据列表 -->
+              <!-- 条目列表 -->
               <div v-if="!isDefineMode" class="box-list">
                 <el-card :body-style="{ padding: '5px' }">
                   <template #header>
                     <div class="card-header">
-                      <span class="card-hearder-label">数据列表</span>
+                      <span class="card-hearder-label">条目</span>
                       <div class="card-hearder-btn">
                         <el-button type="info" plain @click="refreshItemList"> 刷新 </el-button>
-                        <el-button type="info" plain @click="onChangeLimitBtn('数据')">更改上限</el-button>
+                        <el-button type="info" plain @click="onChangeLimitBtn('条目')">更改上限</el-button>
                       </div>
                     </div>
                   </template>
@@ -130,12 +130,12 @@
                       :key="'item' + index"
                       :class="{
                         'li-active': selectItemIndex === index,
-                        'li-focus': currentListFocus.ulName === '数据' && currentListFocus.liIndex === index,
+                        'li-focus': currentListFocus.ulName === '条目' && currentListFocus.liIndex === index,
                       }"
                       tabindex="-1"
                       :title="itemObj.itemDesc"
                       @click="selectItem(index)"
-                      @dblclick="handlelistdblclik(index, '数据')"
+                      @dblclick="handlelistdblclik(index, '条目')"
                       @keydown.ctrl.x="itemCut"
                       @keydown.ctrl.c="itemCopy"
                       @keydown.ctrl.v="itemPaste"
@@ -153,7 +153,7 @@
                 <el-card :body-style="{ padding: '5px' }">
                   <template #header>
                     <div class="card-header">
-                      <span class="card-hearder-label">属性列表</span>
+                      <span class="card-hearder-label">属性</span>
                       <div class="card-hearder-btn">
                         <el-button type="info" plain @click="onChangeLimitBtn('属性')">更改上限</el-button>
                       </div>
@@ -186,16 +186,16 @@
 
             <!-- 控件栏 -->
             <el-col :span="12">
-              <!-- 数据编辑-->
+              <!-- 条目编辑-->
               <div v-if="!isDefineMode" class="box-list">
                 <el-card :body-style="{ padding: '5px', height: '100%', 'overflow-y': 'auto' }">
                   <template #header>
                     <div class="card-header">
-                      <span class="card-hearder-label">数据编辑</span>
+                      <span class="card-hearder-label">条目编辑</span>
                     </div>
                   </template>
                   <el-form :inline="true" label-width="130px" label-position="top">
-                    <el-form-item label="数据名称">
+                    <el-form-item label="条目名称">
                       <el-input
                         ref="itemName"
                         v-model="itemObj.itemName"
@@ -253,14 +253,14 @@
                       <el-select
                         v-if="attr.valueType === 'Quote'"
                         v-model="itemObj.value[index].default.valueQuote.itemIndex"
-                        placeholder="数据"
+                        placeholder="条目"
                         :style="{ width: '280px' }"
                         filterable
                       >
                         <el-option
                           v-for="(item, index2) in dataList[editModeSelectQuoteTypeIndex].itemList"
                           :key="'quoteItemIndex' + index2"
-                          :label="'数据 ' + index2 + '\t&emsp;' + item.itemName"
+                          :label="'条目 ' + index2 + '\t&emsp;' + item.itemName"
                           :value="index2"
                         />
                       </el-select>
@@ -323,15 +323,15 @@
                         :autosize="{ minRows: 2, maxRows: 6 }"
                       />
                     </el-form-item>
-                    <!-- 数据命名方式 -->
-                    <el-form-item label="数据命名">
+                    <!-- 条目命名方式 -->
+                    <el-form-item label="条目命名">
                       <el-select
                         v-model="dataList[selectTypeIndex].namingType"
                         placeholder="选择创建方式"
                         :style="{ width: '140px' }"
                       >
                         <el-option label="手动命名" value="Manual" />
-                        <el-option label="引用数据" value="Quote" />
+                        <el-option label="引用条目" value="Quote" />
                       </el-select>
                     </el-form-item>
                     <!-- 选择引用的类型 -->
@@ -350,16 +350,16 @@
                         />
                       </el-select>
                       <span class="tips" style="color: var(--el-color-danger)">
-                        ※ 1. 若选择引用命名方式，此类型数据的数量和名称无法再手动更改，并需要刷新列表重新创建和命名数据。
+                        ※ 1. 若选择引用命名方式，此类型条目的数量和名称无法再手动更改，并需要刷新列表重新创建和命名条目。
                       </span>
                       <span class="tips" style="color: var(--el-color-warning)">
-                        ※ 2. 若更改此处的引用的类型，需要手动刷新此类型的数据列表。
+                        ※ 2. 若更改此处的引用的类型，需要手动刷新此类型的条目列表。
                       </span>
                       <span class="tips" style="color: var(--el-color-warning)">
-                        ※ 3. 每次更改引用类型的数据名称或数量后，需要手动刷新此类型的数据列表。
+                        ※ 3. 每次更改引用类型的条目名称或数量后，需要手动刷新此类型的条目列表。
                       </span>
                       <span class="tips" style="color: var(--el-color-success)">
-                        ※ 4. 如果是不小心点错，则不要刷新数据列表。
+                        ※ 4. 如果是不小心点错，则不要刷新条目列表。
                       </span>
                     </el-form-item>
                   </el-form>
@@ -379,7 +379,7 @@
                       <el-input
                         ref="attrName"
                         v-model="attrObj.attrName"
-                        placeholder="留空则不在数据编辑界面显示"
+                        placeholder="留空则不在条目编辑界面显示"
                         :style="{ width: '280px' }"
                         @change="handleAttrNameChange"
                       />
@@ -408,10 +408,10 @@
                         <el-option label="数值" value="Number" />
                         <el-option label="字符串" value="String" />
                         <el-option label="开关" value="Switch" />
-                        <el-option label="引用数据" value="Quote" />
-                        <el-option label="指定选项" value="Select" />
+                        <el-option label="引用条目" value="Quote" />
+                        <el-option label="创建选项" value="Select" />
                       </el-select>
-                      <span class="tips" style="color: var(--el-color-success)">※ 更改此项会保留已有数据。</span>
+                      <span class="tips" style="color: var(--el-color-success)">※ 更改此项会保留已有条目设置。</span>
                     </el-form-item>
 
                     <!-- Number -->
@@ -459,39 +459,39 @@
                         />
                       </el-select>
                     </el-form-item>
-                    <el-form-item v-show="attrObj.valueType === 'Quote'" label="默认引用数据">
+                    <el-form-item v-show="attrObj.valueType === 'Quote'" label="默认引用条目">
                       <el-select
                         v-model="attrObj.default.valueQuote.itemIndex"
-                        placeholder="数据"
+                        placeholder="条目"
                         :style="{ width: '280px' }"
                         filterable
                       >
                         <el-option
                           v-for="(item, index) in dataList[defineModeSelectQuoteTypeIndex].itemList"
                           :key="'quoteItemIndex' + index"
-                          :label="'数据 ' + index + '\t&emsp;' + item.itemName"
+                          :label="'条目 ' + index + '\t&emsp;' + item.itemName"
                           :value="index"
                         />
                       </el-select>
                     </el-form-item>
 
                     <!-- Select -->
-                    <el-form-item v-show="attrObj.valueType === 'Select'" label="选项设定方式">
+                    <el-form-item v-show="attrObj.valueType === 'Select'" label="选项设定">
                       <el-select
                         v-model="valueSelectObj.selectType"
                         :style="{ width: '140px' }"
                         @change="handleValueSelectChange"
                       >
                         <el-option label="自定义" value="Manual" />
-                        <el-option label="引用数据" value="Item" />
-                        <el-option label="引用资源路径" value="Path" />
+                        <el-option label="引用条目" value="Item" />
+                        <el-option label="资源目录" value="Path" />
                       </el-select>
                     </el-form-item>
 
                     <!-- Select-Item -->
                     <el-form-item
                       v-show="attrObj.valueType === 'Select' && valueSelectObj.selectType === 'Item'"
-                      label="数据引用于"
+                      label="条目引用于"
                     >
                       <el-select
                         v-model="valueSelectObj.typeIndex"
@@ -623,7 +623,7 @@ export default {
     return {
       currentDB: '游戏数据库',
       currentListFocus: {
-        ulName: '数据',
+        ulName: '条目',
         liIndex: 0,
       },
       isTypeDefineMode: false,
@@ -685,7 +685,7 @@ export default {
       if (listName === '属性' && this.isTypeDefineMode === false) {
         this.isDefineMode = false
         this.isTypeDefineMode = false
-        this.currentListFocus.ulName = '数据'
+        this.currentListFocus.ulName = '条目'
         this.currentListFocus.liIndex = 0
       }
       if (listName === '属性' && this.isTypeDefineMode === true) {
@@ -694,7 +694,7 @@ export default {
         this.currentListFocus.ulName = '属性'
         this.currentListFocus.liIndex = 0
       }
-      if (listName === '数据') {
+      if (listName === '条目') {
         this.isDefineMode = true
         this.isTypeDefineMode = false
         this.currentListFocus.ulName = '属性'
@@ -789,7 +789,7 @@ export default {
       if (this.dataList[this.selectTypeIndex].namingType === 'Quote') {
         const index = this.dataList[this.selectTypeIndex].namingQuoteFrom
         this.newLimit = this.dataList[index].itemList.length
-        this.currentChangeListName = '数据'
+        this.currentChangeListName = '条目'
         this.saveChangeLimit()
         for (let i = 0; i < this.dataList[this.selectTypeIndex].itemList.length; i++) {
           this.dataList[this.selectTypeIndex].itemList[i].itemName = this.dataList[index].itemList[i].itemName
@@ -812,7 +812,7 @@ export default {
       if (changeType === '类型') {
         this.newLimit = this.dataList.length
       }
-      if (changeType === '数据') {
+      if (changeType === '条目') {
         this.newLimit = this.dataList[this.selectTypeIndex].itemList.length
       }
       if (changeType === '属性') {
@@ -839,7 +839,7 @@ export default {
           }
         }
       }
-      if (this.currentChangeListName === '数据') {
+      if (this.currentChangeListName === '条目') {
         const num = this.newLimit - this.dataList[this.selectTypeIndex].itemList.length
         if (num > 0) {
           // 新建
@@ -868,7 +868,7 @@ export default {
             const { ...template } = this.dataTypeTemplate.attrList[0]
             this.dataList[this.selectTypeIndex].attrList.push(template)
           }
-          //更新数据
+          //更新条目
           for (let i = 0; i < this.dataList[this.selectTypeIndex].itemList.length; i++) {
             for (let j = 0; j < num; j++) {
               const { ...template } = this.dataTypeTemplate.attrList[0]
@@ -884,7 +884,7 @@ export default {
           if (this.selectAttrIndex >= this.dataList[this.selectTypeIndex].attrList.length) {
             this.selectAttrIndex = this.dataList[this.selectTypeIndex].attrList.length - 1
           }
-          //更新数据
+          //更新条目
           for (let i = 0; i < this.dataList[this.selectTypeIndex].itemList.length; i++) {
             for (let j = num; j < 0; j++) {
               this.dataList[this.selectTypeIndex].itemList[i].value.pop()
@@ -961,7 +961,7 @@ export default {
     },
     selectItem(index) {
       this.selectItemIndex = index
-      this.currentListFocus.ulName = '数据'
+      this.currentListFocus.ulName = '条目'
       this.currentListFocus.liIndex = index
     },
     selectAttr(index) {
