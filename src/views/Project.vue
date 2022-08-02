@@ -61,6 +61,7 @@ export default {
       }
     },
     handelSaveProject() {
+      const loading = ElLoading.service({ lock: true, text: '正在保存...' })
       // this.$store.commit('Database/writeGameDB', GameDB.dataList)
       // this.$store.commit('Database/writeActiveDB', ActiveDB.dataList)
       // this.$store.commit('Database/writeSystemDB', SystemDB.dataList)
@@ -72,9 +73,15 @@ export default {
       // this.$store.commit('Resource/write', Resource)
       // this.$store.commit('Editor/writeStatus', EditorStatus)
       // this.$store.commit('Editor/writeConfig', EditorConfig)
+      loading.close()
+      // TODO 项目保存功能
       ElMessage('该功能未完成.')
+      
     },
     handleNewProjectBtn() {
+      const loading = ElLoading.service({ lock: true, text: '正在创建...' })
+      loading.close()
+      // TODO 项目创建功能
       ElMessage('该功能未完成，目前仅能打开 /extraResources/template 目录下的模板项目.')
     },
     handleCloseProjectBtn() {
