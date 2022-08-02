@@ -13,5 +13,6 @@ const getters = {
   isAlreadyOpenProject: state => state.Project.isAlreadyOpenProject,
   editorStatus: state => state.Editor.status,
   editorConfig: state => state.Editor.config,
+  resource: state => state.Resource.resourceList,
 }
 export default getters

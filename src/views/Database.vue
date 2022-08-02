@@ -563,7 +563,7 @@
                     <!-- TODO 引用资源路径 -->
                     <el-form-item
                       v-show="attrObj.valueType === 'Select' && valueSelectObj.selectType === 'Path'"
-                      label="资源目录"
+                      label="资源类型"
                     >
                       暂未完成
                     </el-form-item>

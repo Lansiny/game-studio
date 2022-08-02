@@ -16,5 +16,4 @@ export default {
       state.status = ''
     },
   },
-  actions: {},
 }

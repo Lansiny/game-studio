@@ -11,5 +11,4 @@ export default {
       state.sceneList = ''
     },
   },
-  actions: {},
 }

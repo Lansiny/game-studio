@@ -5,9 +5,12 @@
       <el-container>
         <el-main>
           <!-- TODO 项目界面优化 -->
-          <el-button @click="handleNewProjectBtn"> 新建项目 </el-button>
-          <el-button @click="handleOpenProjectBtn">打开项目</el-button>
-          <el-button :disabled="!isAllEnable" @click="handleCloseProjectBtn">关闭项目</el-button>
+          <el-button-group>
+            <el-button @click="handleNewProjectBtn"> 新建 </el-button>
+            <el-button @click="handleOpenProjectBtn">打开</el-button>
+            <el-button :disabled="!isAllEnable" @click="handleCloseProjectBtn">关闭</el-button>
+            <el-button :disabled="!isAllEnable" @click="handelSaveProject">保存</el-button>
+          </el-button-group>
         </el-main>
       </el-container>
     </el-container>
@@ -57,6 +60,20 @@ export default {
         }
       }
     },
+    handelSaveProject() {
+      // this.$store.commit('Database/writeGameDB', GameDB.dataList)
+      // this.$store.commit('Database/writeActiveDB', ActiveDB.dataList)
+      // this.$store.commit('Database/writeSystemDB', SystemDB.dataList)
+      // this.$store.commit('CommonEvent/write', CommonEvent.commonEventList)
+      // this.$store.commit('Tileset/write', Tileset.tilesetList)
+      // this.$store.commit('DisplayConfig/write', DisplayConfig)
+      // this.$store.commit('SystemConfig/write', SystemConfig)
+      // this.$store.commit('Scene/write', Scene)
+      // this.$store.commit('Resource/write', Resource)
+      // this.$store.commit('Editor/writeStatus', EditorStatus)
+      // this.$store.commit('Editor/writeConfig', EditorConfig)
+      ElMessage('该功能未完成.')
+    },
     handleNewProjectBtn() {
       ElMessage('该功能未完成，目前仅能打开 /extraResources/template 目录下的模板项目.')
     },
@@ -70,7 +87,7 @@ export default {
       this.$store.commit('DisplayConfig/clear')
       this.$store.commit('SystemConfig/clear')
       this.$store.commit('Scene/clear')
-
+      this.$store.commit('Resource/clear')
       this.$store.commit('Editor/clear')
 
       this.$store.commit('Project/setProjectCloseStatus')
@@ -92,7 +109,6 @@ export default {
       this.prefixPath = tmpArr.join('\\') + '\\'
       this.isShowProgressDialog = true
 
-      // TODO 资源路径尚未载入
       const files = this.loadFile(this.prefixPath, this.pathList)
 
       const ActiveDB = JSON.parse(fs.readFileSync(files.Data['ActiveDB.json'], 'utf-8'))
@@ -102,7 +118,16 @@ export default {
       const SystemConfig = JSON.parse(fs.readFileSync(files.Data['SystemConfig.json'], 'utf-8'))
       const DisplayConfig = JSON.parse(fs.readFileSync(files.Data['DisplayConfig.json'], 'utf-8'))
       const CommonEvent = JSON.parse(fs.readFileSync(files.Data['CommonEvent.json'], 'utf-8'))
-
+      const EditorStatus = JSON.parse(fs.readFileSync(files['EditorStatus.json'], 'utf-8'))
+      const EditorConfig = JSON.parse(fs.readFileSync(files['EditorConfig.json'], 'utf-8'))
+      const Resource = {
+        Audio: files.Audio,
+        Effect: files.Effect,
+        Font: files.Font,
+        Graphic: files.Graphic,
+        System: files.System,
+        Video: files.Video,
+      }
       const Scene = []
       for (let key in files.Scene) {
         const stat = fs.lstatSync(files.Scene[key])
@@ -110,24 +135,21 @@ export default {
           Scene.push(JSON.parse(fs.readFileSync(files.Scene[key], 'utf-8')))
         }
       }
-      const editorStatus = JSON.parse(fs.readFileSync(files['EditorStatus.json'], 'utf-8'))
-      const editorConfig = JSON.parse(fs.readFileSync(files['EditorConfig.json'], 'utf-8'))
 
       this.$store.commit('Database/writeGameDB', GameDB.dataList)
       this.$store.commit('Database/writeActiveDB', ActiveDB.dataList)
       this.$store.commit('Database/writeSystemDB', SystemDB.dataList)
-
-      this.$store.commit('CommonEvent/write', CommonEvent)
-      this.$store.commit('Tileset/write', Tileset)
+      this.$store.commit('CommonEvent/write', CommonEvent.commonEventList)
+      this.$store.commit('Tileset/write', Tileset.tilesetList)
       this.$store.commit('DisplayConfig/write', DisplayConfig)
       this.$store.commit('SystemConfig/write', SystemConfig)
       this.$store.commit('Scene/write', Scene)
-
-      this.$store.commit('Editor/writeStatus', editorStatus)
-      this.$store.commit('Editor/writeConfig', editorConfig)
+      this.$store.commit('Resource/write', Resource)
+      this.$store.commit('Editor/writeStatus', EditorStatus)
+      this.$store.commit('Editor/writeConfig', EditorConfig)
 
       this.$store.commit('Project/setProjectOpenStatus')
-
+      this.$store.commit('Project/setPrefixPath', this.prefixPath)
       document.title = this.$store.getters.editorTitle
       this.isAllEnable = true
 
