@@ -17,4 +17,16 @@ module.exports = {
       contextIsolation: false,
     },
   },
+  test: {
+    backgroundColor: '#eaedf1',
+    center: true,
+    resizable: false,
+    width: 600,
+    height: 450,
+    webPreferences: {
+      webSecurity: false,
+      nodeIntegration: true,
+      contextIsolation: false,
+    },
+  },
 }

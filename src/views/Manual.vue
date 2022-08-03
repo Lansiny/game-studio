@@ -3,14 +3,15 @@
     <el-container class="container">
       <el-aside><Menu active-index="/Manual"></Menu></el-aside>
       <el-container>
-        <el-main> Manual </el-main>
+        <el-main> </el-main>
       </el-container>
     </el-container>
   </div>
 </template>
 
 <script>
-import Menu from '@/layout/Menu.vue'
+import Menu from '@/components/Menu.vue'
+
 export default {
   name: 'Manual',
   components: { Menu },
@@ -21,6 +22,4 @@ export default {
 }
 </script>
 
-<style lang="less" scoped>
-
-</style>
+<style lang="scss" scoped></style>

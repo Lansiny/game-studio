@@ -1,6 +1,6 @@
 'use strict'
 
-const { app, protocol, BrowserWindow, Menu, globalShortcut } = require('electron')
+const { app, protocol, BrowserWindow, Menu, globalShortcut, ipcMain } = require('electron')
 const { createProtocol } = require('vue-cli-plugin-electron-builder/lib')
 
 const windowConfig = require('./windowConfig')
@@ -49,16 +49,6 @@ app.on('activate', () => {
 })
 
 app.on('ready', async () => {
-  // 打包前要删除devTools，不需要的话注释掉
-  // if (isDevelopment && !process.env.IS_TEST) {
-  //   session.defaultSession
-  //     .loadExtension(path.join(process.cwd(), '/extraResources/devTools'))
-  //     .catch(e => {
-  //       console.error('Vue Devtools 安装失败:', e.toString())
-  //     })
-  //     .then(e => {})
-  // }
-
   createWindow()
 })
 
@@ -80,3 +70,10 @@ if (isDevelopment) {
     })
   }
 }
+
+
+
+ipcMain.on('TEST', (event, message) => {
+  console.log(`receive message from render: ${message}`)
+  event.returnValue = '主进程回复的消息';
+})

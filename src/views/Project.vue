@@ -10,6 +10,7 @@
             <el-button @click="handleOpenProjectBtn">打开</el-button>
             <el-button :disabled="!isAllEnable" @click="handleCloseProjectBtn">关闭</el-button>
             <el-button :disabled="!isAllEnable" @click="handelSaveProject">保存</el-button>
+            <el-button @click="handleNewWindow"> ipc test </el-button>
           </el-button-group>
         </el-main>
       </el-container>
@@ -18,8 +19,9 @@
 </template>
 
 <script>
-import Menu from '@/layout/Menu.vue'
-const { dialog } = window.require('@electron/remote')
+import Menu from '@/components/Menu.vue'
+const { dialog, BrowserWindow } = window.require('@electron/remote')
+const { ipcRenderer } = window.require('electron')
 import { ElMessage, ElLoading } from 'element-plus'
 import settings from '@/settings'
 const path = window.require('path')
@@ -40,6 +42,15 @@ export default {
     this.isAllEnable = this.$store.getters.isAlreadyOpenProject
   },
   methods: {
+    handleNewWindow() {
+      // let win = new BrowserWindow(windowConfig.test)
+      // win.loadURL(``)
+      // win.on('close', function () {
+      //   win = null
+      // })
+      const replyMessage = ipcRenderer.sendSync('TEST', '我是渲染进程通过 send 发送的消息')
+      console.log('replyMessage', replyMessage)
+    },
     loadFile(prefixPath, pathList) {
       if (!this.prefixPath) {
         return false
@@ -103,15 +114,7 @@ export default {
     },
     handleCloseProjectBtn() {
       const loading = ElLoading.service({ lock: true, text: '正在关闭...' })
-      this.$store.commit('Database/clear')
-      this.$store.commit('CommonEvent/clear')
-      this.$store.commit('Tileset/clear')
-      this.$store.commit('DisplayConfig/clear')
-      this.$store.commit('SystemConfig/clear')
-      this.$store.commit('Scene/clear')
-      this.$store.commit('Resource/clear')
-      this.$store.commit('Editor/clear')
-      this.$store.commit('Project/setProjectCloseStatus')
+      this.$store.commit('close')
       document.title = settings.defaultTitle
       this.isAllEnable = false
       loading.close()
@@ -158,21 +161,21 @@ export default {
         }
       }
 
-      this.$store.commit('Database/writeGameDB', GameDB.dataList)
-      this.$store.commit('Database/writeActiveDB', ActiveDB.dataList)
-      this.$store.commit('Database/writeSystemDB', SystemDB.dataList)
-      this.$store.commit('CommonEvent/write', CommonEvent.commonEventList)
-      this.$store.commit('Tileset/write', Tileset.tilesetList)
-      this.$store.commit('DisplayConfig/write', DisplayConfig)
-      this.$store.commit('SystemConfig/write', SystemConfig)
-      this.$store.commit('Scene/write', Scene)
-      this.$store.commit('Resource/write', Resource)
-      this.$store.commit('Editor/writeStatus', EditorStatus)
-      this.$store.commit('Editor/writeConfig', EditorConfig)
+      this.$store.commit('writeGameDB', GameDB.dataList)
+      this.$store.commit('writeActiveDB', ActiveDB.dataList)
+      this.$store.commit('writeSystemDB', SystemDB.dataList)
+      this.$store.commit('writeCommonEventList', CommonEvent.commonEventList)
+      this.$store.commit('writeTilesetList', Tileset.tilesetList)
+      this.$store.commit('writeDisplayConfig', DisplayConfig)
+      this.$store.commit('writeSystemConfig', SystemConfig)
+      this.$store.commit('writeSceneList', Scene)
+      this.$store.commit('writeResourceList', Resource)
+      this.$store.commit('writeEditorStatus', EditorStatus)
+      this.$store.commit('writeEditorConfig', EditorConfig)
+      this.$store.commit('setFiles', files)
+      this.$store.commit('setProjectOpenStatus')
+      this.$store.commit('setPrefixPath', this.prefixPath)
 
-      this.$store.commit('Project/setProjectOpenStatus')
-      this.$store.commit('Project/setFiles', files)
-      this.$store.commit('Project/setPrefixPath', this.prefixPath)
       document.title = this.$store.getters.editorTitle
       this.isAllEnable = true
       loading.close()
@@ -181,4 +184,4 @@ export default {
 }
 </script>
 
-<style lang="less" scoped></style>
+<style lang="scss" scoped></style>

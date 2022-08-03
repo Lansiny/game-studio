@@ -308,7 +308,7 @@
                     <el-form-item v-if="dataList[selectTypeIndex].namingType === 'Quote'" label="类型选择">
                       <el-select
                         v-model="dataList[selectTypeIndex].namingQuoteFrom"
-                        placeholder="类型"
+                        placeholder="选择"
                         :style="{ width: '280px' }"
                         filterable
                       >
@@ -320,16 +320,16 @@
                         />
                       </el-select>
                       <span class="tips" style="color: var(--el-color-danger)">
-                        ※ 1. 若选择引用命名方式，此类型条目的数量和名称无法再手动更改，并需要刷新列表重新创建和命名条目。
+                        ※ 1. 若选择关联类型，此类型条目的数量和名称无法再手动更改，需手动刷新列表重新创建条目。
                       </span>
                       <span class="tips" style="color: var(--el-color-warning)">
-                        ※ 2. 若更改此处的引用的类型，需要手动刷新此类型的条目列表。
+                        ※ 2. 若更改此处的关联类型，需手动此类型的条目列表以应用更改。
                       </span>
                       <span class="tips" style="color: var(--el-color-warning)">
-                        ※ 3. 每次更改引用类型的条目名称或数量后，需要手动刷新此类型的条目列表。
+                        ※ 3. 每次更改关联类型的条目名称或数量后，需手动此类型的条目列表以应用更改。
                       </span>
                       <span class="tips" style="color: var(--el-color-success)">
-                        ※ 4. 如果是不小心点错，则不要刷新条目列表。
+                        ※ 4. 如果是不小心点错，千万别刷新条目列表，否则条目名称会被覆盖。
                       </span>
                     </el-form-item>
                   </el-form>
@@ -349,7 +349,7 @@
                       <el-input
                         ref="attrName"
                         v-model="attrObj.attrName"
-                        placeholder="留空则不在条目编辑界面显示"
+                        placeholder="留空则无法显示和编辑"
                         :style="{ width: '280px' }"
                         @change="handleAttrNameChange"
                       />
@@ -358,7 +358,7 @@
                     <el-form-item label="注释">
                       <el-input
                         v-model="attrObj.attrDesc"
-                        placeholder="鼠标停留在列表上时会出现提示，留空则不显示。"
+                        placeholder="鼠标停留在列表上会出现提示，留空则不显示。"
                         type="textarea"
                         :style="{ width: '280px' }"
                         :autosize="{ minRows: 2, maxRows: 6 }"
@@ -581,7 +581,7 @@
 </template>
 
 <script>
-import Menu from '@/layout/Menu.vue'
+import Menu from '@/components/Menu.vue'
 
 import { ElLoading } from 'element-plus'
 
@@ -599,6 +599,7 @@ export default {
       },
       isTypeDefineMode: false,
       isDefineMode: false,
+      currentEditMode: 'Item',
       listNameMaxLength: 0,
       attrClipboard: null,
       typeClipboard: null,
@@ -683,11 +684,11 @@ export default {
     },
     saveData() {
       if (this.currentDB === '游戏数据库') {
-        this.$store.commit('Database/writeGameDB', this.dataList)
+        this.$store.commit('writeGameDB', this.dataList)
       } else if (this.currentDB === '动态数据库') {
-        this.$store.commit('Database/writeActiveDB', this.dataList)
+        this.$store.commit('writeActiveDB', this.dataList)
       } else if (this.currentDB === '系统数据库') {
-        this.$store.commit('Database/writeSystemDB', this.dataList)
+        this.$store.commit('writeSystemDB', this.dataList)
       }
     },
     ellipsis(str) {
@@ -1024,7 +1025,7 @@ export default {
 }
 </script>
 
-<style lang="less" scoped>
+<style lang="scss" scoped>
 .el-row {
   height: 100%;
 }

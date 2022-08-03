@@ -10,7 +10,7 @@
 </template>
 
 <script>
-import Menu from '@/layout/Menu.vue'
+import Menu from '@/components/Menu.vue'
 export default {
   name: 'Tileset',
   components: { Menu },
@@ -21,6 +21,6 @@ export default {
 }
 </script>
 
-<style lang="less" scoped>
+<style lang="scss" scoped>
 
 </style>

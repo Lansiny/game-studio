@@ -29,10 +29,6 @@
         <el-icon :size="20"><Monitor /></el-icon>
         <template #title>显示设置</template>
       </el-menu-item>
-      <el-menu-item index="/Generation" :disabled="!isAllEnable">
-        <el-icon :size="20"><Box /></el-icon>
-        <template #title>游戏部署</template>
-      </el-menu-item>
       <el-menu-item index="/EditorConfig" :disabled="!isAllEnable">
         <el-icon :size="20"><Setting /></el-icon>
         <template #title>编辑器选项</template>
@@ -40,10 +36,6 @@
       <el-menu-item index="/Manual" :disabled="!isAllEnable">
         <el-icon :size="20"><Reading /></el-icon>
         <template #title>手册</template>
-      </el-menu-item>
-      <el-menu-item index="/About" :disabled="!isAllEnable">
-        <el-icon :size="20"><InfoFilled /></el-icon>
-        <template #title>关于</template>
       </el-menu-item>
     </el-menu>
   </div>
@@ -71,7 +63,7 @@ export default {
 }
 </script>
 
-<style lang="less" scoped>
+<style lang="scss" scoped>
 .el-menu-item.is-active {
   color: var(--el-menu-active-color);
   background-color: #eaedf1;
