@@ -1,6 +1,6 @@
 <template>
   <div>
-    <el-menu class="menu" :default-active="activeIndex" :collapse="true" router>
+    <el-menu class="navmenu" :default-active="activeIndex" :collapse="true" router>
       <el-menu-item index="/Project">
         <el-icon :size="20"><Folder /></el-icon>
         <template #title>项目</template>
@@ -43,7 +43,7 @@
 
 <script>
 export default {
-  name: 'Menu',
+  name: 'NavMenu',
   props: {
     activeIndex: {
       type: String,
@@ -69,7 +69,7 @@ export default {
   background-color: #eaedf1;
 }
 
-.menu {
+.navmenu {
   width: 36px;
   border: 0px;
   user-select: none;

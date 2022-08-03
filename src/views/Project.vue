@@ -1,7 +1,7 @@
 <template>
   <div>
     <el-container class="container">
-      <el-aside><Menu active-index="/Project" :is-all-enable="isAllEnable"> </Menu></el-aside>
+      <el-aside><NavMenu active-index="/Project" :is-all-enable="isAllEnable"> </NavMenu></el-aside>
       <el-container>
         <el-main>
           <!-- TODO 项目界面优化 -->
@@ -19,17 +19,18 @@
 </template>
 
 <script>
-import Menu from '@/components/Menu.vue'
-const { dialog, BrowserWindow } = window.require('@electron/remote')
+import NavMenu from '@/components/NavMenu.vue'
+const { dialog, BrowserWindow, Menu } = window.require('@electron/remote')
 const { ipcRenderer } = window.require('electron')
 import { ElMessage, ElLoading } from 'element-plus'
 import settings from '@/settings'
+import windowConfig from '@/windowConfig'
 const path = window.require('path')
 const fs = window.require('fs')
 
 export default {
   name: 'Project',
-  components: { Menu },
+  components: { NavMenu },
   data() {
     return {
       pathList: {},
@@ -43,13 +44,14 @@ export default {
   },
   methods: {
     handleNewWindow() {
-      // let win = new BrowserWindow(windowConfig.test)
-      // win.loadURL(``)
-      // win.on('close', function () {
-      //   win = null
-      // })
-      const replyMessage = ipcRenderer.sendSync('TEST', '我是渲染进程通过 send 发送的消息')
-      console.log('replyMessage', replyMessage)
+      let win = new BrowserWindow(windowConfig.test)
+      win.loadURL(``)
+      win.on('close', function () {
+        win = null
+      })
+      // Menu.setApplicationMenu(null)
+      // const replyMessage = ipcRenderer.sendSync('TEST', '我是渲染进程通过 send 发送的消息')
+      // console.log('replyMessage', replyMessage)
     },
     loadFile(prefixPath, pathList) {
       if (!this.prefixPath) {

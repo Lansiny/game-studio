@@ -1,7 +1,7 @@
 <template>
   <div>
     <el-container class="container">
-      <el-aside><Menu active-index="/Database"></Menu></el-aside>
+      <el-aside><NavMenu active-index="/Database"></NavMenu></el-aside>
       <el-container>
         <el-header height="42px">
           <el-card v-if="dataList !== null" :body-style="{ padding: '5px 10px', 'font-size': '15px' }">
@@ -581,7 +581,7 @@
 </template>
 
 <script>
-import Menu from '@/components/Menu.vue'
+import NavMenu from '@/components/NavMenu.vue'
 
 import { ElLoading } from 'element-plus'
 
@@ -589,7 +589,7 @@ import settings from '@/settings'
 
 export default {
   name: 'Database',
-  components: { Menu },
+  components: { NavMenu },
   data() {
     return {
       currentDB: '游戏数据库',

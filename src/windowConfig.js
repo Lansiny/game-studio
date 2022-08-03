@@ -28,5 +28,6 @@ module.exports = {
       nodeIntegration: true,
       contextIsolation: false,
     },
+    autoHideMenuBar: true,
   },
 }

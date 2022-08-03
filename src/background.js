@@ -15,8 +15,9 @@ async function createWindow() {
   require('@electron/remote/main').initialize()
   require('@electron/remote/main').enable(win.webContents)
 
-  Menu.setApplicationMenu(null)
+  // Menu.setApplicationMenu(null)
 
+  // 加载网页，如果是开发模式则加载服务器的url
   if (process.env.WEBPACK_DEV_SERVER_URL) {
     await win.loadURL(process.env.WEBPACK_DEV_SERVER_URL)
   } else {
@@ -28,26 +29,37 @@ async function createWindow() {
     win.webContents.openDevTools({ mode: 'detach' })
   }
 
+  // 注册全局按键监听事件
+  globalShortcut.register('CommandOrControl+Shift+I', function () {
+    if (win.webContents.isDevToolsOpened() && !process.env.IS_TEST) {
+      win.webContents.closeDevTools()
+    } else {
+      win.webContents.openDevTools({ mode: 'detach' })
+    }
+  })
+
   win.once('ready-to-show', () => {
     win.show()
   })
 }
 
-// Quit when all windows are closed.
+// 关闭硬件加速
+app.disableHardwareAcceleration()
+
+// 关闭所有窗口后退出。
 app.on('window-all-closed', () => {
-  // On macOS it is common for applications and their menu bar
-  // to stay active until the user quits explicitly with Cmd + Q
+  // 在macOS上，应用程序及其菜单栏通常保持活动状态，直到用户使用Cmd+Q明确退出
   if (process.platform !== 'darwin') {
     app.quit()
   }
 })
 
 app.on('activate', () => {
-  // On macOS it's common to re-create a window in the app when the
-  // dock icon is clicked and there are no other windows open.
+  // 在macOS上，当单击dock图标并且没有其他窗口打开时，通常会在应用程序中重新创建一个窗口。
   if (BrowserWindow.getAllWindows().length === 0) createWindow()
 })
 
+//此方法将在Electron完成后调用，初始化并准备好创建浏览器窗口，某些API只能在此事件发生后使用。
 app.on('ready', async () => {
   createWindow()
 })
@@ -56,7 +68,7 @@ app.on('will-quit', () => {
   globalShortcut.unregisterAll()
 })
 
-// Exit cleanly on request from parent process in development mode.
+// 在开发模式下，根据请求从主进程干净地退出。
 if (isDevelopment) {
   if (process.platform === 'win32') {
     process.on('message', data => {
@@ -71,9 +83,7 @@ if (isDevelopment) {
   }
 }
 
-
-
 ipcMain.on('TEST', (event, message) => {
-  console.log(`receive message from render: ${message}`)
-  event.returnValue = '主进程回复的消息';
+  console.log(`从渲染进程接收消息: ${message}`)
+  event.returnValue = '主进程回复的消息'
 })
