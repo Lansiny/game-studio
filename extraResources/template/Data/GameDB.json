@@ -11,7 +11,6 @@
           "attrDesc": "",
           "valueType": "Number",
           "default": {
-            "valueQuote": { "typeIndex": 0, "itemIndex": 0 },
             "valueNumber": 0,
             "valueString": "",
             "valueSwitch": false,
@@ -23,7 +22,7 @@
               "typeIndex": 0,
               "itemDefaultIndex": 0,
               "optionDefaultIndex": 0,
-              "options": []
+              "options": [""]
             }
           }
         }
@@ -38,7 +37,6 @@
               "attrDesc": "",
               "valueType": "Number",
               "default": {
-                "valueQuote": { "typeIndex": 0, "itemIndex": 0 },
                 "valueNumber": 0,
                 "valueString": "",
                 "valueSwitch": false,
@@ -50,9 +48,8 @@
                   "typeIndex": 0,
                   "itemDefaultIndex": 0,
                   "optionDefaultIndex": 0,
-                  "options": []
-                },
-                "itemIndex": 0
+                  "options": [""]
+                }
               }
             }
           ]

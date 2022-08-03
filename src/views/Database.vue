@@ -234,36 +234,6 @@
                         inactive-text="否"
                         style="--el-switch-on-color: #b9c2d0; --el-switch-off-color: #b9c2d0"
                       />
-                      <el-select
-                        v-if="attr.valueType === 'Quote'"
-                        v-model="itemObj.value[index].default.valueQuote.typeIndex"
-                        placeholder="类型"
-                        :style="{ width: '280px' }"
-                        filterable
-                        @change="selectEditModeQuoteTypeIndex"
-                        @visible-change="selectEditModeQuoteTypeIndexClear(index)"
-                      >
-                        <el-option
-                          v-for="(type, index2) in dataList"
-                          :key="'quoteTypeIndex' + index2"
-                          :label="'类型 ' + index2 + '\t&emsp;' + type.typeName"
-                          :value="index2"
-                        />
-                      </el-select>
-                      <el-select
-                        v-if="attr.valueType === 'Quote'"
-                        v-model="itemObj.value[index].default.valueQuote.itemIndex"
-                        placeholder="条目"
-                        :style="{ width: '280px' }"
-                        filterable
-                      >
-                        <el-option
-                          v-for="(item, index2) in dataList[editModeSelectQuoteTypeIndex].itemList"
-                          :key="'quoteItemIndex' + index2"
-                          :label="'条目 ' + index2 + '\t&emsp;' + item.itemName"
-                          :value="index2"
-                        />
-                      </el-select>
 
                       <el-select
                         v-if="attr.valueType === 'Select' && attr.default.valueSelect.selectType === 'Manual'"
@@ -327,11 +297,11 @@
                     <el-form-item label="条目命名">
                       <el-select
                         v-model="dataList[selectTypeIndex].namingType"
-                        placeholder="选择创建方式"
+                        placeholder="选择方式"
                         :style="{ width: '140px' }"
                       >
                         <el-option label="手动命名" value="Manual" />
-                        <el-option label="引用条目" value="Quote" />
+                        <el-option label="关联类型" value="Quote" />
                       </el-select>
                     </el-form-item>
                     <!-- 选择引用的类型 -->
@@ -406,10 +376,9 @@
                         <el-option label="数值" value="Number" />
                         <el-option label="字符串" value="String" />
                         <el-option label="开关" value="Switch" />
-                        <el-option label="引用条目" value="Quote" />
-                        <el-option label="创建选项" value="Select" />
+                        <el-option label="选项" value="Select" />
                       </el-select>
-                      <span class="tips" style="color: var(--el-color-success)">※ 更改此项会保留已有条目设置。</span>
+                      <span class="tips" style="color: var(--el-color-success)">※ 更改此项会保留条目和属性已有的设置。</span>
                     </el-form-item>
 
                     <el-divider />
@@ -441,39 +410,6 @@
                       />
                     </el-form-item>
 
-                    <!-- Quote -->
-                    <el-form-item v-show="attrObj.valueType === 'Quote'" label="默认引用类型">
-                      <el-select
-                        v-model="attrObj.default.valueQuote.typeIndex"
-                        placeholder="类型"
-                        :style="{ width: '280px' }"
-                        filterable
-                        @change="selectDefineModeSelectQuoteTypeIndex"
-                      >
-                        <el-option
-                          v-for="(option, index) in dataList"
-                          :key="'quoteTypeIndex' + index"
-                          :label="'类型 ' + index + '\t&emsp;' + option.typeName"
-                          :value="index"
-                        />
-                      </el-select>
-                    </el-form-item>
-                    <el-form-item v-show="attrObj.valueType === 'Quote'" label="默认引用条目">
-                      <el-select
-                        v-model="attrObj.default.valueQuote.itemIndex"
-                        placeholder="条目"
-                        :style="{ width: '280px' }"
-                        filterable
-                      >
-                        <el-option
-                          v-for="(item, index) in dataList[defineModeSelectQuoteTypeIndex].itemList"
-                          :key="'quoteItemIndex' + index"
-                          :label="'条目 ' + index + '\t&emsp;' + item.itemName"
-                          :value="index"
-                        />
-                      </el-select>
-                    </el-form-item>
-
                     <!-- Select -->
                     <el-form-item v-show="attrObj.valueType === 'Select'" label="选项设定">
                       <el-select
@@ -482,7 +418,7 @@
                         @change="handleValueSelectChange"
                       >
                         <el-option label="自定义" value="Manual" />
-                        <el-option label="引用条目" value="Item" />
+                        <el-option label="关联条目" value="Item" />
                         <el-option label="资源目录" value="Assets" />
                       </el-select>
                     </el-form-item>
@@ -506,7 +442,7 @@
                     </el-form-item>
                     <el-form-item
                       v-show="attrObj.valueType === 'Select' && valueSelectObj.selectType === 'Item'"
-                      label="默认条目"
+                      label="默认选项"
                     >
                       <el-select
                         v-model="valueSelectObj.itemDefaultIndex"
@@ -528,12 +464,14 @@
                       v-show="attrObj.valueType === 'Select' && valueSelectObj.selectType === 'Manual'"
                       label="选项列表"
                     >
+                      <span class="tips" style="color: var(--el-color-success)">※ 默认选项为 0 号。</span>
                       <ul class="attr-option-list">
                         <li
                           v-for="(option, index) in valueSelectObj.options"
                           :key="'attrOptions' + index"
                           :class="{
                             'li-active': selectAttrOptionIndex === index,
+                            'li-focus': selectAttrOptionIndex === index,
                           }"
                           :index="'attrOptions' + index"
                           @click="selectAttrOption(index)"
@@ -562,7 +500,7 @@
                     >
                       <el-button-group>
                         <el-button @click="attrOptionInsert">插入</el-button>
-                        <el-button @click="attrOptionDel">删除</el-button>
+                        <el-button :disabled="valueSelectObj.options.length > 0" @click="attrOptionDel">删除</el-button>
                         <el-button :disabled="selectAttrOptionIndex <= 0" @click="attrOptionMoveUp"> 上移 </el-button>
                         <el-button
                           :disabled="selectAttrOptionIndex >= valueSelectObj.options.length - 1"
@@ -672,12 +610,10 @@ export default {
       seleteAttrTypeIndex: '',
       selectTypeIndex: 0,
       selectItemIndex: 0,
-      editModeSelectQuoteTypeIndex: 0,
-      defineModeSelectQuoteTypeIndex: 0,
-      defineModeSelectItemTypeIndex: 0,
-      defineModeSelectAssetsType: '',
       selectAttrIndex: 0,
       selectAttrOptionIndex: 0,
+      defineModeSelectItemTypeIndex: 0,
+      defineModeSelectAssetsType: '',
       dataList: null,
       dataTypeTemplate: null,
     }
@@ -1032,18 +968,6 @@ export default {
       this.defineModeSelectItemTypeIndex = index
       this.handleValueSelectChange('Item')
     },
-    selectDefineModeSelectQuoteTypeIndex(index) {
-      if (this.defineModeSelectQuoteTypeIndex !== index) {
-        this.attrObj.default.valueQuote.itemIndex = 0
-      }
-      this.defineModeSelectQuoteTypeIndex = index
-    },
-    selectEditModeQuoteTypeIndex(index) {
-      this.editModeSelectQuoteTypeIndex = index
-    },
-    selectEditModeQuoteTypeIndexClear(index) {
-      this.itemObj.value[index].default.itemIndex = 0
-    },
     selectAttrTypeFocus(flag) {
       if (!flag) {
         if (this.seleteAttrTypeIndex === 'Number') {
@@ -1077,7 +1001,6 @@ export default {
     attrOptionMoveDown() {
       const index = this.selectAttrOptionIndex
       const temp = this.valueSelectObj.options[index]
-
       if (index < this.valueSelectObj.options.length - 1) {
         this.valueSelectObj.options.splice(index, 1)
         this.valueSelectObj.options.splice(index + 1, 0, temp)
@@ -1177,6 +1100,13 @@ export default {
       text-align: left;
       line-height: normal;
     }
+  }
+  li:hover {
+    background-color: #f3f5f8;
+  }
+  li:active {
+    background-color: #b9c2d0;
+    color: #fff;
   }
 }
 
