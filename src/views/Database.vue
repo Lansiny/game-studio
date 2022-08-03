@@ -395,8 +395,6 @@
                         @change="handleAttrDescChange"
                       />
                     </el-form-item>
-                    <el-divider />
-
                     <!-- 属性值类型 -->
                     <el-form-item label="属性类型">
                       <el-select
@@ -414,6 +412,7 @@
                       <span class="tips" style="color: var(--el-color-success)">※ 更改此项会保留已有条目设置。</span>
                     </el-form-item>
 
+                    <el-divider />
                     <!-- Number -->
                     <el-form-item v-show="attrObj.valueType === 'Number'" label="默认数值">
                       <el-input-number ref="attrNumberInput" v-model="attrObj.default.valueNumber" :style="{ width: '135px' }" />
@@ -484,7 +483,7 @@
                       >
                         <el-option label="自定义" value="Manual" />
                         <el-option label="引用条目" value="Item" />
-                        <el-option label="资源目录" value="Path" />
+                        <el-option label="资源目录" value="Assets" />
                       </el-select>
                     </el-form-item>
 
@@ -574,11 +573,30 @@
                       </el-button-group>
                     </el-form-item>
 
-                    <!-- Select-Path -->
+                    <!-- Select-Assets -->
                     <!-- TODO 引用资源路径 -->
                     <el-form-item
-                      v-show="attrObj.valueType === 'Select' && valueSelectObj.selectType === 'Path'"
+                      v-show="attrObj.valueType === 'Select' && valueSelectObj.selectType === 'Assets'"
                       label="资源类型"
+                    >
+                      <el-select
+                        v-model="valueSelectObj.assetsType"
+                        placeholder="选择"
+                        :style="{ width: '140px' }"
+                        filterable
+                        @change="selectDefineModeSelectAssetsType"
+                      >
+                        <el-option label="场景" value="Scene" />
+                        <el-option label="图像" value="Graphic" />
+                        <el-option label="特效" value="Effect" />
+                        <el-option label="音频" value="Audio" />
+                        <el-option label="视频" value="Video" />
+                        <el-option label="字体" value="Font" />
+                      </el-select>
+                    </el-form-item>
+                    <el-form-item
+                      v-show="attrObj.valueType === 'Select' && valueSelectObj.selectType === 'Assets'"
+                      label="引用目录"
                     >
                       暂未完成
                     </el-form-item>
@@ -657,6 +675,7 @@ export default {
       editModeSelectQuoteTypeIndex: 0,
       defineModeSelectQuoteTypeIndex: 0,
       defineModeSelectItemTypeIndex: 0,
+      defineModeSelectAssetsType: '',
       selectAttrIndex: 0,
       selectAttrOptionIndex: 0,
       dataList: null,
@@ -800,6 +819,15 @@ export default {
             template.valueSelect.optionDefaultIndex
           this.dataList[this.selectTypeIndex].itemList[i].value[this.selectAttrIndex].default.valueSelect.options =
             template.valueSelect.options
+        }
+      }
+      if (this.valueSelectObj.selectType === 'Assets') {
+        for (let i = 0; i < this.dataList[this.selectTypeIndex].itemList.length; i++) {
+          const { ...template } = this.attrObj.default
+          this.dataList[this.selectTypeIndex].itemList[i].value[this.selectAttrIndex].default.valueSelect.assetsType =
+            template.valueSelect.assetsType
+          this.dataList[this.selectTypeIndex].itemList[i].value[this.selectAttrIndex].default.valueSelect.assetsDir =
+            template.valueSelect.assetsDir
         }
       }
     },
@@ -989,6 +1017,13 @@ export default {
       this.selectAttrIndex = index
       this.currentListFocus.ulName = '属性'
       this.currentListFocus.liIndex = index
+    },
+    selectDefineModeSelectAssetsType(type) {
+      if (this.defineModeSelectAssetsType !== type) {
+        this.attrObj.default.valueSelect.assetsDir = ''
+      }
+      this.defineModeSelectAssetsType = type
+      this.handleValueSelectChange('Assets')
     },
     selectDefineModeSelectItemTypeIndex(index) {
       if (this.defineModeSelectItemTypeIndex !== index) {
