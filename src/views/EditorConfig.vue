@@ -1,21 +1,15 @@
 <template>
-  <div>
-    <el-container class="container">
-      <el-aside><NavMenu active-index="/EditorConfig"></NavMenu></el-aside>
-      <el-container>
-        <el-main> EditorConfig </el-main>
-      </el-container>
-    </el-container>
-  </div>
+  <el-container> EditorConfig </el-container>
 </template>
 
 <script>
-import NavMenu from '@/components/NavMenu.vue'
 export default {
   name: 'EditorConfig',
-  components: { NavMenu },
   data() {
     return {}
+  },
+  mounted() {
+    this.$store.commit('setCurrentPage', this.$route.path)
   },
   methods: {},
 }

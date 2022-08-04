@@ -1,26 +1,18 @@
 <template>
-  <div>
-    <el-container class="container">
-      <el-aside><NavMenu active-index="/SystemConfig"></NavMenu></el-aside>
-      <el-container>
-        <el-main> SystemConfig </el-main>
-      </el-container>
-    </el-container>
-  </div>
+  <el-container> SystemConfig </el-container>
 </template>
 
 <script>
-import NavMenu from '@/components/NavMenu.vue'
 export default {
   name: 'SystemConfig',
-  components: { NavMenu },
   data() {
     return {}
+  },
+  mounted() {
+    this.$store.commit('setCurrentPage', this.$route.path)
   },
   methods: {},
 }
 </script>
 
-<style lang="scss" scoped>
-
-</style>
+<style lang="scss" scoped></style>

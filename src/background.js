@@ -3,19 +3,33 @@
 const { app, protocol, BrowserWindow, Menu, globalShortcut, ipcMain } = require('electron')
 const { createProtocol } = require('vue-cli-plugin-electron-builder/lib')
 
-const windowConfig = require('./windowConfig')
 const isDevelopment = process.env.NODE_ENV !== 'production'
 
 // Scheme must be registered before the app is ready
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { secure: true, standard: true } }])
 
 async function createWindow() {
-  const win = new BrowserWindow(windowConfig.main)
+  const win = new BrowserWindow({
+    // icon: './assets/logo.png',
+    resizable: true,
+    backgroundColor: '#eaedf1',
+    center: true,
+    width: 1280,
+    height: 720,
+    minWidth: 1280,
+    minHeight: 720,
+    // autoHideMenuBar: true,
+    webPreferences: {
+      webSecurity: false,
+      nodeIntegration: true,
+      contextIsolation: false,
+    },
+  })
 
   require('@electron/remote/main').initialize()
   require('@electron/remote/main').enable(win.webContents)
 
-  // Menu.setApplicationMenu(null)
+  Menu.setApplicationMenu(null)
 
   // 加载网页，如果是开发模式则加载服务器的url
   if (process.env.WEBPACK_DEV_SERVER_URL) {
@@ -83,7 +97,7 @@ if (isDevelopment) {
   }
 }
 
-ipcMain.on('TEST', (event, message) => {
-  console.log(`从渲染进程接收消息: ${message}`)
-  event.returnValue = '主进程回复的消息'
-})
+// ipcMain.on('TEST', (event, message) => {
+//   console.log(message)
+//   event.returnValue = '主进程回复的消息'
+// })

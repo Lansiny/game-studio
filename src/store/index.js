@@ -10,14 +10,14 @@ export default createStore({
     commonEventList: '',
     tilesetList: '',
     systemConfig: '',
-    displayConfig: '',
     editorStatus: '',
     editorConfig: '',
     resourceList: '',
     editorTitle: '',
     prefixPath: '',
     files: '',
-    isAlreadyOpenProject: false,
+    isOpened: false,
+    currentPage: '/Project',
   },
   getters: {
     sceneList: state => JSON.parse(state.sceneList),
@@ -27,16 +27,17 @@ export default createStore({
     commonEventList: state => JSON.parse(state.commonEventList),
     tilesetList: state => JSON.parse(state.tilesetList),
     systemConfig: state => JSON.parse(state.systemConfig),
-    displayConfig: state => JSON.parse(state.displayConfig),
     editorStatus: state => JSON.parse(state.editorStatus),
     editorConfig: state => JSON.parse(state.editorConfig),
     resourceList: state => JSON.parse(state.resourceList),
-    editorTitle: state => JSON.parse(state.systemConfig).gameTitle + ' - ' + settings.defaultTitle,
-    prefixPath: state => state.prefixPath,
     files: state => JSON.parse(state.files),
-    isAlreadyOpenProject: state => state.isAlreadyOpenProject,
+    editorTitle: state =>
+      (state.isOpened ? JSON.parse(state.systemConfig).gameTitle + ' - ' : '') + settings.defaultTitle,
   },
   mutations: {
+    setCurrentPage: (state, path = '') => {
+      state.currentPage = path
+    },
     writeSceneList: (state, sceneList = []) => {
       state.sceneList = JSON.stringify(sceneList)
     },
@@ -58,9 +59,6 @@ export default createStore({
     writeSystemConfig: (state, systemConfig = {}) => {
       state.systemConfig = JSON.stringify(systemConfig)
     },
-    writeDisplayConfig: (state, displayConfig = {}) => {
-      state.displayConfig = JSON.stringify(displayConfig)
-    },
     writeEditorStatus: (state, editorStatus = {}) => {
       state.editorStatus = JSON.stringify(editorStatus)
     },
@@ -71,7 +69,7 @@ export default createStore({
       state.resourceList = JSON.stringify(resourceList)
     },
     setProjectOpenStatus: state => {
-      state.isAlreadyOpenProject = true
+      state.isOpened = true
     },
     setPrefixPath: (state, prefixPath = '') => {
       state.prefixPath = prefixPath
@@ -86,12 +84,11 @@ export default createStore({
       state.systemDB = ''
       state.commonEventList = ''
       state.systemConfig = ''
-      state.displayConfig = ''
       state.editorStatus = ''
       state.editorConfig = ''
       state.resourceList = ''
       state.files = ''
-      state.isAlreadyOpenProject = false
+      state.isOpened = false
       state.prefixPath = ''
     },
   },

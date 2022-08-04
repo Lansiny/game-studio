@@ -1,57 +1,64 @@
 <template>
-  <div>
-    <el-container class="container">
-      <el-aside><NavMenu active-index="/Project" :is-all-enable="isAllEnable"> </NavMenu></el-aside>
-      <el-container>
-        <el-main>
-          <!-- TODO 项目界面优化 -->
-          <el-button-group>
-            <el-button @click="handleNewProjectBtn"> 新建 </el-button>
-            <el-button @click="handleOpenProjectBtn">打开</el-button>
-            <el-button :disabled="!isAllEnable" @click="handleCloseProjectBtn">关闭</el-button>
-            <el-button :disabled="!isAllEnable" @click="handelSaveProject">保存</el-button>
-            <el-button @click="handleNewWindow"> ipc test </el-button>
-          </el-button-group>
-        </el-main>
-      </el-container>
-    </el-container>
-  </div>
+  <!-- TODO 项目界面优化 -->
+  <el-container>
+    <el-main>
+      <el-button-group>
+        <el-button @click="handleNewProjectBtn"> 新建 </el-button>
+        <el-button @click="handleOpenProjectBtn">打开</el-button>
+        <el-button :disabled="!this.$store.state.isOpened" @click="handleCloseProjectBtn">关闭</el-button>
+        <el-button :disabled="!this.$store.state.isOpened" @click="handelSaveProject">保存</el-button>
+        <el-button :disabled="!this.$store.state.isOpened" @click="handelOpenAssetsSelectDialog">打开资源选择器</el-button>
+      </el-button-group>
+      <AssetsSelectDialog
+        :assets-type="assetsType"
+        :is-show="isShowAssetsSelectDialog"
+        :cancel="handleCloseAssetsSelectDialog"
+        :confirm="handleConfirmAssetsSelectDialog"
+        :assetsDir="assetsDir"
+      />
+    </el-main>
+  </el-container>
 </template>
 
 <script>
-import NavMenu from '@/components/NavMenu.vue'
-const { dialog, BrowserWindow, Menu } = window.require('@electron/remote')
-const { ipcRenderer } = window.require('electron')
+const { dialog } = window.require('@electron/remote')
 import { ElMessage, ElLoading } from 'element-plus'
-import settings from '@/settings'
-import windowConfig from '@/windowConfig'
 const path = window.require('path')
 const fs = window.require('fs')
+import AssetsSelectDialog from '@/layout/AssetsSelectDialog.vue'
 
 export default {
   name: 'Project',
-  components: { NavMenu },
+  components: {
+    AssetsSelectDialog,
+  },
   data() {
     return {
       pathList: {},
       prefixPath: '',
-      isAllEnable: false,
+      isShowAssetsSelectDialog: false,
+      assetsType: 'Graphic',
+      assetsDir: {},
     }
   },
   mounted() {
-    document.title = settings.defaultTitle
-    this.isAllEnable = this.$store.getters.isAlreadyOpenProject
+    this.$store.commit('setCurrentPage', this.$route.path)
+    document.title = this.$store.getters.editorTitle
   },
   methods: {
-    handleNewWindow() {
-      let win = new BrowserWindow(windowConfig.test)
-      win.loadURL(``)
-      win.on('close', function () {
-        win = null
-      })
-      // Menu.setApplicationMenu(null)
-      // const replyMessage = ipcRenderer.sendSync('TEST', '我是渲染进程通过 send 发送的消息')
-      // console.log('replyMessage', replyMessage)
+    handleNodeClickAssetsSelectDialog(data) {
+      // console.log(data)
+    },
+    handleConfirmAssetsSelectDialog() {
+      this.isShowAssetsSelectDialog = false
+    },
+    handleCloseAssetsSelectDialog() {
+      this.isShowAssetsSelectDialog = false
+    },
+    handelOpenAssetsSelectDialog() {
+      this.assetsDir = this.$store.getters.resourceList['Graphic']['Picture']
+      this.assetsType = 'Graphic'
+      this.isShowAssetsSelectDialog = true
     },
     loadFile(prefixPath, pathList) {
       if (!this.prefixPath) {
@@ -94,14 +101,13 @@ export default {
       fs.writeFileSync(files.Data['Tileset.json'], JSON.stringify({ tilesetList: this.$store.getters.tilesetList }))
       fs.writeFileSync(files.Data['CommonEvent.json'], JSON.stringify({ commonEventList: this.$store.getters.commonEventList }))
       fs.writeFileSync(files.Data['SystemConfig.json'], JSON.stringify(this.$store.getters.systemConfig))
-      fs.writeFileSync(files.Data['DisplayConfig.json'], JSON.stringify(this.$store.getters.displayConfig))
       fs.writeFileSync(files['EditorStatus.json'], JSON.stringify(this.$store.getters.editorStatus))
       fs.writeFileSync(files['EditorConfig.json'], JSON.stringify(this.$store.getters.editorConfig))
 
       const Scene = this.$store.getters.sceneList
       for (let i = 0; i < Scene.length; i++) {
         fs.writeFileSync(
-          path.join(this.$store.getters.prefixPath, '/Scene', '/Map_' + this.getSceneFileName(Scene[i].id) + '.json'),
+          path.join(this.$store.state.prefixPath, '/Scene', '/Map_' + this.getSceneFileName(Scene[i].id) + '.json'),
           JSON.stringify(Scene[i])
         )
       }
@@ -117,8 +123,7 @@ export default {
     handleCloseProjectBtn() {
       const loading = ElLoading.service({ lock: true, text: '正在关闭...' })
       this.$store.commit('close')
-      document.title = settings.defaultTitle
-      this.isAllEnable = false
+      document.title = this.$store.getters.editorTitle
       loading.close()
     },
     handleOpenProjectBtn() {
@@ -139,18 +144,10 @@ export default {
       const SystemDB = JSON.parse(fs.readFileSync(files.Data['SystemDB.json'], 'utf-8'))
       const Tileset = JSON.parse(fs.readFileSync(files.Data['Tileset.json'], 'utf-8'))
       const SystemConfig = JSON.parse(fs.readFileSync(files.Data['SystemConfig.json'], 'utf-8'))
-      const DisplayConfig = JSON.parse(fs.readFileSync(files.Data['DisplayConfig.json'], 'utf-8'))
       const CommonEvent = JSON.parse(fs.readFileSync(files.Data['CommonEvent.json'], 'utf-8'))
       const EditorStatus = JSON.parse(fs.readFileSync(files['EditorStatus.json'], 'utf-8'))
       const EditorConfig = JSON.parse(fs.readFileSync(files['EditorConfig.json'], 'utf-8'))
-      const Resource = {
-        Audio: files.Audio,
-        Effect: files.Effect,
-        Font: files.Font,
-        Graphic: files.Graphic,
-        System: files.System,
-        Video: files.Video,
-      }
+
       const Scene = []
       for (let key in files.Scene) {
         if (key) {
@@ -162,13 +159,17 @@ export default {
           }
         }
       }
+      const Resource = {
+        Audio: files.Audio,
+        Graphic: files.Graphic,
+        Video: files.Video,
+      }
 
       this.$store.commit('writeGameDB', GameDB.dataList)
       this.$store.commit('writeActiveDB', ActiveDB.dataList)
       this.$store.commit('writeSystemDB', SystemDB.dataList)
       this.$store.commit('writeCommonEventList', CommonEvent.commonEventList)
       this.$store.commit('writeTilesetList', Tileset.tilesetList)
-      this.$store.commit('writeDisplayConfig', DisplayConfig)
       this.$store.commit('writeSystemConfig', SystemConfig)
       this.$store.commit('writeSceneList', Scene)
       this.$store.commit('writeResourceList', Resource)
@@ -179,7 +180,6 @@ export default {
       this.$store.commit('setPrefixPath', this.prefixPath)
 
       document.title = this.$store.getters.editorTitle
-      this.isAllEnable = true
       loading.close()
     },
   },

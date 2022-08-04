@@ -36,11 +36,6 @@ const routes = [
     component: () => import('@/views/SystemConfig.vue'),
   },
   {
-    path: '/DisplayConfig',
-    name: 'DisplayConfig',
-    component: () => import('@/views/DisplayConfig.vue'),
-  },
-  {
     path: '/EditorConfig',
     name: 'EditorConfig',
     component: () => import('@/views/EditorConfig.vue'),

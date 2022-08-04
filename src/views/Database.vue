@@ -1,595 +1,544 @@
 <template>
-  <div>
-    <el-container class="container">
-      <el-aside><NavMenu active-index="/Database"></NavMenu></el-aside>
-      <el-container>
-        <el-header height="42px">
-          <el-card v-if="dataList !== null" :body-style="{ padding: '5px 10px', 'font-size': '15px' }">
-            <el-row>
-              <el-col :span="3">
-                <span class="title">{{ currentDB }}</span>
-              </el-col>
-              <el-col :span="13">
-                <el-divider direction="vertical" />
-                <el-button-group>
-                  <el-button type="primary" plain @click="onSaveChanges">保存</el-button>
-                  <el-button type="danger" plain @click="onDiscardChanges">还原</el-button>
-                </el-button-group>
-                <el-divider direction="vertical" />
-                {{ currentListFocus.ulName + '操作' }}
-                <el-button-group v-if="currentListFocus.ulName === '类型'">
-                  <el-button type="warning" plain @click="typeCut">剪切</el-button>
-                  <el-button type="success" plain @click="typeCopy">复制</el-button>
-                  <el-button type="warning" plain @click="typePaste">粘贴</el-button>
-                  <el-button type="danger" plain @click="typeClear">清空</el-button>
-                </el-button-group>
-                <el-button-group v-if="currentListFocus.ulName === '属性'">
-                  <el-button type="warning" plain @click="attrCut">剪切</el-button>
-                  <el-button type="success" plain @click="attrCopy">复制</el-button>
-                  <el-button type="warning" plain @click="attrPaste">粘贴</el-button>
-                  <el-button type="danger" plain @click="attrClear">清空</el-button>
-                </el-button-group>
-                <el-button-group v-if="currentListFocus.ulName === '条目'">
-                  <el-button type="warning" plain @click="itemCut">剪切</el-button>
-                  <el-button type="success" plain @click="itemCopy">复制</el-button>
-                  <el-button type="warning" plain @click="itemPaste">粘贴</el-button>
-                  <el-button type="danger" plain @click="itemClear">清空</el-button>
-                </el-button-group>
-              </el-col>
-              <el-col :span="8">
-                <div style="float: right">
-                  <el-divider direction="vertical" />
-                  <el-select
-                    v-model="currentDB"
-                    placeholder="选择数据库"
-                    :style="{ width: '120px' }"
-                    @change="handleDatabaseChange"
-                  >
-                    <el-option label="游戏数据库" value="游戏数据库" />
-                    <el-option label="动态数据库" value="动态数据库" />
-                    <el-option label="系统数据库" value="系统数据库" />
-                  </el-select>
-                  <el-divider direction="vertical" />
-                  <el-switch
-                    v-model="isDefineMode"
-                    active-text="定义"
-                    inactive-text="编辑"
-                    width="36px"
-                    style="--el-switch-on-color: #b9c2d0; --el-switch-off-color: #b9c2d0"
-                  />
-                  <el-divider direction="vertical" />
-                  <el-switch
-                    v-model="isTypeDefineMode"
-                    active-text="类型"
-                    inactive-text="属性"
-                    width="36px"
-                    style="--el-switch-on-color: #b9c2d0; --el-switch-off-color: #b9c2d0"
-                    :disabled="!isDefineMode"
-                  />
+  <el-container>
+    <el-header height="42px">
+      <el-card v-if="dataList !== null" :body-style="{ padding: '5px 10px', 'font-size': '15px' }">
+        <el-row>
+          <el-col :span="3">
+            <span class="title">{{ currentDB }}</span>
+          </el-col>
+          <el-col :span="13">
+            <el-divider direction="vertical" />
+            <el-button-group>
+              <el-button type="primary" plain @click="onSaveChanges">保存</el-button>
+              <el-button type="danger" plain @click="onDiscardChanges">还原</el-button>
+            </el-button-group>
+            <el-divider direction="vertical" />
+            {{ currentListFocus.ulName + '操作' }}
+            <el-button-group v-if="currentListFocus.ulName === '类型'">
+              <el-button type="warning" plain @click="typeCut">剪切</el-button>
+              <el-button type="success" plain @click="typeCopy">复制</el-button>
+              <el-button type="warning" plain @click="typePaste">粘贴</el-button>
+              <el-button type="danger" plain @click="typeClear">清空</el-button>
+            </el-button-group>
+            <el-button-group v-if="currentListFocus.ulName === '属性'">
+              <el-button type="warning" plain @click="attrCut">剪切</el-button>
+              <el-button type="success" plain @click="attrCopy">复制</el-button>
+              <el-button type="warning" plain @click="attrPaste">粘贴</el-button>
+              <el-button type="danger" plain @click="attrClear">清空</el-button>
+            </el-button-group>
+            <el-button-group v-if="currentListFocus.ulName === '条目'">
+              <el-button type="warning" plain @click="itemCut">剪切</el-button>
+              <el-button type="success" plain @click="itemCopy">复制</el-button>
+              <el-button type="warning" plain @click="itemPaste">粘贴</el-button>
+              <el-button type="danger" plain @click="itemClear">清空</el-button>
+            </el-button-group>
+          </el-col>
+          <el-col :span="8">
+            <div style="float: right">
+              <el-divider direction="vertical" />
+              <el-select v-model="currentDB" placeholder="选择数据库" :style="{ width: '120px' }" @change="handleDatabaseChange">
+                <el-option label="游戏数据库" value="游戏数据库" />
+                <el-option label="动态数据库" value="动态数据库" />
+                <el-option label="系统数据库" value="系统数据库" />
+              </el-select>
+              <el-divider direction="vertical" />
+              <el-switch
+                v-model="isDefineMode"
+                active-text="定义"
+                inactive-text="编辑"
+                width="36px"
+                style="--el-switch-on-color: #b9c2d0; --el-switch-off-color: #b9c2d0"
+              />
+              <el-divider direction="vertical" />
+              <el-switch
+                v-model="isTypeDefineMode"
+                active-text="类型"
+                inactive-text="属性"
+                width="36px"
+                style="--el-switch-on-color: #b9c2d0; --el-switch-off-color: #b9c2d0"
+                :disabled="!isDefineMode"
+              />
+            </div>
+          </el-col>
+        </el-row>
+      </el-card>
+    </el-header>
+    <el-main>
+      <el-row v-if="dataList !== null" :gutter="4">
+        <!-- 类型列表 -->
+        <el-col :span="6">
+          <div class="box-list">
+            <el-card :body-style="{ padding: '5px' }">
+              <template #header>
+                <div class="card-header">
+                  <span class="card-hearder-label">类型</span>
+                  <div class="card-hearder-btn">
+                    <el-button type="info" plain @click="onChangeLimitBtn('类型')">更改上限</el-button>
+                  </div>
                 </div>
-              </el-col>
-            </el-row>
-          </el-card>
-        </el-header>
-        <el-main>
-          <el-row v-if="dataList !== null" :gutter="4">
-            <!-- 类型列表 -->
-            <el-col :span="6">
-              <div class="box-list">
-                <el-card :body-style="{ padding: '5px' }">
-                  <template #header>
-                    <div class="card-header">
-                      <span class="card-hearder-label">类型</span>
-                      <div class="card-hearder-btn">
-                        <el-button type="info" plain @click="onChangeLimitBtn('类型')">更改上限</el-button>
-                      </div>
-                    </div>
-                  </template>
-                  <ul>
+              </template>
+              <ul>
+                <li
+                  v-for="(type, index) in dataList"
+                  :key="'type' + index"
+                  :class="{
+                    'li-active': selectTypeIndex === index,
+                    'li-focus': currentListFocus.ulName === '类型' && currentListFocus.liIndex === index,
+                  }"
+                  :title="type.typeDesc"
+                  tabindex="-1"
+                  @click="selectType(index)"
+                  @dblclick="handlelistdblclik(index, '类型')"
+                  @keydown.ctrl.x="typeCut"
+                  @keydown.ctrl.c="typeCopy"
+                  @keydown.ctrl.v="typePaste"
+                  @keydown.delete="typeClear"
+                >
+                  <span class="label-list-id">{{ index + '&emsp;' }}</span>
+                  <span class="label-list-name">{{ ellipsis(type.typeName) }}</span>
+                </li>
+              </ul>
+            </el-card>
+          </div>
+        </el-col>
+
+        <!-- 条目和属性列表 -->
+        <el-col :span="6">
+          <!-- 条目列表 -->
+          <div v-if="!isDefineMode" class="box-list">
+            <el-card :body-style="{ padding: '5px' }">
+              <template #header>
+                <div class="card-header">
+                  <span class="card-hearder-label">条目</span>
+                  <div class="card-hearder-btn">
+                    <el-button type="info" plain @click="refreshItemList"> 刷新 </el-button>
+                    <el-button type="info" plain @click="onChangeLimitBtn('条目')">更改上限</el-button>
+                  </div>
+                </div>
+              </template>
+              <ul>
+                <li
+                  v-for="(item, index) in dataList[selectTypeIndex].itemList"
+                  :key="'item' + index"
+                  :class="{
+                    'li-active': selectItemIndex === index,
+                    'li-focus': currentListFocus.ulName === '条目' && currentListFocus.liIndex === index,
+                  }"
+                  tabindex="-1"
+                  :title="itemObj.itemDesc"
+                  @click="selectItem(index)"
+                  @dblclick="handlelistdblclik(index, '条目')"
+                  @keydown.ctrl.x="itemCut"
+                  @keydown.ctrl.c="itemCopy"
+                  @keydown.ctrl.v="itemPaste"
+                  @keydown.delete="itemClear"
+                >
+                  <span class="label-list-id">{{ index + '&emsp;' }}</span>
+                  <span class="label-list-name">{{ ellipsis(item.itemName) }}</span>
+                </li>
+              </ul>
+            </el-card>
+          </div>
+
+          <!-- 属性列表 -->
+          <div v-if="isDefineMode" class="box-list">
+            <el-card :body-style="{ padding: '5px' }">
+              <template #header>
+                <div class="card-header">
+                  <span class="card-hearder-label">属性</span>
+                  <div class="card-hearder-btn">
+                    <el-button type="info" plain @click="onChangeLimitBtn('属性')">更改上限</el-button>
+                  </div>
+                </div>
+              </template>
+              <ul>
+                <li
+                  v-for="(attr, index) in dataList[selectTypeIndex].attrList"
+                  :key="'attr' + index"
+                  :class="{
+                    'li-active': selectAttrIndex === index,
+                    'li-focus': currentListFocus.ulName === '属性' && currentListFocus.liIndex === index,
+                  }"
+                  :title="attr.attrDesc"
+                  tabindex="-1"
+                  @click="selectAttr(index)"
+                  @dblclick="handlelistdblclik(index, '属性')"
+                  @keydown.ctrl.x="attrCut"
+                  @keydown.ctrl.c="attrCopy"
+                  @keydown.ctrl.v="attrPaste"
+                  @keydown.delete="attrClear"
+                >
+                  <span class="label-list-id">{{ index + '&emsp;' }}</span>
+                  <span class="label-list-name">{{ ellipsis(attr.attrName) }}</span>
+                </li>
+              </ul>
+            </el-card>
+          </div>
+        </el-col>
+
+        <!-- 控件栏 -->
+        <el-col :span="12">
+          <!-- 条目编辑-->
+          <div v-if="!isDefineMode" class="box-list">
+            <el-card :body-style="{ padding: '5px', height: '100%', 'overflow-y': 'auto' }">
+              <template #header>
+                <div class="card-header">
+                  <span class="card-hearder-label">条目编辑</span>
+                </div>
+              </template>
+              <el-form :inline="true" label-width="130px" label-position="top">
+                <el-form-item label="条目名称">
+                  <el-input
+                    ref="itemName"
+                    v-model="itemObj.itemName"
+                    :style="{ width: '280px' }"
+                    :disabled="dataList[selectTypeIndex].namingType === 'Quote'"
+                  />
+                </el-form-item>
+                <el-form-item label="注释">
+                  <el-input
+                    v-model="itemObj.itemDesc"
+                    type="textarea"
+                    :style="{ width: '280px' }"
+                    :autosize="{ minRows: 1, maxRows: 6 }"
+                  />
+                </el-form-item>
+                <el-divider />
+                <el-form-item v-for="(attr, index) in itemAttrEditList" :key="'attr' + index" :label="attr.attrName">
+                  <el-input-number
+                    v-if="attr.valueType === 'Number'"
+                    v-model="itemObj.value[index].default.valueNumber"
+                    :style="{ width: '135px' }"
+                    controls-position="right"
+                  />
+                  <el-input
+                    v-if="attr.valueType === 'String'"
+                    v-model="itemObj.value[index].default.valueString"
+                    type="textarea"
+                    :style="{ width: '280px' }"
+                    :autosize="{ minRows: 1, maxRows: 6 }"
+                  />
+                  <el-switch
+                    v-if="attr.valueType === 'Switch'"
+                    v-model="itemObj.value[index].default.valueSwitch"
+                    width="36px"
+                    active-text="是"
+                    inactive-text="否"
+                    style="--el-switch-on-color: #b9c2d0; --el-switch-off-color: #b9c2d0"
+                  />
+
+                  <el-select
+                    v-if="attr.valueType === 'Select' && attr.default.valueSelect.selectType === 'Manual'"
+                    v-model="itemObj.value[index].default.valueSelect.optionDefaultIndex"
+                    placeholder="选项"
+                    :style="{ width: '280px' }"
+                    filterable
+                  >
+                    <el-option
+                      v-for="(option, index2) in itemObj.value[index].default.valueSelect.options"
+                      :key="'manualOptionIndex' + index2"
+                      :label="index2 + '\t&emsp;' + option"
+                      :value="index2"
+                    />
+                  </el-select>
+
+                  <el-select
+                    v-if="attr.valueType === 'Select' && attr.default.valueSelect.selectType === 'Item'"
+                    v-model="itemObj.value[index].default.valueSelect.optionDefaultIndex"
+                    placeholder="选项"
+                    :style="{ width: '280px' }"
+                    filterable
+                  >
+                    <el-option
+                      v-for="(option, index2) in dataList[attr.default.valueSelect.typeIndex].itemList"
+                      :key="'ItemOptionIndex' + index2"
+                      :label="index2 + '\t&emsp;' + option.itemName"
+                      :value="index2"
+                    />
+                  </el-select>
+                  <!-- 还差资源路径选择 -->
+                </el-form-item>
+              </el-form>
+            </el-card>
+          </div>
+
+          <!-- 类型定义 -->
+          <div v-if="isDefineMode && isTypeDefineMode" class="box-list">
+            <el-card :body-style="{ padding: '5px' }">
+              <template #header>
+                <div class="card-header">
+                  <span class="card-hearder-label">类型定义</span>
+                </div>
+              </template>
+              <el-form label-width="120px">
+                <!-- 类型名称 -->
+                <el-form-item label="类型名称">
+                  <el-input ref="typeName" v-model="dataList[selectTypeIndex].typeName" :style="{ width: '280px' }" />
+                </el-form-item>
+                <!-- 类型说明 -->
+                <el-form-item label="注释">
+                  <el-input
+                    v-model="dataList[selectTypeIndex].typeDesc"
+                    placeholder="鼠标停留在列表上时会出现提示，留空则不显示。"
+                    type="textarea"
+                    :style="{ width: '280px' }"
+                    :autosize="{ minRows: 2, maxRows: 6 }"
+                  />
+                </el-form-item>
+                <!-- 条目命名方式 -->
+                <el-form-item label="条目命名">
+                  <el-select v-model="dataList[selectTypeIndex].namingType" placeholder="选择方式" :style="{ width: '140px' }">
+                    <el-option label="手动命名" value="Manual" />
+                    <el-option label="关联类型" value="Quote" />
+                  </el-select>
+                </el-form-item>
+                <!-- 选择引用的类型 -->
+                <el-form-item v-if="dataList[selectTypeIndex].namingType === 'Quote'" label="类型选择">
+                  <el-select
+                    v-model="dataList[selectTypeIndex].namingQuoteFrom"
+                    placeholder="选择"
+                    :style="{ width: '280px' }"
+                    filterable
+                  >
+                    <el-option
+                      v-for="(option, index) in dataList"
+                      :key="'itemNamingIndex' + index"
+                      :label="'类型 ' + index + '\t&emsp;' + option.typeName"
+                      :value="index"
+                    />
+                  </el-select>
+                  <span class="tips" style="color: var(--el-color-danger)">
+                    ※ 1. 若选择关联类型，此类型条目的数量和名称无法再手动更改，需手动刷新列表重新创建条目。
+                  </span>
+                  <span class="tips" style="color: var(--el-color-warning)">
+                    ※ 2. 若更改此处的关联类型，需手动此类型的条目列表以应用更改。
+                  </span>
+                  <span class="tips" style="color: var(--el-color-warning)">
+                    ※ 3. 每次更改关联类型的条目名称或数量后，需手动此类型的条目列表以应用更改。
+                  </span>
+                  <span class="tips" style="color: var(--el-color-success)">
+                    ※ 4. 如果是不小心点错，千万别刷新条目列表，否则条目名称会被覆盖。
+                  </span>
+                </el-form-item>
+              </el-form>
+            </el-card>
+          </div>
+          <!-- 属性定义 -->
+          <div v-if="isDefineMode && !isTypeDefineMode" class="box-list">
+            <el-card :body-style="{ padding: '5px' }">
+              <template #header>
+                <div class="card-header">
+                  <span class="card-hearder-label">属性定义</span>
+                </div>
+              </template>
+              <el-form label-width="120px">
+                <!-- 属性名称 -->
+                <el-form-item label="属性名称">
+                  <el-input
+                    ref="attrName"
+                    v-model="attrObj.attrName"
+                    placeholder="留空则无法显示和编辑"
+                    :style="{ width: '280px' }"
+                    @change="handleAttrNameChange"
+                  />
+                </el-form-item>
+                <!-- 属性说明 -->
+                <el-form-item label="注释">
+                  <el-input
+                    v-model="attrObj.attrDesc"
+                    placeholder="鼠标停留在列表上会出现提示，留空则不显示。"
+                    type="textarea"
+                    :style="{ width: '280px' }"
+                    :autosize="{ minRows: 2, maxRows: 6 }"
+                    @change="handleAttrDescChange"
+                  />
+                </el-form-item>
+                <!-- 属性值类型 -->
+                <el-form-item label="属性类型">
+                  <el-select
+                    v-model="attrObj.valueType"
+                    :style="{ width: '140px', 'user-select': 'none' }"
+                    @change="handleValueTypeChange"
+                    @visible-change="selectAttrTypeFocus"
+                  >
+                    <el-option label="数值" value="Number" />
+                    <el-option label="字符串" value="String" />
+                    <el-option label="开关" value="Switch" />
+                    <el-option label="选项" value="Select" />
+                  </el-select>
+                  <span class="tips" style="color: var(--el-color-success)">※ 更改此项会保留条目和属性已有的设置。</span>
+                </el-form-item>
+
+                <el-divider />
+                <!-- Number -->
+                <el-form-item v-show="attrObj.valueType === 'Number'" label="默认数值">
+                  <el-input-number ref="attrNumberInput" v-model="attrObj.default.valueNumber" :style="{ width: '135px' }" />
+                </el-form-item>
+
+                <!-- String -->
+                <el-form-item v-show="attrObj.valueType === 'String'" label="默认字符串">
+                  <el-input
+                    ref="attrStringInput"
+                    v-model="attrObj.default.valueString"
+                    type="textarea"
+                    :style="{ width: '280px' }"
+                    :autosize="{ minRows: 1, maxRows: 6 }"
+                    resize="horizontal"
+                  />
+                </el-form-item>
+
+                <!-- Switch -->
+                <el-form-item v-show="attrObj.valueType === 'Switch'" label="默认状态">
+                  <el-switch
+                    v-model="attrObj.default.valueSwitch"
+                    width="36px"
+                    active-text="是"
+                    inactive-text="否"
+                    style="--el-switch-on-color: #b9c2d0; --el-switch-off-color: #b9c2d0"
+                  />
+                </el-form-item>
+
+                <!-- Select -->
+                <el-form-item v-show="attrObj.valueType === 'Select'" label="选项设定">
+                  <el-select v-model="valueSelectObj.selectType" :style="{ width: '140px' }" @change="handleValueSelectChange">
+                    <el-option label="自定义" value="Manual" />
+                    <el-option label="关联条目" value="Item" />
+                    <el-option label="资源目录" value="Assets" />
+                  </el-select>
+                </el-form-item>
+
+                <!-- Select-Item -->
+                <el-form-item v-show="attrObj.valueType === 'Select' && valueSelectObj.selectType === 'Item'" label="引用于">
+                  <el-select
+                    v-model="valueSelectObj.typeIndex"
+                    placeholder="类型"
+                    :style="{ width: '280px' }"
+                    filterable
+                    @change="selectDefineModeSelectItemTypeIndex"
+                  >
+                    <el-option
+                      v-for="(option, index) in dataList"
+                      :key="'valueSelectItemTypeIndex' + index"
+                      :label="'类型 ' + index + '\t&emsp;' + option.typeName"
+                      :value="index"
+                    />
+                  </el-select>
+                </el-form-item>
+                <el-form-item v-show="attrObj.valueType === 'Select' && valueSelectObj.selectType === 'Item'" label="默认选项">
+                  <el-select v-model="valueSelectObj.itemDefaultIndex" placeholder="条目" :style="{ width: '280px' }" filterable>
+                    <el-option
+                      v-for="(option, index) in dataList[defineModeSelectItemTypeIndex].itemList"
+                      :key="'valueSelectItemOptionIndex' + index"
+                      :label="'条目 ' + index + '\t&emsp;' + option.itemName"
+                      :value="index"
+                    />
+                  </el-select>
+                </el-form-item>
+
+                <!-- Select-Manual -->
+                <el-form-item v-show="attrObj.valueType === 'Select' && valueSelectObj.selectType === 'Manual'" label="选项列表">
+                  <span class="tips" style="color: var(--el-color-success)">※ 默认选项为 0 号。</span>
+                  <ul class="attr-option-list">
                     <li
-                      v-for="(type, index) in dataList"
-                      :key="'type' + index"
+                      v-for="(option, index) in valueSelectObj.options"
+                      :key="'attrOptions' + index"
                       :class="{
-                        'li-active': selectTypeIndex === index,
-                        'li-focus': currentListFocus.ulName === '类型' && currentListFocus.liIndex === index,
+                        'li-active': selectAttrOptionIndex === index,
+                        'li-focus': selectAttrOptionIndex === index,
                       }"
-                      :title="type.typeDesc"
-                      tabindex="-1"
-                      @click="selectType(index)"
-                      @dblclick="handlelistdblclik(index, '类型')"
-                      @keydown.ctrl.x="typeCut"
-                      @keydown.ctrl.c="typeCopy"
-                      @keydown.ctrl.v="typePaste"
-                      @keydown.delete="typeClear"
+                      :index="'attrOptions' + index"
+                      @click="selectAttrOption(index)"
                     >
-                      <span class="label-list-id">{{ index + '&emsp;' }}</span>
-                      <span class="label-list-name">{{ ellipsis(type.typeName) }}</span>
+                      <span class="attr-option-id">{{ index + '&emsp;' }}</span>
+                      <span class="attr-option-name">{{ option }}</span>
                     </li>
                   </ul>
-                </el-card>
-              </div>
-            </el-col>
+                </el-form-item>
+                <!-- 选项命名 -->
+                <el-form-item v-show="attrObj.valueType === 'Select' && valueSelectObj.selectType === 'Manual'" label="选项命名">
+                  <el-input
+                    ref="optionName"
+                    v-model="valueSelectObj.options[selectAttrOptionIndex]"
+                    :style="{ width: '282px' }"
+                    @change="handleValueSelectChange"
+                  />
+                </el-form-item>
+                <!-- 选项操作 -->
+                <el-form-item v-show="attrObj.valueType === 'Select' && valueSelectObj.selectType === 'Manual'" label="选项操作">
+                  <el-button-group>
+                    <el-button @click="attrOptionInsert">插入</el-button>
+                    <el-button :disabled="valueSelectObj.options.length > 0" @click="attrOptionDel">删除</el-button>
+                    <el-button :disabled="selectAttrOptionIndex <= 0" @click="attrOptionMoveUp"> 上移 </el-button>
+                    <el-button :disabled="selectAttrOptionIndex >= valueSelectObj.options.length - 1" @click="attrOptionMoveDown">
+                      下移
+                    </el-button>
+                  </el-button-group>
+                </el-form-item>
 
-            <!-- 条目和属性列表 -->
-            <el-col :span="6">
-              <!-- 条目列表 -->
-              <div v-if="!isDefineMode" class="box-list">
-                <el-card :body-style="{ padding: '5px' }">
-                  <template #header>
-                    <div class="card-header">
-                      <span class="card-hearder-label">条目</span>
-                      <div class="card-hearder-btn">
-                        <el-button type="info" plain @click="refreshItemList"> 刷新 </el-button>
-                        <el-button type="info" plain @click="onChangeLimitBtn('条目')">更改上限</el-button>
-                      </div>
-                    </div>
-                  </template>
-                  <ul>
-                    <li
-                      v-for="(item, index) in dataList[selectTypeIndex].itemList"
-                      :key="'item' + index"
-                      :class="{
-                        'li-active': selectItemIndex === index,
-                        'li-focus': currentListFocus.ulName === '条目' && currentListFocus.liIndex === index,
-                      }"
-                      tabindex="-1"
-                      :title="itemObj.itemDesc"
-                      @click="selectItem(index)"
-                      @dblclick="handlelistdblclik(index, '条目')"
-                      @keydown.ctrl.x="itemCut"
-                      @keydown.ctrl.c="itemCopy"
-                      @keydown.ctrl.v="itemPaste"
-                      @keydown.delete="itemClear"
-                    >
-                      <span class="label-list-id">{{ index + '&emsp;' }}</span>
-                      <span class="label-list-name">{{ ellipsis(item.itemName) }}</span>
-                    </li>
-                  </ul>
-                </el-card>
-              </div>
-
-              <!-- 属性列表 -->
-              <div v-if="isDefineMode" class="box-list">
-                <el-card :body-style="{ padding: '5px' }">
-                  <template #header>
-                    <div class="card-header">
-                      <span class="card-hearder-label">属性</span>
-                      <div class="card-hearder-btn">
-                        <el-button type="info" plain @click="onChangeLimitBtn('属性')">更改上限</el-button>
-                      </div>
-                    </div>
-                  </template>
-                  <ul>
-                    <li
-                      v-for="(attr, index) in dataList[selectTypeIndex].attrList"
-                      :key="'attr' + index"
-                      :class="{
-                        'li-active': selectAttrIndex === index,
-                        'li-focus': currentListFocus.ulName === '属性' && currentListFocus.liIndex === index,
-                      }"
-                      :title="attr.attrDesc"
-                      tabindex="-1"
-                      @click="selectAttr(index)"
-                      @dblclick="handlelistdblclik(index, '属性')"
-                      @keydown.ctrl.x="attrCut"
-                      @keydown.ctrl.c="attrCopy"
-                      @keydown.ctrl.v="attrPaste"
-                      @keydown.delete="attrClear"
-                    >
-                      <span class="label-list-id">{{ index + '&emsp;' }}</span>
-                      <span class="label-list-name">{{ ellipsis(attr.attrName) }}</span>
-                    </li>
-                  </ul>
-                </el-card>
-              </div>
-            </el-col>
-
-            <!-- 控件栏 -->
-            <el-col :span="12">
-              <!-- 条目编辑-->
-              <div v-if="!isDefineMode" class="box-list">
-                <el-card :body-style="{ padding: '5px', height: '100%', 'overflow-y': 'auto' }">
-                  <template #header>
-                    <div class="card-header">
-                      <span class="card-hearder-label">条目编辑</span>
-                    </div>
-                  </template>
-                  <el-form :inline="true" label-width="130px" label-position="top">
-                    <el-form-item label="条目名称">
-                      <el-input
-                        ref="itemName"
-                        v-model="itemObj.itemName"
-                        :style="{ width: '280px' }"
-                        :disabled="dataList[selectTypeIndex].namingType === 'Quote'"
-                      />
-                    </el-form-item>
-                    <el-form-item label="注释">
-                      <el-input
-                        v-model="itemObj.itemDesc"
-                        type="textarea"
-                        :style="{ width: '280px' }"
-                        :autosize="{ minRows: 1, maxRows: 6 }"
-                      />
-                    </el-form-item>
-                    <el-divider />
-                    <el-form-item v-for="(attr, index) in itemAttrEditList" :key="'attr' + index" :label="attr.attrName">
-                      <el-input-number
-                        v-if="attr.valueType === 'Number'"
-                        v-model="itemObj.value[index].default.valueNumber"
-                        :style="{ width: '135px' }"
-                        controls-position="right"
-                      />
-                      <el-input
-                        v-if="attr.valueType === 'String'"
-                        v-model="itemObj.value[index].default.valueString"
-                        type="textarea"
-                        :style="{ width: '280px' }"
-                        :autosize="{ minRows: 1, maxRows: 6 }"
-                      />
-                      <el-switch
-                        v-if="attr.valueType === 'Switch'"
-                        v-model="itemObj.value[index].default.valueSwitch"
-                        width="36px"
-                        active-text="是"
-                        inactive-text="否"
-                        style="--el-switch-on-color: #b9c2d0; --el-switch-off-color: #b9c2d0"
-                      />
-
-                      <el-select
-                        v-if="attr.valueType === 'Select' && attr.default.valueSelect.selectType === 'Manual'"
-                        v-model="itemObj.value[index].default.valueSelect.optionDefaultIndex"
-                        placeholder="选项"
-                        :style="{ width: '280px' }"
-                        filterable
-                      >
-                        <el-option
-                          v-for="(option, index2) in itemObj.value[index].default.valueSelect.options"
-                          :key="'manualOptionIndex' + index2"
-                          :label="index2 + '\t&emsp;' + option"
-                          :value="index2"
-                        />
-                      </el-select>
-
-                      <el-select
-                        v-if="attr.valueType === 'Select' && attr.default.valueSelect.selectType === 'Item'"
-                        v-model="itemObj.value[index].default.valueSelect.optionDefaultIndex"
-                        placeholder="选项"
-                        :style="{ width: '280px' }"
-                        filterable
-                      >
-                        <el-option
-                          v-for="(option, index2) in dataList[attr.default.valueSelect.typeIndex].itemList"
-                          :key="'ItemOptionIndex' + index2"
-                          :label="index2 + '\t&emsp;' + option.itemName"
-                          :value="index2"
-                        />
-                      </el-select>
-                      <!-- 还差资源路径选择 -->
-                    </el-form-item>
-                  </el-form>
-                </el-card>
-              </div>
-
-              <!-- 类型定义 -->
-              <div v-if="isDefineMode && isTypeDefineMode" class="box-list">
-                <el-card :body-style="{ padding: '5px' }">
-                  <template #header>
-                    <div class="card-header">
-                      <span class="card-hearder-label">类型定义</span>
-                    </div>
-                  </template>
-                  <el-form label-width="120px">
-                    <!-- 类型名称 -->
-                    <el-form-item label="类型名称">
-                      <el-input ref="typeName" v-model="dataList[selectTypeIndex].typeName" :style="{ width: '280px' }" />
-                    </el-form-item>
-                    <!-- 类型说明 -->
-                    <el-form-item label="注释">
-                      <el-input
-                        v-model="dataList[selectTypeIndex].typeDesc"
-                        placeholder="鼠标停留在列表上时会出现提示，留空则不显示。"
-                        type="textarea"
-                        :style="{ width: '280px' }"
-                        :autosize="{ minRows: 2, maxRows: 6 }"
-                      />
-                    </el-form-item>
-                    <!-- 条目命名方式 -->
-                    <el-form-item label="条目命名">
-                      <el-select
-                        v-model="dataList[selectTypeIndex].namingType"
-                        placeholder="选择方式"
-                        :style="{ width: '140px' }"
-                      >
-                        <el-option label="手动命名" value="Manual" />
-                        <el-option label="关联类型" value="Quote" />
-                      </el-select>
-                    </el-form-item>
-                    <!-- 选择引用的类型 -->
-                    <el-form-item v-if="dataList[selectTypeIndex].namingType === 'Quote'" label="类型选择">
-                      <el-select
-                        v-model="dataList[selectTypeIndex].namingQuoteFrom"
-                        placeholder="选择"
-                        :style="{ width: '280px' }"
-                        filterable
-                      >
-                        <el-option
-                          v-for="(option, index) in dataList"
-                          :key="'itemNamingIndex' + index"
-                          :label="'类型 ' + index + '\t&emsp;' + option.typeName"
-                          :value="index"
-                        />
-                      </el-select>
-                      <span class="tips" style="color: var(--el-color-danger)">
-                        ※ 1. 若选择关联类型，此类型条目的数量和名称无法再手动更改，需手动刷新列表重新创建条目。
-                      </span>
-                      <span class="tips" style="color: var(--el-color-warning)">
-                        ※ 2. 若更改此处的关联类型，需手动此类型的条目列表以应用更改。
-                      </span>
-                      <span class="tips" style="color: var(--el-color-warning)">
-                        ※ 3. 每次更改关联类型的条目名称或数量后，需手动此类型的条目列表以应用更改。
-                      </span>
-                      <span class="tips" style="color: var(--el-color-success)">
-                        ※ 4. 如果是不小心点错，千万别刷新条目列表，否则条目名称会被覆盖。
-                      </span>
-                    </el-form-item>
-                  </el-form>
-                </el-card>
-              </div>
-              <!-- 属性定义 -->
-              <div v-if="isDefineMode && !isTypeDefineMode" class="box-list">
-                <el-card :body-style="{ padding: '5px' }">
-                  <template #header>
-                    <div class="card-header">
-                      <span class="card-hearder-label">属性定义</span>
-                    </div>
-                  </template>
-                  <el-form label-width="120px">
-                    <!-- 属性名称 -->
-                    <el-form-item label="属性名称">
-                      <el-input
-                        ref="attrName"
-                        v-model="attrObj.attrName"
-                        placeholder="留空则无法显示和编辑"
-                        :style="{ width: '280px' }"
-                        @change="handleAttrNameChange"
-                      />
-                    </el-form-item>
-                    <!-- 属性说明 -->
-                    <el-form-item label="注释">
-                      <el-input
-                        v-model="attrObj.attrDesc"
-                        placeholder="鼠标停留在列表上会出现提示，留空则不显示。"
-                        type="textarea"
-                        :style="{ width: '280px' }"
-                        :autosize="{ minRows: 2, maxRows: 6 }"
-                        @change="handleAttrDescChange"
-                      />
-                    </el-form-item>
-                    <!-- 属性值类型 -->
-                    <el-form-item label="属性类型">
-                      <el-select
-                        v-model="attrObj.valueType"
-                        :style="{ width: '140px', 'user-select': 'none' }"
-                        @change="handleValueTypeChange"
-                        @visible-change="selectAttrTypeFocus"
-                      >
-                        <el-option label="数值" value="Number" />
-                        <el-option label="字符串" value="String" />
-                        <el-option label="开关" value="Switch" />
-                        <el-option label="选项" value="Select" />
-                      </el-select>
-                      <span class="tips" style="color: var(--el-color-success)">※ 更改此项会保留条目和属性已有的设置。</span>
-                    </el-form-item>
-
-                    <el-divider />
-                    <!-- Number -->
-                    <el-form-item v-show="attrObj.valueType === 'Number'" label="默认数值">
-                      <el-input-number ref="attrNumberInput" v-model="attrObj.default.valueNumber" :style="{ width: '135px' }" />
-                    </el-form-item>
-
-                    <!-- String -->
-                    <el-form-item v-show="attrObj.valueType === 'String'" label="默认字符串">
-                      <el-input
-                        ref="attrStringInput"
-                        v-model="attrObj.default.valueString"
-                        type="textarea"
-                        :style="{ width: '280px' }"
-                        :autosize="{ minRows: 1, maxRows: 6 }"
-                        resize="horizontal"
-                      />
-                    </el-form-item>
-
-                    <!-- Switch -->
-                    <el-form-item v-show="attrObj.valueType === 'Switch'" label="默认状态">
-                      <el-switch
-                        v-model="attrObj.default.valueSwitch"
-                        width="36px"
-                        active-text="是"
-                        inactive-text="否"
-                        style="--el-switch-on-color: #b9c2d0; --el-switch-off-color: #b9c2d0"
-                      />
-                    </el-form-item>
-
-                    <!-- Select -->
-                    <el-form-item v-show="attrObj.valueType === 'Select'" label="选项设定">
-                      <el-select
-                        v-model="valueSelectObj.selectType"
-                        :style="{ width: '140px' }"
-                        @change="handleValueSelectChange"
-                      >
-                        <el-option label="自定义" value="Manual" />
-                        <el-option label="关联条目" value="Item" />
-                        <el-option label="资源目录" value="Assets" />
-                      </el-select>
-                    </el-form-item>
-
-                    <!-- Select-Item -->
-                    <el-form-item v-show="attrObj.valueType === 'Select' && valueSelectObj.selectType === 'Item'" label="引用于">
-                      <el-select
-                        v-model="valueSelectObj.typeIndex"
-                        placeholder="类型"
-                        :style="{ width: '280px' }"
-                        filterable
-                        @change="selectDefineModeSelectItemTypeIndex"
-                      >
-                        <el-option
-                          v-for="(option, index) in dataList"
-                          :key="'valueSelectItemTypeIndex' + index"
-                          :label="'类型 ' + index + '\t&emsp;' + option.typeName"
-                          :value="index"
-                        />
-                      </el-select>
-                    </el-form-item>
-                    <el-form-item
-                      v-show="attrObj.valueType === 'Select' && valueSelectObj.selectType === 'Item'"
-                      label="默认选项"
-                    >
-                      <el-select
-                        v-model="valueSelectObj.itemDefaultIndex"
-                        placeholder="条目"
-                        :style="{ width: '280px' }"
-                        filterable
-                      >
-                        <el-option
-                          v-for="(option, index) in dataList[defineModeSelectItemTypeIndex].itemList"
-                          :key="'valueSelectItemOptionIndex' + index"
-                          :label="'条目 ' + index + '\t&emsp;' + option.itemName"
-                          :value="index"
-                        />
-                      </el-select>
-                    </el-form-item>
-
-                    <!-- Select-Manual -->
-                    <el-form-item
-                      v-show="attrObj.valueType === 'Select' && valueSelectObj.selectType === 'Manual'"
-                      label="选项列表"
-                    >
-                      <span class="tips" style="color: var(--el-color-success)">※ 默认选项为 0 号。</span>
-                      <ul class="attr-option-list">
-                        <li
-                          v-for="(option, index) in valueSelectObj.options"
-                          :key="'attrOptions' + index"
-                          :class="{
-                            'li-active': selectAttrOptionIndex === index,
-                            'li-focus': selectAttrOptionIndex === index,
-                          }"
-                          :index="'attrOptions' + index"
-                          @click="selectAttrOption(index)"
-                        >
-                          <span class="attr-option-id">{{ index + '&emsp;' }}</span>
-                          <span class="attr-option-name">{{ option }}</span>
-                        </li>
-                      </ul>
-                    </el-form-item>
-                    <!-- 选项命名 -->
-                    <el-form-item
-                      v-show="attrObj.valueType === 'Select' && valueSelectObj.selectType === 'Manual'"
-                      label="选项命名"
-                    >
-                      <el-input
-                        ref="optionName"
-                        v-model="valueSelectObj.options[selectAttrOptionIndex]"
-                        :style="{ width: '282px' }"
-                        @change="handleValueSelectChange"
-                      />
-                    </el-form-item>
-                    <!-- 选项操作 -->
-                    <el-form-item
-                      v-show="attrObj.valueType === 'Select' && valueSelectObj.selectType === 'Manual'"
-                      label="选项操作"
-                    >
-                      <el-button-group>
-                        <el-button @click="attrOptionInsert">插入</el-button>
-                        <el-button :disabled="valueSelectObj.options.length > 0" @click="attrOptionDel">删除</el-button>
-                        <el-button :disabled="selectAttrOptionIndex <= 0" @click="attrOptionMoveUp"> 上移 </el-button>
-                        <el-button
-                          :disabled="selectAttrOptionIndex >= valueSelectObj.options.length - 1"
-                          @click="attrOptionMoveDown"
-                        >
-                          下移
-                        </el-button>
-                      </el-button-group>
-                    </el-form-item>
-
-                    <!-- Select-Assets -->
-                    <!-- TODO 引用资源路径 -->
-                    <el-form-item
-                      v-show="attrObj.valueType === 'Select' && valueSelectObj.selectType === 'Assets'"
-                      label="资源类型"
-                    >
-                      <el-select
-                        v-model="valueSelectObj.assetsType"
-                        placeholder="选择"
-                        :style="{ width: '140px' }"
-                        filterable
-                        @change="selectDefineModeSelectAssetsType"
-                      >
-                        <el-option label="场景" value="Scene" />
-                        <el-option label="图像" value="Graphic" />
-                        <el-option label="特效" value="Effect" />
-                        <el-option label="音频" value="Audio" />
-                        <el-option label="视频" value="Video" />
-                        <el-option label="字体" value="Font" />
-                      </el-select>
-                    </el-form-item>
-                    <el-form-item
-                      v-show="attrObj.valueType === 'Select' && valueSelectObj.selectType === 'Assets'"
-                      label="引用目录"
-                    >
-                      暂未完成
-                    </el-form-item>
-                  </el-form>
-                </el-card>
-              </div>
-            </el-col>
-          </el-row>
-
-          <!-- 更改上限 -->
-          <el-dialog
-            v-model="isShowcChangeLimit"
-            top="30vh"
-            :title="currentChangeListName"
-            width="500px"
-            @opened="$refs['changeLimitInput'].focus()"
-          >
-            <el-form>
-              <el-form-item label="数量上限">
-                <el-input-number
-                  ref="changeLimitInput"
-                  v-model="newLimit"
-                  :min="1"
-                  :max="10000"
-                  value-on-clear="min"
-                  :style="{ width: '150px' }"
-                  controls-position="right"
-                  :disabled="dataList[selectTypeIndex].namingType === 'Quote'"
-                  @keyup.enter="saveChangeLimit"
-                />
-              </el-form-item>
-            </el-form>
-            <template #footer>
-              <span>
-                <el-button @click="isShowcChangeLimit = false">取消</el-button>
-                <el-button type="primary" @click="saveChangeLimit">确定</el-button>
-              </span>
-            </template>
-          </el-dialog>
-        </el-main>
-      </el-container>
-    </el-container>
-  </div>
+                <!-- Select-Assets -->
+                <!-- TODO 引用资源路径 -->
+                <el-form-item v-show="attrObj.valueType === 'Select' && valueSelectObj.selectType === 'Assets'" label="资源类型">
+                  <el-select
+                    v-model="valueSelectObj.assetsType"
+                    placeholder="选择"
+                    :style="{ width: '140px' }"
+                    filterable
+                    @change="selectDefineModeSelectAssetsType"
+                  >
+                    <el-option label="图像" value="Graphic" />
+                    <el-option label="音频" value="Audio" />
+                    <el-option label="视频" value="Video" />
+                  </el-select>
+                </el-form-item>
+                <el-form-item v-show="attrObj.valueType === 'Select' && valueSelectObj.selectType === 'Assets'" label="引用目录">
+                  暂未完成
+                </el-form-item>
+              </el-form>
+            </el-card>
+          </div>
+        </el-col>
+      </el-row>
+      <!-- 更改上限 -->
+      <el-dialog
+        v-model="isShowcChangeLimit"
+        top="30vh"
+        :title="currentChangeListName"
+        width="500px"
+        @opened="$refs['changeLimitInput'].focus()"
+      >
+        <el-form>
+          <el-form-item label="数量上限">
+            <el-input-number
+              ref="changeLimitInput"
+              v-model="newLimit"
+              :min="1"
+              :max="10000"
+              value-on-clear="min"
+              :style="{ width: '150px' }"
+              controls-position="right"
+              :disabled="dataList[selectTypeIndex].namingType === 'Quote'"
+              @keyup.enter="saveChangeLimit"
+            />
+          </el-form-item>
+        </el-form>
+        <template #footer>
+          <span>
+            <el-button @click="isShowcChangeLimit = false">取消</el-button>
+            <el-button type="primary" @click="saveChangeLimit">确定</el-button>
+          </span>
+        </template>
+      </el-dialog>
+    </el-main>
+  </el-container>
 </template>
 
 <script>
-import NavMenu from '@/components/NavMenu.vue'
-
 import { ElLoading } from 'element-plus'
 
 import settings from '@/settings'
 
 export default {
   name: 'Database',
-  components: { NavMenu },
   data() {
     return {
       currentDB: '游戏数据库',
@@ -636,6 +585,7 @@ export default {
     },
   },
   mounted() {
+    this.$store.commit('setCurrentPage', this.$route.path)
     this.handleResize()
     this.loadData()
     this.dataTypeTemplate = settings.dataTypeTemplate
@@ -1029,6 +979,10 @@ export default {
 .el-row {
   height: 100%;
 }
+
+// .el-main{
+//   height: 100%;
+// }
 
 .el-card {
   height: 100%;
