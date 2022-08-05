@@ -3,64 +3,27 @@ export default {
   defaultTitle: 'Game Studio',
 
   // 数据类空模板
+  // TIPS 条目命名方式 0 custom(手动取名), 1 relation(关联类型)
+  // TIPS 枚举类型 0 custom(自定义选项), 1 item(条目选择), 2 assets(资源选择)
+  // TIPS 属性值的类型 0 number, 1 string, 2 boolean, 3 enum
   dataTypeTemplate: {
     typeName: '',
     typeDesc: '',
-    namingType: 'Manual',
-    namingQuoteFrom: 0,
-    attrList: [
+    naming: 'custom',
+    relationTypeIndex: 0,
+    attr: [
       {
         attrName: '',
         attrDesc: '',
-        valueType: 'Number',
-        default: {
-          valueQuote: {
-            typeIndex: 0,
-            itemIndex: 0,
-          },
-          valueNumber: 0,
-          valueString: '',
-          valueSwitch: false,
-          valueSelect: {
-            selectType: 'Manual',
-            assetsType: '',
-            assetsDir: '',
-            assetsDefaultPath: '',
-            typeIndex: 0,
-            itemDefaultIndex: 0,
-            optionDefaultIndex: 0,
-            options: [''],
-          },
-        },
+        valueType: 'number',
+        defaultValue: 0,
+        enumType: 0,
+        enumAssetsType: '',
+        enumAssetsDirPath: '',
+        enumQuoteTypeIndex: 0,
+        enumCustomOptions: [{ label: '', value: 0 }],
       },
     ],
-    itemList: [
-      {
-        itemName: '',
-        itemDesc: '',
-        value: [
-          {
-            attrName: '',
-            attrDesc: '',
-            valueType: 'Number',
-            default: {
-              valueNumber: 0,
-              valueString: '',
-              valueSwitch: false,
-              valueSelect: {
-                selectType: 'Manual',
-                assetsType: '',
-                assetsDir: '',
-                assetsDefaultPath: '',
-                typeIndex: 0,
-                itemDefaultIndex: 0,
-                optionDefaultIndex: 0,
-                options: [''],
-              },
-            },
-          },
-        ],
-      },
-    ],
+    itemList: [{ itemName: '', itemDesc: '', value: [0] }],
   },
 }
