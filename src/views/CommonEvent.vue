@@ -3,14 +3,16 @@
 </template>
 
 <script>
+
 export default {
   name: 'CommonEvent',
   data() {
     return {}
   },
-  mounted() {
-    this.$store.commit('setCurrentPage', this.$route.path)
-  },
+  computed: {},
+  watch: {},
+  mounted() {},
+  beforeDestroy() {},
   methods: {},
 }
 </script>

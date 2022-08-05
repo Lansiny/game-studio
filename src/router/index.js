@@ -3,53 +3,23 @@ import { createRouter, createWebHashHistory } from 'vue-router'
 const routes = [
   {
     path: '/',
-    redirect: '/Project',
+    redirect: '/Home',
   },
   {
-    path: '/Project',
-    name: 'Project',
-    component: () => import('@/views/Project.vue'),
+    path: '/Home',
+    name: 'Home',
+    component: () => import('@/views/Home.vue'),
   },
   {
-    path: '/Scene',
-    name: 'Scene',
-    component: () => import('@/views/Scene.vue'),
+    path: '/GameDB',
+    name: 'GameDB',
+    component: () => import('@/views/GameDB.vue'),
   },
-  {
-    path: '/Database',
-    name: 'Database',
-    component: () => import('@/views/Database.vue'),
-  },
-  {
-    path: '/CommonEvent',
-    name: 'CommonEvent',
-    component: () => import('@/views/CommonEvent.vue'),
-  },
-  {
-    path: '/Tileset',
-    name: 'Tileset',
-    component: () => import('@/views/Tileset.vue'),
-  },
-  {
-    path: '/SystemConfig',
-    name: 'SystemConfig',
-    component: () => import('@/views/SystemConfig.vue'),
-  },
-  {
-    path: '/EditorConfig',
-    name: 'EditorConfig',
-    component: () => import('@/views/EditorConfig.vue'),
-  },
-  {
-    path: '/Manual',
-    name: 'Manual',
-    component: () => import('@/views/Manual.vue'),
-  }
 ]
 
 const router = createRouter({
   history: createWebHashHistory(),
-  routes
+  routes,
 })
 
 export default router

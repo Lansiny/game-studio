@@ -1,7 +1,9 @@
 import { createStore } from 'vuex'
 import settings from '@/settings'
+
 const fs = window.require('fs')
 const path = window.require('path')
+
 export default createStore({
   state: {
     data: {
@@ -13,9 +15,6 @@ export default createStore({
       tileset: '',
       systemConfig: '',
     },
-
-    editorStatus: '',
-    editorConfig: '',
 
     assetsPath: '',
     dataPath: '',
@@ -32,8 +31,6 @@ export default createStore({
     commonEvent: state => JSON.parse(state.data.commonEvent),
     tileset: state => JSON.parse(state.data.tileset),
     systemConfig: state => JSON.parse(state.data.systemConfig),
-    editorStatus: state => JSON.parse(state.editorStatus),
-    editorConfig: state => JSON.parse(state.editorConfig),
     editorTitle: state => (state.isOpened ? JSON.parse(state.data.systemConfig).gameTitle + ' - ' : '') + settings.defaultTitle,
   },
   mutations: {
@@ -58,12 +55,6 @@ export default createStore({
     writeSystemConfig: (state, systemConfig = {}) => {
       state.data.systemConfig = JSON.stringify(systemConfig)
     },
-    writeEditorStatus: (state, editorStatus = {}) => {
-      state.editorStatus = JSON.stringify(editorStatus)
-    },
-    writeEditorConfig: (state, editorConfig = {}) => {
-      state.editorConfig = JSON.stringify(editorConfig)
-    },
     setCurrentPage: (state, path = '') => {
       state.currentPage = path
     },
@@ -83,8 +74,6 @@ export default createStore({
         'Tileset.json': files.Data['Tileset.json'],
         'SystemConfig.json': files.Data['SystemConfig.json'],
         'CommonEvent.json': files.Data['CommonEvent.json'],
-        'EditorStatus.json': files['EditorStatus.json'],
-        'EditorConfig.json': files['EditorConfig.json'],
       }
 
       const scene = []
@@ -106,8 +95,6 @@ export default createStore({
       state.data.commonEvent = fs.readFileSync(dataPath['CommonEvent.json'], 'utf-8')
       state.data.tileset = fs.readFileSync(dataPath['Tileset.json'], 'utf-8')
       state.data.systemConfig = fs.readFileSync(dataPath['SystemConfig.json'], 'utf-8')
-      state.editorStatus = fs.readFileSync(dataPath['EditorStatus.json'], 'utf-8')
-      state.editorConfig = fs.readFileSync(dataPath['EditorConfig.json'], 'utf-8')
       state.assetsPath = {
         Audio: files.Audio,
         Graphic: files.Graphic,
@@ -126,8 +113,6 @@ export default createStore({
       state.data.commonEvent = ''
       state.data.tileset = ''
       state.data.systemConfig = ''
-      state.editorStatus = ''
-      state.editorConfig = ''
       state.assetsPath = ''
       state.dataPath = ''
       state.isOpened = false
@@ -143,8 +128,6 @@ export default createStore({
       fs.writeFileSync(state.dataPath['Tileset.json'], state.data.tileset)
       fs.writeFileSync(state.dataPath['CommonEvent.json'], state.data.commonEvent)
       fs.writeFileSync(state.dataPath['SystemConfig.json'], state.data.systemConfig)
-      fs.writeFileSync(state.dataPath['EditorStatus.json'], state.editorStatus)
-      fs.writeFileSync(state.dataPath['EditorConfig.json'], state.editorConfig)
       const scene = JSON.parse(state.data.scene)
       const getSceneFileName = function (num) {
         if (num <= 9999 && num > 999) {

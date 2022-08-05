@@ -24,6 +24,10 @@
     "directories": {
       "output": "build"
     },
+    "language": {
+      "from": "./language/",
+      "to": "language"
+    },
     "extraResources": {
       "from": "./extraResources/",
       "to": "extraResources"

@@ -1,16 +1,18 @@
 <template>
-  <el-container> Manual </el-container>
+  <el-container> SystemDB </el-container>
 </template>
 
 <script>
+
 export default {
-  name: 'Manual',
+  name: 'SystemDB',
   data() {
     return {}
   },
-  mounted() {
-    this.$store.commit('setCurrentPage', this.$route.path)
-  },
+  computed: {},
+  watch: {},
+  mounted() {},
+  beforeDestroy() {},
   methods: {},
 }
 </script>

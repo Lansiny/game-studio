@@ -1,21 +1,22 @@
 <template>
-  <el-container> database </el-container>
+  <el-container>GameDB</el-container>
 </template>
 
 <script>
-import { ElLoading } from 'element-plus'
-
-import settings from '@/settings'
-
 export default {
-  name: 'Database',
+  name: 'GameDB',
   data() {
     return {}
   },
   computed: {},
   watch: {},
   mounted() {
-    this.$store.commit('setCurrentPage', this.$route.path)
+    document.title = '游戏数据库'
+    window.addEventListener('keydown', e => {
+      if (e.altKey) {
+        e.preventDefault()
+      }
+    })
   },
   beforeDestroy() {},
   methods: {},

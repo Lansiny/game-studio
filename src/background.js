@@ -3,33 +3,190 @@
 const { app, protocol, BrowserWindow, Menu, globalShortcut, ipcMain } = require('electron')
 const { createProtocol } = require('vue-cli-plugin-electron-builder/lib')
 
+const WindowsConfig = require('./main/WindowsConfig')
 const isDevelopment = process.env.NODE_ENV !== 'production'
 
 // Scheme must be registered before the app is ready
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { secure: true, standard: true } }])
 
 async function createWindow() {
-  const win = new BrowserWindow({
-    // icon: './assets/logo.png',
-    resizable: true,
-    backgroundColor: '#eaedf1',
-    center: true,
-    width: 1280,
-    height: 720,
-    minWidth: 1280,
-    minHeight: 720,
-    // autoHideMenuBar: true,
-    webPreferences: {
-      webSecurity: false,
-      nodeIntegration: true,
-      contextIsolation: false,
-    },
+  const win = new BrowserWindow(WindowsConfig.main)
+
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    return {
+      action: 'allow',
+      overrideBrowserWindowOptions: {
+        resizable: false,
+        backgroundColor: '#eaedf1',
+        center: true,
+        fullscreenable: false,
+        autoHideMenuBar: true,
+        webPreferences: {
+          webSecurity: false,
+          nodeIntegration: true,
+          contextIsolation: false,
+        },
+      },
+    }
   })
 
   require('@electron/remote/main').initialize()
   require('@electron/remote/main').enable(win.webContents)
-
-  Menu.setApplicationMenu(null)
+  const menuTemp = [
+    {
+      label: '项目(F)',
+      submenu: [
+        {
+          label: '新建',
+        },
+        {
+          label: '打开',
+        },
+        {
+          label: '保存',
+          accelerator: 'ctrl + s',
+        },
+        {
+          label: '关闭',
+        },
+        {
+          label: '重载',
+        },
+        {
+          type: 'separator',
+        },
+        {
+          label: '部署',
+        },
+        {
+          label: '设置',
+        },
+        {
+          type: 'separator',
+        },
+        {
+          label: '退出',
+        },
+      ],
+    },
+    {
+      label: '编辑(E)',
+      submenu: [
+        {
+          label: '剪切',
+          accelerator: 'ctrl + x',
+        },
+        {
+          label: '复制',
+          accelerator: 'ctrl + c',
+        },
+        {
+          label: '粘贴',
+          accelerator: 'ctrl + v',
+        },
+        {
+          label: '删除',
+          accelerator: 'delete',
+        },
+      ],
+    },
+    {
+      label: '视图(V)',
+      submenu: [
+        {
+          label: '图层 1',
+          type: 'radio',
+          accelerator: '1',
+        },
+        {
+          label: '图层 2',
+          type: 'radio',
+          accelerator: '2',
+        },
+        {
+          label: '图层 3',
+          type: 'radio',
+          accelerator: '3',
+        },
+        {
+          label: '图层 4',
+          type: 'radio',
+          accelerator: '4',
+        },
+        {
+          label: '图层 5',
+          type: 'radio',
+          accelerator: '5',
+        },
+        {
+          label: '地图事件',
+          type: 'radio',
+          accelerator: '`',
+        },
+        {
+          type: 'separator',
+        },
+        {
+          label: '地图基本设置',
+        },
+      ],
+    },
+    {
+      label: '窗口(W)',
+      submenu: [
+        {
+          label: '游戏数据库',
+          click() {
+            win.webContents.send('open-window-database', 'GameDB')
+          },
+        },
+        {
+          label: '动态数据库',
+        },
+        {
+          label: '系统数据库',
+        },
+        {
+          label: '公共事件库',
+        },
+        {
+          label: '地图元件库',
+        },
+      ],
+    },
+    {
+      label: '系统(S)',
+      submenu: [
+        {
+          label: '游戏系统设置',
+        },
+        {
+          label: '游戏显示设置',
+        },
+      ],
+    },
+    {
+      label: '帮助(H)',
+      submenu: [
+        {
+          label: '手册',
+        },
+        {
+          label: '关于',
+        },
+        {
+          type: 'separator',
+        },
+        {
+          label: '开发者工具',
+          accelerator: 'f12',
+          role: 'toggleDevTools',
+        },
+      ],
+    },
+  ]
+  const menu = Menu.buildFromTemplate(menuTemp)
+  Menu.setApplicationMenu(menu)
 
   // 加载网页，如果是开发模式则加载服务器的url
   if (process.env.WEBPACK_DEV_SERVER_URL) {

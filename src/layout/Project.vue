@@ -6,6 +6,7 @@
         <el-button @click="handleOpenProject">打开</el-button>
         <el-button :disabled="!this.$store.state.isOpened" @click="handleCloseProject">关闭</el-button>
         <el-button :disabled="!this.$store.state.isOpened" @click="handelSaveProject">保存</el-button>
+        <el-button @click="handleToDatabase">打开数据库</el-button>
       </el-button-group>
     </el-main>
   </el-container>
@@ -29,6 +30,12 @@ export default {
     document.title = this.$store.getters.editorTitle
   },
   methods: {
+    handleToDatabase() {
+      // sessionStorage.setItem("gameDB", this.$store.state.data.gameDB);
+      // let newUrl = this.$router.resolve({ path: '/Database' })
+      // const win = window.open(newUrl.href, '_blank')
+      // console.log(win)
+    },
     loadFile(prefixPath, pathList) {
       if (!this.prefixPath) {
         return false

@@ -1,16 +1,18 @@
 <template>
-  <el-container> Scene </el-container>
+  <el-container> ActiveDB </el-container>
 </template>
 
 <script>
+
 export default {
-  name: 'Scene',
+  name: 'ActiveDB',
   data() {
     return {}
   },
-  mounted() {
-    this.$store.commit('setCurrentPage', this.$route.path)
-  },
+  computed: {},
+  watch: {},
+  mounted() {},
+  beforeDestroy() {},
   methods: {},
 }
 </script>

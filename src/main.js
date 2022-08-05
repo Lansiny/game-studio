@@ -19,4 +19,6 @@ for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
   app.component(key, component)
 }
 
+// app.config.globalProperties.$i18n = language
+
 app.use(store).use(router).mount('#app')
