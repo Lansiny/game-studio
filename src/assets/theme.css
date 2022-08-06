@@ -89,7 +89,7 @@
   --el-color-info-light-8: #e9e9eb;
   --el-color-info-light-9: #f4f4f5;
   --el-color-info-dark-2: #73767a;
-  --el-bg-color: #eaedf1;
+  --el-bg-color: #F0F0F0;
   --el-bg-color-page: #f2f3f5;
   --el-bg-color-overlay: #ffffff;
   --el-text-color-primary: #303133;
@@ -8111,16 +8111,6 @@
   margin-top: var(--el-empty-bottom-margin-top);
 }
 
-.el-footer {
-  --el-footer-padding: 0 4px;
-  --el-footer-height: 60px;
-  margin-bottom: 4px;
-  padding: var(--el-footer-padding);
-  box-sizing: border-box;
-  flex-shrink: 0;
-  height: var(--el-footer-height);
-}
-
 .el-form {
   --el-form-label-font-size: var(--el-font-size-base);
 }
@@ -8324,14 +8314,17 @@
 }
 
 .el-header {
-  --el-header-padding: 0 4px;
-  --el-header-height: 60px;
-
-  margin-top: 4px;
-  padding: var(--el-header-padding);
+  padding: 4px;
   box-sizing: border-box;
   flex-shrink: 0;
-  height: var(--el-header-height);
+  height: 60px;
+}
+
+.el-footer {
+  padding: 9px;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  height: 50px;
 }
 
 .el-image-viewer__wrapper {
@@ -13363,8 +13356,8 @@
 }
 
 .el-switch {
-  --el-switch-on-color: var(--el-color-primary);
-  --el-switch-off-color: var(--el-border-color);
+  --el-switch-on-color: var(--el-color-info-light-3);
+  --el-switch-off-color: var(--el-color-info-light-3);
 }
 
 .el-switch {
@@ -13390,11 +13383,11 @@
   font-weight: 500;
   cursor: pointer;
   vertical-align: middle;
-  color: var(--el-text-color-primary);
+  color: var(--el-text-color-secondary);
 }
 
 .el-switch__label.is-active {
-  color: var(--el-color-primary);
+  color: var(--el-text-color-primary);
 }
 
 .el-switch__label--left {

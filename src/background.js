@@ -3,31 +3,26 @@
 const { app, protocol, BrowserWindow, Menu, globalShortcut, ipcMain } = require('electron')
 const { createProtocol } = require('vue-cli-plugin-electron-builder/lib')
 
-const WindowsConfig = require('./main/WindowsConfig')
 const isDevelopment = process.env.NODE_ENV !== 'production'
 
 // Scheme must be registered before the app is ready
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { secure: true, standard: true } }])
 
 async function createWindow() {
-  const win = new BrowserWindow(WindowsConfig.main)
-
-  win.webContents.setWindowOpenHandler(({ url }) => {
-    return {
-      action: 'allow',
-      overrideBrowserWindowOptions: {
-        resizable: false,
-        backgroundColor: '#eaedf1',
-        center: true,
-        fullscreenable: false,
-        autoHideMenuBar: true,
-        webPreferences: {
-          webSecurity: false,
-          nodeIntegration: true,
-          contextIsolation: false,
-        },
-      },
-    }
+  const win = new BrowserWindow({
+    // icon: './assets/logo.png',
+    resizable: true,
+    center: true,
+    width: 1280,
+    height: 720,
+    minWidth: 1280,
+    minHeight: 720,
+    // autoHideMenuBar: true,
+    webPreferences: {
+      webSecurity: false,
+      nodeIntegration: true,
+      contextIsolation: false,
+    },
   })
 
   require('@electron/remote/main').initialize()
@@ -37,35 +32,54 @@ async function createWindow() {
       label: '项目(F)',
       submenu: [
         {
-          label: '新建',
+          label: '新建项目',
+          accelerator: 'ctrl+n',
+          click() {
+            win.webContents.send('project-ctl', 'new')
+          },
         },
         {
-          label: '打开',
+          label: '打开项目',
+          accelerator: 'ctrl+o',
+          click() {
+            win.webContents.send('project-ctl', 'open')
+          },
         },
         {
-          label: '保存',
-          accelerator: 'ctrl + s',
+          label: '保存项目',
+          accelerator: 'ctrl+s',
+          enabled: false,
+          click() {
+            win.webContents.send('project-ctl', 'save')
+          },
         },
         {
-          label: '关闭',
-        },
-        {
-          label: '重载',
+          label: '关闭项目',
+          accelerator: 'ctrl+k',
+          enabled: false,
+          click() {
+            win.webContents.send('project-ctl', 'close')
+          },
         },
         {
           type: 'separator',
         },
         {
-          label: '部署',
+          label: '首选项',
+          accelerator: 'ctrl+,',
         },
         {
-          label: '设置',
+          label: '游戏部署',
+          accelerator: 'ctrl+.',
+          enabled: false,
         },
         {
           type: 'separator',
         },
         {
           label: '退出',
+          accelerator: 'esc',
+          role: 'quit',
         },
       ],
     },
@@ -128,6 +142,7 @@ async function createWindow() {
         },
         {
           label: '地图基本设置',
+          accelerator: 'ctrl+m',
         },
       ],
     },
@@ -137,17 +152,26 @@ async function createWindow() {
         {
           label: '游戏数据库',
           click() {
-            win.webContents.send('open-window-database', 'GameDB')
+            win.webContents.send('window-open', 'GameDB')
           },
         },
         {
           label: '动态数据库',
+          click() {
+            win.webContents.send('window-open', 'ActiveDB')
+          },
         },
         {
           label: '系统数据库',
+          click() {
+            win.webContents.send('window-open', 'SystemDB')
+          },
         },
         {
           label: '公共事件库',
+          click() {
+            win.webContents.send('window-open', 'CommonEvent')
+          },
         },
         {
           label: '地图元件库',
@@ -182,6 +206,11 @@ async function createWindow() {
           accelerator: 'f12',
           role: 'toggleDevTools',
         },
+        {
+          label: '重载页面',
+          accelerator: 'f5',
+          role: 'reload',
+        },
       ],
     },
   ]
@@ -195,19 +224,6 @@ async function createWindow() {
     createProtocol('app')
     win.loadURL('app://./index.html')
   }
-
-  if (isDevelopment && !process.env.IS_TEST) {
-    win.webContents.openDevTools({ mode: 'detach' })
-  }
-
-  // 注册全局按键监听事件
-  globalShortcut.register('CommandOrControl+Shift+I', function () {
-    if (win.webContents.isDevToolsOpened() && !process.env.IS_TEST) {
-      win.webContents.closeDevTools()
-    } else {
-      win.webContents.openDevTools({ mode: 'detach' })
-    }
-  })
 
   win.once('ready-to-show', () => {
     win.show()
@@ -254,7 +270,27 @@ if (isDevelopment) {
   }
 }
 
-// ipcMain.on('TEST', (event, message) => {
-//   console.log(message)
-//   event.returnValue = '主进程回复的消息'
-// })
+ipcMain.on('project-ctl-result', (event, arg) => {
+  if (arg === 'open') {
+    const menu = Menu.getApplicationMenu()
+    // 保存项目
+    menu.items[0].submenu.items[2].enabled = true
+    // 关闭项目
+    menu.items[0].submenu.items[3].enabled = true
+    // 部署
+    menu.items[0].submenu.items[6].enabled = true
+    console.log(menu)
+    Menu.setApplicationMenu(menu)
+  } else if (arg === 'close') {
+    const menu = Menu.getApplicationMenu()
+    menu.items[0].submenu.items[2].enabled = false
+    menu.items[0].submenu.items[3].enabled = false
+    menu.items[0].submenu.items[6].enabled = false
+    Menu.setApplicationMenu(menu)
+  }
+})
+
+// function setMenuItemEnabled(menu, label, bool) {
+
+//   return menu
+// }

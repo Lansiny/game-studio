@@ -14,9 +14,4 @@ module.exports = defineConfig({
     // 或者
     // config.devtool(config.mode === 'production' ? false : 'source-map')
   },
-  pluginOptions: {
-    electronBuilder: {
-      // outputDir: 'electron-builder-output-dir',
-    },
-  },
 })
