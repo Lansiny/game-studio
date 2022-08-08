@@ -1,13 +1,12 @@
 import { createApp } from 'vue'
+// import VueI18n from 'vue-i18n'
 import App from '@/App.vue'
 import store from '@/store'
 import ElementPlus from 'element-plus'
-import '@/assets/public.css'
+import '@/assets/reset.css'
+import '@/assets/style.scss'
 import '@/assets/theme.css'
 
 const app = createApp(App)
-// app.config.globalProperties.$i18n = language
-
 app.use(ElementPlus)
-
 app.use(store).mount('#app')

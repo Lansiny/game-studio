@@ -17,7 +17,6 @@ async function createWindow() {
     height: 720,
     minWidth: 1280,
     minHeight: 720,
-    // autoHideMenuBar: true,
     webPreferences: {
       webSecurity: false,
       nodeIntegration: true,
@@ -78,7 +77,6 @@ async function createWindow() {
         },
         {
           label: '退出',
-          accelerator: 'esc',
           role: 'quit',
         },
       ],
@@ -152,19 +150,19 @@ async function createWindow() {
         {
           label: '游戏数据库',
           click() {
-            win.webContents.send('window-open', 'GameDB')
+            win.webContents.send('window-open-database', 'GameDB')
           },
         },
         {
           label: '动态数据库',
           click() {
-            win.webContents.send('window-open', 'ActiveDB')
+            win.webContents.send('window-open-database', 'ActiveDB')
           },
         },
         {
           label: '系统数据库',
           click() {
-            win.webContents.send('window-open', 'SystemDB')
+            win.webContents.send('window-open-database', 'SystemDB')
           },
         },
         {
@@ -175,6 +173,9 @@ async function createWindow() {
         },
         {
           label: '地图元件库',
+          click() {
+            win.webContents.send('window-open', 'Tileset')
+          },
         },
       ],
     },
@@ -279,7 +280,6 @@ ipcMain.on('project-ctl-result', (event, arg) => {
     menu.items[0].submenu.items[3].enabled = true
     // 部署
     menu.items[0].submenu.items[6].enabled = true
-    console.log(menu)
     Menu.setApplicationMenu(menu)
   } else if (arg === 'close') {
     const menu = Menu.getApplicationMenu()
@@ -288,6 +288,11 @@ ipcMain.on('project-ctl-result', (event, arg) => {
     menu.items[0].submenu.items[6].enabled = false
     Menu.setApplicationMenu(menu)
   }
+  event.returnValue = true
+})
+
+ipcMain.on('window-close', (event, arg) => {
+  event.returnValue = true
 })
 
 // function setMenuItemEnabled(menu, label, bool) {

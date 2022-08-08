@@ -2,6 +2,7 @@ import { createStore } from 'vuex'
 import settings from '@/settings'
 import { ElMessage, ElLoading } from 'element-plus'
 const { dialog } = window.require('@electron/remote')
+const { ipcRenderer } = window.require('electron')
 const fs = window.require('fs')
 const path = window.require('path')
 
@@ -59,10 +60,16 @@ export default createStore({
     },
 
     newProject(state) {
+      if (!state.isOpened) {
+        return false
+      }
       // TODO 项目创建功能
       ElMessage('该功能未完成，目前仅能打开 /extraResources/template 目录下的模板项目.')
     },
     openProject(state) {
+      if (state.isOpened) {
+        return false
+      }
       function checkDir(assets, dir) {
         const assetList = fs.readdirSync(dir, 'utf-8')
         for (var i = 0; i < assetList.length; i++) {
@@ -76,6 +83,7 @@ export default createStore({
           }
         }
       }
+
       const files = []
       let projectPath = ''
       try {
@@ -127,9 +135,13 @@ export default createStore({
       state.dataPath = dataPath
       state.isOpened = true
       document.title = JSON.parse(state.data.systemConfig).gameTitle + ' - ' + settings.defaultTitle
+      ipcRenderer.sendSync('project-ctl-result', 'open')
       loading.close()
     },
     closeProject: state => {
+      if (!state.isOpened) {
+        return false
+      }
       const loading = ElLoading.service({ lock: true, text: '正在关闭...' })
       state.data.scene = ''
       state.data.gameDB = ''
@@ -144,9 +156,14 @@ export default createStore({
       state.prefixPath = ''
       state.projectStatus = {}
       document.title = settings.defaultTitle
+      console.log(2)
+      ipcRenderer.sendSync('project-ctl-result', 'close')
       loading.close()
     },
     saveProject: state => {
+      if (!state.isOpened) {
+        return false
+      }
       const loading = ElLoading.service({ lock: true, text: '正在保存...' })
       fs.writeFileSync(path.join(state.prefixPath, '/game.project'), JSON.stringify(state.projectStatus))
       fs.writeFileSync(state.dataPath['GameDB.json'], state.data.gameDB)

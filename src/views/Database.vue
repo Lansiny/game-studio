@@ -1,115 +1,98 @@
 <template>
-  <el-container style="height: 100vh">
-    <el-main v-if="dataList !== null">
-      <el-row :gutter="4">
-        <!-- 类型列表 -->
-        <el-col :span="6">
-          <div class="box-list">
-            <div class="card-header">
-              <span class="card-hearder-label">类型</span>
-              <div class="card-hearder-btn">
-                <button @click="onChangeLimitBtn('类型')">更改上限</button>
-              </div>
-            </div>
-            <ul>
-              <li
-                v-for="(type, index) in dataList"
-                :key="'typeList' + index"
-                :class="{
-                  'li-active': currentType === index,
-                  'li-focus': currentListFocus.ulName === '类型' && currentListFocus.liIndex === index,
-                }"
-                :title="type.typeDesc ? type.typeDesc : index + '&emsp;' + ellipsis(type.typeName)"
-                tabindex="-1"
-                @click="selectType(index)"
-                @dblclick="handlelistdblclik(index, '类型')"
-                @keydown.ctrl.x="typeCut"
-                @keydown.ctrl.c="typeCopy"
-                @keydown.ctrl.v="typePaste"
-                @keydown.delete="typeClear"
-              >
-                <span class="label-list-id">{{ index + '&emsp;' }}</span>
-                <span class="label-list-name">{{ ellipsis(type.typeName) }}</span>
-              </li>
-            </ul>
+  <el-dialog
+    v-model="isShow"
+    top="5vh"
+    width="1200px"
+    :close-on-press-escape="false"
+    :draggable="true"
+    :close-on-click-modal="false"
+  >
+    <template #header>{{ dbNname[currentDB] }}</template>
+    <el-row :gutter="4">
+      <!-- 类型列表 -->
+      <el-col :span="6">
+        <div class="list-header">
+          <span class="list-header-label">类型</span>
+          <div class="list-header-btn">
+            <button @click="onChangeLimitBtn('类型')">更改上限</button>
           </div>
-        </el-col>
+        </div>
+        <div class="list">
+          <ul>
+            <li
+              v-for="(type, index) in dataList"
+              :key="'typeList' + index"
+              :class="{
+                'li-active': currentType === index,
+                'li-focus': currentListFocus.ulName === '类型' && currentListFocus.liIndex === index,
+              }"
+              :title="type.typeDesc ? type.typeDesc : index + '&emsp;' + ellipsis(type.typeName)"
+              tabindex="-1"
+              @click="selectType(index)"
+              @dblclick="handlelistdblclik(index, '类型')"
+              @keydown.ctrl.x="typeCut"
+              @keydown.ctrl.c="typeCopy"
+              @keydown.ctrl.v="typePaste"
+              @keydown.delete="typeClear"
+            >
+              <span class="label-list-id">{{ index + '&emsp;' }}</span>
+              <span class="label-list-name">{{ ellipsis(type.typeName) }}</span>
+            </li>
+          </ul>
+        </div>
+      </el-col>
 
-        <!-- 条目和属性列表 -->
-        <el-col :span="6">
-          <!-- 条目列表 -->
+      <!-- 条目和属性列表 -->
+      <el-col :span="6">
+        <!-- 条目列表 -->
 
-          <!-- 属性列表 -->
-        </el-col>
+        <!-- 属性列表 -->
+      </el-col>
 
-        <!-- 控件栏 -->
-        <el-col :span="12">
-          <!-- 条目编辑-->
+      <!-- 控件栏 -->
+      <el-col :span="12">
+        <!-- 条目编辑-->
 
-          <!-- 类型定义 -->
+        <!-- 类型定义 -->
 
-          <!-- 属性定义 -->
-        </el-col>
-      </el-row>
-      <!-- 更改上限 -->
-      <el-dialog
-        v-model="isShowcChangeLimit"
-        top="30vh"
-        :title="currentChangeListName"
-        width="500px"
-        @opened="$refs['changeLimitInput'].focus()"
-      >
-        <el-form>
-          <el-form-item label="数量上限">
-            <el-input-number
-              ref="changeLimitInput"
-              v-model="newLimit"
-              :min="1"
-              :max="10000"
-              value-on-clear="min"
-              :style="{ width: '150px' }"
-              controls-position="right"
-              :disabled="dataList[currentType].namingType === 'Quote'"
-              @keyup.enter="saveChangeLimit"
-            />
-          </el-form-item>
-        </el-form>
-        <template #footer>
-          <span>
-            <el-button @click="isShowcChangeLimit = false">取消</el-button>
-            <el-button type="primary" @click="saveChangeLimit">确定</el-button>
-          </span>
-        </template>
-      </el-dialog>
-    </el-main>
-    <el-footer style="" v-if="dataList !== null" height="42px">
-      <el-row>
-        <el-col :span="6">
-          <div style="float: left">
-            <el-divider direction="vertical" />
-            <el-switch v-model="isDefineMode" active-text="定义" inactive-text="编辑" width="36px" />
-            <el-divider direction="vertical" />
-            <el-switch
-              v-model="isTypeDefineMode"
-              active-text="类型"
-              inactive-text="属性"
-              width="36px"
-              :disabled="!isDefineMode"
-            />
-            <el-divider direction="vertical" />
-          </div>
-        </el-col>
-        <el-col :span="18">
-          <div style="float: right">
-            <el-divider direction="vertical" />
-            <button @click="onSaveChanges">确定</button>
-            <button @click="onDiscardChanges">重置</button>
-            <el-divider direction="vertical" />
-          </div>
-        </el-col>
-      </el-row>
-    </el-footer>
-  </el-container>
+        <!-- 属性定义 -->
+      </el-col>
+    </el-row>
+    <!-- 更改上限 -->
+
+    <el-dialog
+      v-model="isShowcChangeLimit"
+      top="30vh"
+      width="500px"
+      :title="currentChangeListName"
+      append-to-body
+      @opened="$refs['changeLimitInput'].focus()"
+    >
+      数量上限
+      <el-input-number
+        ref="changeLimitInput"
+        v-model="newLimit"
+        :min="1"
+        :max="currentChangeListName === '类型' ? 1000 : currentChangeListName === '属性' ? 100 : 10000"
+        value-on-clear="min"
+        :style="{ width: '150px' }"
+        controls-position="right"
+        :disabled="dataList[currentType].namingType === 'Quote'"
+        @keyup.enter="saveChangeLimit"
+      />
+      <template #footer>
+        <button @click="isShowcChangeLimit = false">取消</button>
+        <button @click="saveChangeLimit">确定</button>
+      </template>
+    </el-dialog>
+
+    <template #footer>
+      <button @click="saveData">应用</button>
+      <button @click="saveData">确定</button>
+      <button @click="loadData">还原</button>
+      <button @click="loadData">取消</button>
+    </template>
+  </el-dialog>
 </template>
 
 <script>
@@ -128,6 +111,13 @@ export default {
       },
       default() {
         return 'GameDB'
+      },
+    },
+    isShow: {
+      type: Boolean,
+      required: true,
+      default() {
+        return false
       },
     },
   },
@@ -160,8 +150,49 @@ export default {
       currentAttrValueType: '',
       defineModeSelectItemTypeIndex: 0,
       defineModeSelectAssetsType: '',
-      dataList: null,
       dataTypeTemplate: null,
+      dataList: [
+        {
+          typeName: '角色',
+          typeDesc: '',
+          naming: 'custom',
+          relationTypeIndex: 0,
+          attr: [
+            {
+              attrName: '',
+              attrDesc: '',
+              valueType: 'number',
+              defaultValue: 0,
+              enumType: 0,
+              enumAssetsType: '',
+              enumAssetsDirPath: '',
+              enumQuoteTypeIndex: 0,
+              enumCustomOptions: [{ label: '', value: 0 }],
+            },
+          ],
+          itemList: [{ itemName: '', itemDesc: '', value: [0] }],
+        },
+        {
+          typeName: '职业',
+          typeDesc: '',
+          naming: 'custom',
+          relationTypeIndex: 0,
+          attr: [
+            {
+              attrName: '',
+              attrDesc: '',
+              valueType: 'number',
+              defaultValue: 0,
+              enumType: 0,
+              enumAssetsType: '',
+              enumAssetsDirPath: '',
+              enumQuoteTypeIndex: 0,
+              enumCustomOptions: [{ label: '', value: 0 }],
+            },
+          ],
+          itemList: [{ itemName: '', itemDesc: '', value: [0] }],
+        },
+      ],
     }
   },
   computed: {
@@ -219,8 +250,6 @@ export default {
       }
     },
     loadData() {
-      this.dataList = [JSON.parse(JSON.stringify(settings.dataTypeTemplate))]
-      console.log(this.dataList)
       // if (this.currentDB ==='GameDB') {
       // } else if (this.currentDB === 'ActiveDB') {
       // } else if (this.currentDB === 'SystemDB') {
@@ -316,16 +345,6 @@ export default {
           this.dataList[this.currentType].itemList[i].itemName = this.dataList[index].itemList[i].itemName
         }
       }
-    },
-    onDiscardChanges() {
-      const loading = ElLoading.service({ lock: true, text: '正在读取...' })
-      this.loadData()
-      loading.close()
-    },
-    onSaveChanges() {
-      const loading = ElLoading.service({ lock: true, text: '正在写入...' })
-      this.saveData()
-      loading.close()
     },
     onChangeLimitBtn(changeType) {
       this.isShowcChangeLimit = true
@@ -565,16 +584,6 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.el-row {
-  height: 100%;
-}
-
-.el-card {
-  height: 100%;
-  width: 100%;
-  border: 0;
-}
-
 .el-select-dropdown__item {
   user-select: none;
 }
@@ -586,21 +595,6 @@ export default {
   margin-left: 5px;
 }
 
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  height: 26px;
-  .card-hearder-btn {
-    display: block;
-    float: right;
-  }
-  .card-hearder-label {
-    display: block;
-    width: 100px;
-    user-select: none;
-  }
-}
 .title {
   display: block;
   margin-top: 3px;
@@ -613,97 +607,4 @@ export default {
   line-height: normal;
 }
 
-.attr-option-list {
-  border: 1px solid #eaedf1;
-  width: 280px;
-  height: 180px;
-  border-radius: 5px;
-  li {
-    font-family: '宋体';
-    padding: 1px 0;
-    margin: 0;
-    font-size: 14px;
-    user-select: none;
-    border-radius: 4px;
-    line-height: normal;
-    .attr-option-id {
-      display: inline-block;
-      padding-left: 4px;
-      width: 35px;
-      text-align: right;
-      line-height: normal;
-    }
-    .attr-option-name {
-      display: inline-block;
-      text-align: left;
-      line-height: normal;
-    }
-  }
-  li:hover {
-    background-color: #f3f5f8;
-  }
-  li:active {
-    background-color: #b9c2d0;
-    color: #fff;
-  }
-}
-
-.box-list {
-  width: 100%;
-  height: 100%;
-  border: 1px solid #a0a0a0;
-  ul {
-    overflow-y: auto;
-    li {
-      font-family: '宋体';
-      padding: 1px 0;
-      font-size: 14px;
-      user-select: none;
-      .label-list-id {
-        display: inline-block;
-        padding: 0 4px;
-        width: 40px;
-        text-align: right;
-      }
-      .label-list-name {
-        display: inline-block;
-        padding-left: 0;
-        text-align: left;
-      }
-    }
-    li:hover {
-      background-color: #f3f5f8;
-    }
-    li:active {
-      background-color: #b9c2d0;
-      color: #fff;
-    }
-    .li-active {
-      background-color: #b9c2d0;
-      color: #fff;
-    }
-    .li-active:hover {
-      background-color: #b9c2d0;
-      color: #fff;
-    }
-    .li-focus {
-      background-color: var(--el-color-primary);
-    }
-    .li-focus:hover {
-      background-color: var(--el-color-primary);
-    }
-    .li-disabled {
-      background-color: #fff;
-      color: var(--el-disabled-text-color);
-    }
-    .li-disabled:hover {
-      background-color: #fff;
-      color: var(--el-disabled-text-color);
-    }
-    .li-disabled:active {
-      background-color: #fff;
-      color: var(--el-disabled-text-color);
-    }
-  }
-}
 </style>
