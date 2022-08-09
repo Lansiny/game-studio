@@ -3,27 +3,24 @@ export default {
   defaultTitle: 'Game Studio',
 
   // 数据类空模板
-  // TIPS 条目命名方式 0 custom(手动取名), 1 relation(关联类型)
-  // TIPS 枚举类型 0 custom(自定义), 1 item(条目), 2 assets(资源)，3 bool(开关)
-  // TIPS 属性值的类型 0 number, 1 string, 2 enum
-  dataTypeTemplate: {
-    typeName: '',
-    typeDesc: '',
-    naming: 0,
-    relationTypeIndex: 0,
+  // TIPS 条目设置方式: 0手动, 1关联指定类, 2与上一个类相同
+  // TIPS 属性类型: 0数值, 1字符串-手动, 2字符串-资源路径, 3选项-开关-, 4选项-条目-, 5选项-自定义
+  dataClassTemplate: {
+    label: '',
+    note: '',
+    settingMode: 0,
+    relationClass: 0,
     attr: [
       {
-        name: '',
+        label: '',
         note: '',
-        valueType: 0,
+        type: 0,
         defaultValue: 0,
-        enumType: 0,
-        enumAssetsType: '',
-        enumAssetsDirPath: '',
-        enumQuoteTypeIndex: 0,
-        enumCustomOption: [{ label: '', value: 0 }],
+        constraintDir: '',
+        quoteClass: 0,
+        options: [''],
       },
     ],
-    itemList: [{ name: '', note: '', value: [0] }],
+    itemList: [{ label: '', note: '', value: [0] }],
   },
 }

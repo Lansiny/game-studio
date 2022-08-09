@@ -30,7 +30,7 @@
 
 <script>
 export default {
-  name: 'AssetsSelectDialog',
+  name: 'DialogAssetsSelect',
   props: {
     isShow: {
       type: Boolean,

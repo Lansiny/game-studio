@@ -1,1 +1,20 @@
-[{"typeName":"","typeDesc":"","naming":"custom","relationTypeIndex":0,"attr":[{"attrName":"","attrDesc":"","valueType":"number","defaultValue":0,"enumType":0,"enumAssetsType":"","enumAssetsDirPath":"","enumQuoteTypeIndex":0,"enumCustomOptions":[{"label":"","value":0}]}],"itemList":[{"itemName":"","itemDesc":"","value":[0]}]}]
+[
+  {
+    "label": "",
+    "note": "",
+    "settingMode": 0,
+    "relationClass": 0,
+    "attr": [
+      {
+        "label": "",
+        "note": "",
+        "type": 0,
+        "defaultValue": 0,
+        "constraintDir": "",
+        "quoteClass": 0,
+        "options": [""]
+      }
+    ],
+    "itemList": [{ "label": "", "note": "", "value": [0] }]
+  }
+]

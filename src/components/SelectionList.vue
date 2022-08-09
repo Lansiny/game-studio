@@ -4,8 +4,16 @@
       v-for="(item, index) in list"
       :class="{ item: true, 'item-active': active === index }"
       :key="`list-${name}-${item.label}-${index}`"
+      tabindex="-1"
+      :title="item.note ? item.note : index + '&nbsp;' + item.label"
+      @click="select(index)"
+      @dblclick="$emit('ondblclick', item, name)"
+      @keydown.ctrl.x="cut"
+      @keydown.ctrl.c="copy"
+      @keydown.ctrl.v="paste"
+      @keydown.delete="del"
     >
-      <span :class="{ 'item-id': true, 'item-id-active': active === index }" :style="{ width: idLength + 'px' }">
+      <span :class="[{ 'item-id': true, 'item-id-active': active === index }]" :style="{ width: idLength + 'px' }">
         {{ index }}
       </span>
       <span class="item-label">{{ item.label }}</span>
@@ -17,18 +25,16 @@
 export default {
   name: 'SelectionList',
   props: {
-    list: {
-      type: Array,
-      required: true,
+    emptyItem: {
+      type: Object,
       default() {
-        return [{ label: '', value: 0 }]
+        return { label: '', note: '' }
       },
     },
-    isDisabled: {
-      type: Boolean,
-      required: true,
+    list: {
+      type: Array,
       default() {
-        return false
+        return [{ label: '', note: '' }]
       },
     },
     name: {
@@ -40,21 +46,22 @@ export default {
     },
     max: {
       type: Number,
-      required: true,
       default() {
         return 1000
       },
     },
-    active: {
+    defaultActive: {
       type: Number,
-      required: true,
       default() {
         return 0
       },
     },
   },
   data() {
-    return {}
+    return {
+      active: this.defaultActive,
+      clipboard: {},
+    }
   },
   computed: {
     idLength() {
@@ -63,6 +70,28 @@ export default {
         length -= 1
       }
       return length * 7
+    },
+  },
+  methods: {
+    select(index) {
+      this.active = index
+    },
+    del() {
+      const { ...template } = this.emptyItem
+      this.list[this.active] = template
+    },
+    cut() {
+      const { ...clipboard } = this.list[this.active]
+      this.clipboard = clipboard
+      this.del()
+    },
+    copy() {
+      const { ...clipboard } = this.list[this.active]
+      this.clipboard = clipboard
+    },
+    paste() {
+      const { ...clipboard } = this.clipboard
+      this.list[this.active] = clipboard
     },
   },
 }
@@ -87,7 +116,7 @@ export default {
   display: inline-block;
   text-align: right;
   padding: 0px 2px;
-  margin-right: 2px;
+  margin-right: 6px;
   border-right: 1px solid var(--color-list-label);
 }
 

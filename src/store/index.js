@@ -6,13 +6,17 @@ const { ipcRenderer } = window.require('electron')
 const fs = window.require('fs')
 const path = window.require('path')
 
+
+
+// TODO 路径改过了,需要重新配置
+
 export default createStore({
   state: {
     data: {
       scene: '',
       gameDB: '',
-      activeDB: '',
-      systemDB: '',
+      userDB: '',
+      sysDB: '',
       commonEvent: '',
       tileset: '',
       systemConfig: '',
@@ -27,8 +31,8 @@ export default createStore({
   getters: {
     scene: state => JSON.parse(state.data.scene),
     gameDB: state => JSON.parse(state.data.gameDB),
-    activeDB: state => JSON.parse(state.data.activeDB),
-    systemDB: state => JSON.parse(state.data.systemDB),
+    userDB: state => JSON.parse(state.data.userDB),
+    sysDB: state => JSON.parse(state.data.sysDB),
     commonEvent: state => JSON.parse(state.data.commonEvent),
     tileset: state => JSON.parse(state.data.tileset),
     systemConfig: state => JSON.parse(state.data.systemConfig),
@@ -40,11 +44,11 @@ export default createStore({
     writeGameDB: (state, gameDB = {}) => {
       state.data.gameDB = JSON.stringify(gameDB)
     },
-    writeActiveDB: (state, activeDB = {}) => {
-      state.data.activeDB = JSON.stringify(activeDB)
+    writeUserDB: (state, userDB = {}) => {
+      state.data.userDB = JSON.stringify(userDB)
     },
-    writeSystemDB: (state, systemDB = {}) => {
-      state.data.systemDB = JSON.stringify(systemDB)
+    writeSysDB: (state, sysDB = {}) => {
+      state.data.sysDB = JSON.stringify(sysDB)
     },
     writeCommonEvent: (state, commonEvent = {}) => {
       state.data.commonEvent = JSON.stringify(commonEvent)
@@ -101,9 +105,9 @@ export default createStore({
       state.prefixPath = tmpArr.join('\\') + '\\'
       checkDir(files, state.prefixPath)
       const dataPath = {
-        'ActiveDB.json': files.Data['ActiveDB.json'],
+        'UserDB.json': files.Data['UserDB.json'],
         'GameDB.json': files.Data['GameDB.json'],
-        'SystemDB.json': files.Data['SystemDB.json'],
+        'SysDB.json': files.Data['SysDB.json'],
         'Tileset.json': files.Data['Tileset.json'],
         'SystemConfig.json': files.Data['SystemConfig.json'],
         'CommonEvent.json': files.Data['CommonEvent.json'],
@@ -122,8 +126,8 @@ export default createStore({
       state.projectStatus = JSON.parse(fs.readFileSync(files['game.project'], 'utf-8'))
       state.data.scene = JSON.stringify(scene)
       state.data.gameDB = fs.readFileSync(dataPath['GameDB.json'], 'utf-8')
-      state.data.activeDB = fs.readFileSync(dataPath['ActiveDB.json'], 'utf-8')
-      state.data.systemDB = fs.readFileSync(dataPath['SystemDB.json'], 'utf-8')
+      state.data.userDB = fs.readFileSync(dataPath['UserDB.json'], 'utf-8')
+      state.data.sysDB = fs.readFileSync(dataPath['SysDB.json'], 'utf-8')
       state.data.commonEvent = fs.readFileSync(dataPath['CommonEvent.json'], 'utf-8')
       state.data.tileset = fs.readFileSync(dataPath['Tileset.json'], 'utf-8')
       state.data.systemConfig = fs.readFileSync(dataPath['SystemConfig.json'], 'utf-8')
@@ -145,8 +149,8 @@ export default createStore({
       const loading = ElLoading.service({ lock: true, text: '正在关闭...' })
       state.data.scene = ''
       state.data.gameDB = ''
-      state.data.activeDB = ''
-      state.data.systemDB = ''
+      state.data.userDB = ''
+      state.data.sysDB = ''
       state.data.commonEvent = ''
       state.data.tileset = ''
       state.data.systemConfig = ''
@@ -167,8 +171,8 @@ export default createStore({
       const loading = ElLoading.service({ lock: true, text: '正在保存...' })
       fs.writeFileSync(path.join(state.prefixPath, '/game.project'), JSON.stringify(state.projectStatus))
       fs.writeFileSync(state.dataPath['GameDB.json'], state.data.gameDB)
-      fs.writeFileSync(state.dataPath['ActiveDB.json'], state.data.activeDB)
-      fs.writeFileSync(state.dataPath['SystemDB.json'], state.data.systemDB)
+      fs.writeFileSync(state.dataPath['UserDB.json'], state.data.userDB)
+      fs.writeFileSync(state.dataPath['SysDB.json'], state.data.sysDB)
       fs.writeFileSync(state.dataPath['Tileset.json'], state.data.tileset)
       fs.writeFileSync(state.dataPath['CommonEvent.json'], state.data.commonEvent)
       fs.writeFileSync(state.dataPath['SystemConfig.json'], state.data.systemConfig)
