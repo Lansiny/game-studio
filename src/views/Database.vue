@@ -97,7 +97,8 @@
 
 <script>
 import { ElLoading } from 'element-plus'
-
+import Box from '@/components/Box.vue'
+import SelectionList from '@/components/SelectionList.vue'
 import settings from '@/settings'
 
 export default {
@@ -606,5 +607,4 @@ export default {
   width: 290px;
   line-height: normal;
 }
-
 </style>

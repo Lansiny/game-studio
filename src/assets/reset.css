@@ -86,6 +86,7 @@ video {
   font: inherit;
   font-weight: normal;
   vertical-align: baseline;
+  font-family: '宋体';
 }
 
 .clearfix:after,

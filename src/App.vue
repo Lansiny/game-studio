@@ -9,9 +9,7 @@
     <!-- 二级窗口 -->
     <Database :isShow="currentOpenedWindow === 'Database'" :currentDB="currentDB" />
     <!-- 组件测试 -->
-    <Box label="数据类型(类)" width="200px" height="100px"></Box>
-    <Box label="数据条目(项)" width="100px" height="200px"></Box>
-    <SelectionList />
+
   </div>
 </template>
 
@@ -19,17 +17,15 @@
 const { ipcRenderer } = window.require('electron')
 import settings from '@/settings'
 import Database from '@/views/Database.vue'
-import Box from '@/components/Box.vue'
-import SelectionList from '@/components/SelectionList.vue'
+
 export default {
   name: 'App',
-  components: { Database, Box, SelectionList },
+  components: { Database },
   data() {
     return {
-      listTestData: [{ label: 'A' }, { label: 'B' }, { label: 'C' }, { label: 'D' }],
 
       currentOpenedWindow: '',
-      currentDB: '',
+      currentDB: 'GameDB',
       keyLock: false,
     }
   },

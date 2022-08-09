@@ -42,7 +42,7 @@ export default {
   padding: 5px;
   padding-top: 10px;
   margin: 12px 4px;
-  border: 1px solid var(--color-border-box);
+  border: 1px solid var(--color-box-border);
 }
 
 .box-body {
@@ -54,12 +54,12 @@ export default {
 .box-label {
   display: inline-block;
   position: absolute;
-  top: -12px;
+  top: -10px;
   padding: 0px 3px;
   background: var(--color-bg);
   text-align: center;
   font-size: 14px;
   user-select: none;
-  color: #000;
+  color: var(--color-box-label);
 }
 </style>
