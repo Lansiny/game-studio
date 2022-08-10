@@ -1,8 +1,6 @@
 <template>
-  <div :class="{ 'tabs-pane': true, '.tabs-pane-active': isActive }" >
-    <div class="tabs-pane-ico" :style="{ 'background-image': `url(${iconPath})` }">
-      <slot></slot>
-    </div>
+  <div :class="{ 'tabs-pane': true, '.tabs-pane-active': isActive }">
+    <div class="tabs-pane-ico" :style="{ 'background-image': `url(${iconPath})` }" />
   </div>
 </template>
 
@@ -36,10 +34,10 @@ export default {
   height: 20px;
   width: 20px;
   background-color: var(--color-bg);
-  border-top: 1px solid var(--color-grey-light2);
-  border-left: 1px solid var(--color-grey-light2);
-  border-bottom: 2px solid var(--color-grey-light4);
-  border-right: 2px solid var(--color-grey-light4);
+  border-top: 1px solid var(--color-light);
+  border-left: 1px solid var(--color-light);
+  border-bottom: 2px solid var(--color-grey-dark1);
+  border-right: 2px solid var(--color-grey-dark1);
   user-select: none;
 }
 

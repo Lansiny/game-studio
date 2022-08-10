@@ -26,72 +26,12 @@ async function createWindow() {
 
   require('@electron/remote/main').initialize()
   require('@electron/remote/main').enable(win.webContents)
-  const menuTemp = [
-    {
-      label: '项目(F)',
-      submenu: [
-        {
-          label: '新建项目',
-          accelerator: 'ctrl+n',
-          click() {
-            win.webContents.send('project-ctl', 'new')
-          },
-        },
-        {
-          label: '打开项目',
-          accelerator: 'ctrl+o',
-          click() {
-            win.webContents.send('project-ctl', 'open')
-          },
-        },
-        {
-          label: '保存项目',
-          accelerator: 'ctrl+s',
-          enabled: false,
-          click() {
-            win.webContents.send('project-ctl', 'save')
-          },
-        },
-        {
-          type: 'separator',
-        },
-        {
-          label: '退出',
-          role: 'quit',
-        },
-      ],
-    },
-    {
-      label: '帮助(H)',
-      submenu: [
-        {
-          label: '手册',
-        },
-        {
-          label: '关于',
-        },
-        {
-          type: 'separator',
-        },
-        {
-          label: '开发者工具',
-          accelerator: 'f12',
-          role: 'toggleDevTools',
-        },
-        {
-          label: '重载页面',
-          accelerator: 'f5',
-          role: 'reload',
-        },
-      ],
-    },
-  ]
-  const menu = Menu.buildFromTemplate(menuTemp)
-  Menu.setApplicationMenu(menu)
+  Menu.setApplicationMenu(null)
 
   // 加载网页，如果是开发模式则加载服务器的url
   if (process.env.WEBPACK_DEV_SERVER_URL) {
     await win.loadURL(process.env.WEBPACK_DEV_SERVER_URL)
+    win.webContents.openDevTools()
   } else {
     createProtocol('app')
     win.loadURL('app://./index.html')
@@ -141,32 +81,3 @@ if (isDevelopment) {
     })
   }
 }
-
-ipcMain.on('project-ctl-result', (event, arg) => {
-  if (arg === 'open') {
-    const menu = Menu.getApplicationMenu()
-    // 保存项目
-    menu.items[0].submenu.items[2].enabled = true
-    // 关闭项目
-    menu.items[0].submenu.items[3].enabled = true
-    // 部署
-    menu.items[0].submenu.items[6].enabled = true
-    Menu.setApplicationMenu(menu)
-  } else if (arg === 'close') {
-    const menu = Menu.getApplicationMenu()
-    menu.items[0].submenu.items[2].enabled = false
-    menu.items[0].submenu.items[3].enabled = false
-    menu.items[0].submenu.items[6].enabled = false
-    Menu.setApplicationMenu(menu)
-  }
-  event.returnValue = true
-})
-
-ipcMain.on('window-close', (event, arg) => {
-  event.returnValue = true
-})
-
-// function setMenuItemEnabled(menu, label, bool) {
-
-//   return menu
-// }

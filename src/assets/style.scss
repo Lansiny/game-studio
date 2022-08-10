@@ -9,6 +9,7 @@
   --color-grey-dark3: #4f4f4f;
   --color-grey-dark4: #3d3d3d;
 
+  --color-light: white;
   --color-text: black;
   --color-text-disabled: var(--color-grey-dark1);
   --color-bg: var(--color-grey-light1);
@@ -20,8 +21,11 @@
   --color-list-bg: white;
   --color-list-label: var(--color-text);
   --color-list-border: var(--color-grey-light2);
-  --color-list-active-bg: #0967e2;
-
+  --color-menu-bg: white;
+  --color-menu-item-active-bg: #bce6ff;
+  --color-menu-item-active-border: #98c4ff;
+  --color-menu-item-hover-bg: #dbf2ff;
+  --color-menu-item-hover-border: #b7d6ff;
 }
 
 html,
@@ -40,113 +44,9 @@ button {
   border-right: 2px solid var(--color-grey-light4);
   user-select: none;
 
-  button:active {
-    box-shadow: 0px 0px 1px 1px var(--color-grey-light4) inset;
-    border: 1.5px solid var(--color-grey-dark1);
-  }
 }
 
-.list-header {
-  padding: 5px 0;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  height: 26px;
-
-  .list-header-btn {
-    display: block;
-    float: right;
-  }
-
-  .list-header-label {
-    display: block;
-    width: 100px;
-    user-select: none;
-  }
-}
-
-.list {
-  width: 100%;
-  height: 460px;
-  background-color: #fff;
-
-  ul {
-    overflow-y: auto;
-
-    li {
-      font-family: '宋体';
-      padding: 1px 0;
-      font-size: 14px;
-      user-select: none;
-      color: #000;
-
-      .label-list-id {
-        display: inline-block;
-        text-align: right;
-        padding: 0 4px;
-        width: 40px;
-      }
-
-      .label-list-name {
-        display: inline-block;
-        text-align: left;
-        padding-left: 0;
-      }
-    }
-
-    .li-active {
-      background-color: var(--color-active);
-      color: #fff;
-    }
-
-    .li-focus {
-      background-color: var(--color-active);
-    }
-
-    .li-disabled {
-      background-color: #fff;
-      color: var(--color-text-disabled);
-    }
-
-  }
-}
-
-.attr-option-list {
-  border: 1px solid #eaedf1;
-  width: 280px;
-  height: 180px;
-  border-radius: 5px;
-
-  li {
-    font-family: '宋体';
-    padding: 1px 0;
-    margin: 0;
-    font-size: 14px;
-    user-select: none;
-    border-radius: 4px;
-    line-height: normal;
-
-    .attr-option-id {
-      display: inline-block;
-      padding-left: 4px;
-      width: 35px;
-      text-align: right;
-      line-height: normal;
-    }
-
-    .attr-option-name {
-      display: inline-block;
-      text-align: left;
-      line-height: normal;
-    }
-  }
-
-  li:hover {
-    background-color: #f3f5f8;
-  }
-
-  li:active {
-    background-color: #b9c2d0;
-    color: #fff;
-  }
+button:active {
+  box-shadow: 0px 0px 1px 1px var(--color-grey-light4) inset;
+  border: 1.5px solid var(--color-grey-dark1);
 }
