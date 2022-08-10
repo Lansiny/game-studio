@@ -3,11 +3,13 @@
     <Menu></Menu>
     <Tabs></Tabs>
     <!-- 场景 -->
-    <Scene v-if="false" />
-    <!--数据库 -->
-    <Database v-if="true" :currentDB="'GameDB'" />
-    <!-- 公共事件 -->
-    <!-- 地图元件 -->
+    <div class="container">
+      <Scene v-if="false" />
+      <!--数据库 -->
+      <Database v-if="true" :currentDB="'GameDB'" />
+      <!-- 公共事件 -->
+      <!-- 地图元件 -->
+    </div>
   </div>
 </template>
 
@@ -40,4 +42,8 @@ export default {
 }
 </script>
 
-<style lang="scss" scoped></style>
+<style lang="scss" scoped>
+.container {
+  position: relative;
+}
+</style>

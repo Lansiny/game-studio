@@ -1,5 +1,5 @@
 <template>
-  <div class="box" :style="{ height: height, width: width }">
+  <div class="box" :style="{ height: height, width: width, float: float, top: y, left: x, position: position }">
     <span class="box-label">{{ label }}</span>
     <div class="box-body clearfix">
       <slot></slot>
@@ -11,6 +11,12 @@
 export default {
   name: 'Box',
   props: {
+    float: {
+      type: String,
+      default() {
+        return 'none'
+      },
+    },
     label: {
       type: String,
       default() {
@@ -20,13 +26,31 @@ export default {
     width: {
       type: String,
       default() {
-        return '200px'
+        return 'auto'
       },
     },
     height: {
       type: String,
       default() {
-        return '100px'
+        return 'auto'
+      },
+    },
+    y: {
+      type: String,
+      default() {
+        return '0px'
+      },
+    },
+    x: {
+      type: String,
+      default() {
+        return '0px'
+      },
+    },
+    position: {
+      type: String,
+      default() {
+        return 'absolute'
       },
     },
   },

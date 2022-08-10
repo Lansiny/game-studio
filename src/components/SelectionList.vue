@@ -16,7 +16,7 @@
       <span :class="[{ 'item-id': true, 'item-id-active': active === index }]" :style="{ width: idLength + 'px' }">
         {{ index }}
       </span>
-      <span class="item-label">{{ item.label }}</span>
+      <span :class="{ 'item-label': true, 'item-label-active': active === index }">{{ item.label }}</span>
     </li>
   </ul>
 </template>
@@ -69,7 +69,7 @@ export default {
       if (this.max % Math.pow(10, length - 1) === 0) {
         length -= 1
       }
-      return length * 7
+      return length * 7 + 6
     },
   },
   methods: {
@@ -94,6 +94,9 @@ export default {
       this.list[this.active] = clipboard
     },
   },
+  mounted() {
+    console.log(this.list)
+  },
 }
 </script>
 
@@ -115,22 +118,29 @@ export default {
 .item-id {
   display: inline-block;
   text-align: right;
-  padding: 0px 2px;
-  margin-right: 6px;
+  padding-left: 2px;
+  padding-right: 4px;
+  margin-right: 4px;
   border-right: 1px solid var(--color-list-label);
+  color: var(--color-text);
 }
 
 .item-label {
   display: inline-block;
   width: auto;
+  color: var(--color-text);
 }
 
 .item-active {
   background-color: var(--color-list-active-bg);
-  color: var(--color-list-bg);
 }
 
 .item-id-active {
   border-right: 1px solid var(--color-list-bg);
+  color: var(--color-list-bg);
+}
+
+.item-label-active {
+  color: var(--color-list-bg);
 }
 </style>
