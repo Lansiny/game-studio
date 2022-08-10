@@ -46,6 +46,7 @@ export default {
             { label: '首选项', click() {} },
             { type: 'divider' },
             { label: '重新载入', click() { location. reload() } },
+            { label: '开发者工具', click() { ipcRenderer.send('open-devtools') } },
             { label: '退出', click() { } },
           ],
         },

@@ -26,12 +26,20 @@ async function createWindow() {
 
   require('@electron/remote/main').initialize()
   require('@electron/remote/main').enable(win.webContents)
+
+  ipcMain.on('open-devtools', (event, arg) => {
+    if (win.webContents.isDevToolsOpened() && !process.env.IS_TEST) {
+      win.webContents.closeDevTools()
+    } else {
+      win.webContents.openDevTools({ mode: 'detach' })
+    }
+  })
+
   Menu.setApplicationMenu(null)
 
   // 加载网页，如果是开发模式则加载服务器的url
   if (process.env.WEBPACK_DEV_SERVER_URL) {
     await win.loadURL(process.env.WEBPACK_DEV_SERVER_URL)
-    win.webContents.openDevTools()
   } else {
     createProtocol('app')
     win.loadURL('app://./index.html')

@@ -24,13 +24,13 @@
     "directories": {
       "output": "build"
     },
+    "template": {
+      "from": "./template/",
+      "to": "template"
+    },
     "language": {
       "from": "./language/",
       "to": "language"
-    },
-    "extraResources": {
-      "from": "./extraResources/",
-      "to": "extraResources"
     },
     "asar": false,
     "win": {

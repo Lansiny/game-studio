@@ -1,32 +1,7 @@
 <template>
-  <el-dialog
-    v-model="isShow"
-    top="5vh"
-    width="1200px"
-    :close-on-press-escape="false"
-    :draggable="true"
-    :close-on-click-modal="false"
-  >
-    <template #header>{{ dbNname[currentDB] }}</template>
-    <el-row :gutter="4">
-      <!-- 类列表 -->
-      <el-col :span="4"> </el-col>
-      <!-- 项列表 -->
-      <el-col :span="4"> </el-col>
-      <!-- 编辑面板 -->
-      <el-col :span="16">
+  <div>
 
-      </el-col>
-    </el-row>
-    <!-- 更改上限 -->
-
-    <template #footer>
-      <button @click="saveData">应用</button>
-      <button @click="saveData">确定</button>
-      <button @click="loadData">还原</button>
-      <button @click="loadData">取消</button>
-    </template>
-  </el-dialog>
+  </div>
 </template>
 
 <script>
@@ -43,13 +18,6 @@ export default {
       required: true,
       default() {
         return 'GameDB'
-      },
-    },
-    isShow: {
-      type: Boolean,
-      required: true,
-      default() {
-        return false
       },
     },
   },
