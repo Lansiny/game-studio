@@ -34,20 +34,3 @@ body {
   color: black;
   background-color: var(--color-bg);
 }
-
-button {
-  margin: 0;
-  padding: 2px 4px;
-  background-color: var(--color-grey-light1);
-  border-top: 1px solid var(--color-grey-light2);
-  border-left: 1px solid var(--color-grey-light2);
-  border-bottom: 2px solid var(--color-grey-light4);
-  border-right: 2px solid var(--color-grey-light4);
-  user-select: none;
-
-}
-
-button:active {
-  box-shadow: 0px 0px 1px 1px var(--color-grey-light4) inset;
-  border: 1.5px solid var(--color-grey-dark1);
-}

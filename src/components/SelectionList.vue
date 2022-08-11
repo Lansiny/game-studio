@@ -94,9 +94,6 @@ export default {
       this.list[this.active] = clipboard
     },
   },
-  mounted() {
-    console.log(this.list)
-  },
 }
 </script>
 

@@ -1,6 +1,6 @@
 <template>
   <div>
-    <Box label="数据类" width="260px" :height="innerHeight - 460 + 'px'" :x="0 + 'px'" :y="'0px'">
+    <Box x="4px" width="260px" :height="classBoxH + 'px'" label="数据类">
       <SelectionList
         v-if="dataClassTemplate !== null && dataList !== null"
         name="data-class"
@@ -10,7 +10,7 @@
         :defaultActive="currentClass"
       />
     </Box>
-    <Box label="数据项" width="260px" :height="innerHeight - 90 + 'px'" :x="260 + 24 + 'px'" :y="'0px'">
+    <Box :x="260 + 24 + 'px'" width="260px" :height="innerHeight - 90 + 'px'" label="数据项">
       <SelectionList
         v-if="dataClassTemplate !== null && dataList !== null"
         name="data-item"
@@ -20,17 +20,25 @@
         :defaultActive="currentItem"
       />
     </Box>
+
+    <Button :x="142 + 'px'" :y="classBoxH + 34 + 'px'" label="更改上限" />
+    <Button :x="220 + 'px'" :y="classBoxH + 34 + 'px'" label="类定义" />
+    <Label x="6px" :y="classBoxH + 38 + 'px'">说明</Label>
+    <Textarea x="8px" :y="classBoxH + 62 + 'px'" width="266px" height="195px" :text="dataList[currentClass].note" />
   </div>
 </template>
 
 <script>
+import settings from '@/settings'
 import Box from '@/components/Box.vue'
 import SelectionList from '@/components/SelectionList.vue'
-import settings from '@/settings'
+import Button from '@/components/Button.vue'
+import Textarea from '@/components/Textarea.vue'
+import Label from '@/components/Label.vue'
 
 export default {
   name: 'Database',
-  components: { Box, SelectionList },
+  components: { Box, SelectionList, Button, Textarea, Label },
   props: {
     currentDB: {
       type: String,
@@ -42,6 +50,7 @@ export default {
   },
   data() {
     return {
+      text1: 'aa',
       innerHeight: 0,
       currentClass: 0,
       currentItem: 0,
@@ -54,7 +63,7 @@ export default {
       dataList: [
         {
           label: '角色',
-          note: '',
+          note: '在这里设置跟角色有关的数据',
           settingMode: 0,
           relationClass: 0,
           attr: [
@@ -73,7 +82,11 @@ export default {
       ],
     }
   },
-  computed: {},
+  computed: {
+    classBoxH() {
+      return this.innerHeight - 460
+    },
+  },
   mounted() {
     this.loadData()
     this.handleResize()

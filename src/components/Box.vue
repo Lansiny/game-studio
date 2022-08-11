@@ -1,5 +1,5 @@
 <template>
-  <div class="box" :style="{ height: height, width: width, float: float, top: y, left: x, position: position }">
+  <div class="box" :style="{ height, width, top: y, left: x, position }">
     <span class="box-label">{{ label }}</span>
     <div class="box-body clearfix">
       <slot></slot>
@@ -11,12 +11,6 @@
 export default {
   name: 'Box',
   props: {
-    float: {
-      type: String,
-      default() {
-        return 'none'
-      },
-    },
     label: {
       type: String,
       default() {
@@ -62,7 +56,6 @@ export default {
 
 <style lang="scss" scoped>
 .box {
-  position: relative;
   padding: 5px;
   padding-top: 10px;
   margin: 12px 4px;
