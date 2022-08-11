@@ -1,13 +1,14 @@
 <template>
-  <ul class="list">
+  <ul class="list" :style="{ height: h, width: w, top: y, left: x, position }">
     <li
       v-for="(item, index) in list"
       :class="{ item: true, 'item-active': active === index }"
-      :key="`list-${name}-${item.label}-${index}`"
+      :style="{ width: `calc(12px + ${w})` }"
+      :key="`list-${name}-${index}`"
       tabindex="-1"
       :title="item.note ? item.note : index + '&nbsp;' + item.label"
-      @click="select(index)"
-      @dblclick="$emit('ondblclick', item, name)"
+      @click="$emit('onclick', index, item, name)"
+      @dblclick="$emit('ondblclick', index, item, name)"
       @keydown.ctrl.x="cut"
       @keydown.ctrl.c="copy"
       @keydown.ctrl.v="paste"
@@ -16,7 +17,7 @@
       <span :class="[{ 'item-id': true, 'item-id-active': active === index }]" :style="{ width: idLength + 'px' }">
         {{ index }}
       </span>
-      <span :class="{ 'item-label': true, 'item-label-active': active === index }">{{ item.label }}</span>
+      <span :class="{ 'item-label': true, 'item-label-active': active === index }">{{ getLabel(item.label, index) }}</span>
     </li>
   </ul>
 </template>
@@ -25,6 +26,36 @@
 export default {
   name: 'SelectionList',
   props: {
+    y: {
+      type: String,
+      default() {
+        return '0px'
+      },
+    },
+    x: {
+      type: String,
+      default() {
+        return '0px'
+      },
+    },
+    position: {
+      type: String,
+      default() {
+        return 'absolute'
+      },
+    },
+    w: {
+      type: String,
+      default() {
+        return 'calc(100% - 4px)'
+      },
+    },
+    h: {
+      type: String,
+      default() {
+        return 'calc(100% - 4px)'
+      },
+    },
     emptyItem: {
       type: Object,
       default() {
@@ -50,16 +81,21 @@ export default {
         return 1000
       },
     },
-    defaultActive: {
+    active: {
       type: Number,
       default() {
         return 0
       },
     },
+    labelMaxWidth: {
+      type: Number,
+      default() {
+        return 12 * 20
+      },
+    },
   },
   data() {
     return {
-      active: this.defaultActive,
       clipboard: {},
     }
   },
@@ -69,12 +105,23 @@ export default {
       if (this.max % Math.pow(10, length - 1) === 0) {
         length -= 1
       }
-      return length * 7 + 6
+      return length * 6 + 6
     },
   },
   methods: {
-    select(index) {
-      this.active = index
+    getLabel(label) {
+      let str = label
+      let canvas = document.createElement('canvas')
+      let context = canvas.getContext('2d')
+      context.font = '14px 宋体'
+      let strWidth = context.measureText(label).width
+      canvas = null
+      context = null
+      if (strWidth > this.labelMaxWidth) {
+        return str.slice(0, this.labelMaxWidth / 14 - 2) + '...'
+      } else {
+        return str
+      }
     },
     del() {
       const { ...template } = this.emptyItem
@@ -99,14 +146,12 @@ export default {
 
 <style lang="scss" scoped>
 .list {
-  width: calc(100% - 4px);
   border: 2px inset var(--color-list-border);
   background-color: var(--color-list-bg);
-  height: calc(100% - 4px);
   overflow-y: auto;
 }
 .item {
-  font-size: 14px;
+  font-size: 12px;
   user-select: none;
   color: var(--color-list-label);
   line-height: 1;

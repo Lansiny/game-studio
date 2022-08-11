@@ -1,5 +1,5 @@
 <template>
-  <div class="box" :style="{ height, width, top: y, left: x, position }">
+  <div class="box" :style="{ height: h, width: w, top: y, left: x, position }">
     <span class="box-label">{{ label }}</span>
     <div class="box-body clearfix">
       <slot></slot>
@@ -17,13 +17,13 @@ export default {
         return 'Box'
       },
     },
-    width: {
+    w: {
       type: String,
       default() {
         return 'auto'
       },
     },
-    height: {
+    h: {
       type: String,
       default() {
         return 'auto'
@@ -57,8 +57,8 @@ export default {
 <style lang="scss" scoped>
 .box {
   padding: 5px;
-  padding-top: 10px;
-  margin: 12px 4px;
+  padding-top: 8px;
+  margin: 10px 4px;
   border: 1px solid var(--color-box-border);
 }
 
@@ -71,11 +71,11 @@ export default {
 .box-label {
   display: inline-block;
   position: absolute;
-  top: -10px;
+  top: -8px;
   padding: 0px 3px;
   background: var(--color-bg);
   text-align: center;
-  font-size: 14px;
+  font-size: 12px;
   user-select: none;
   color: var(--color-box-label);
 }

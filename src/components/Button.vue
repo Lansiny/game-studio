@@ -1,6 +1,8 @@
 <template>
-  <button class="button" :style="{ height, width, top: y, left: x, position, padding }">
+  <button :class="{ button: true, 'button-active': active }" :style="{ height: h, width: w, top: y, left: x, position, padding }">
+    <!-- 用了label就最好别用slot -->
     {{ label }}
+    <slot></slot>
   </button>
 </template>
 
@@ -8,19 +10,25 @@
 export default {
   name: 'Button',
   props: {
+    active: {
+      type: Boolean,
+      default() {
+        return false
+      },
+    },
     label: {
       type: String,
       default() {
-        return 'Button'
+        return ''
       },
     },
-    width: {
+    w: {
       type: String,
       default() {
         return 'auto'
       },
     },
-    height: {
+    h: {
       type: String,
       default() {
         return 'auto'
@@ -60,6 +68,7 @@ export default {
 <style lang="scss" scoped>
 .button {
   font-family: '宋体';
+  font-size: 12px;
   margin: 0;
   background-color: var(--color-grey-light1);
   border-top: 1px solid var(--color-light);
@@ -67,6 +76,11 @@ export default {
   border-bottom: 2px solid var(--color-grey-light4);
   border-right: 2px solid var(--color-grey-light4);
   user-select: none;
+}
+
+.button-active {
+  box-shadow: 0px 0px 1px 1px var(--color-grey-light4) inset;
+  border: 1.5px solid var(--color-grey-dark1);
 }
 
 .button:active {

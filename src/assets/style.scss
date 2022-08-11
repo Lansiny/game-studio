@@ -34,3 +34,26 @@ body {
   color: black;
   background-color: var(--color-bg);
 }
+
+
+select {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-family: '宋体';
+  font-size: 12px;
+  resize: none;
+}
+
+select:focus {
+  outline: 0;
+}
+
+textarea {
+  position: absolute;
+  resize: none;
+}
+
+textarea:focus {
+  outline: 0;
+}

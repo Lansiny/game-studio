@@ -1,24 +1,46 @@
 <template>
-  <textarea v-model="text" class="textarea" :style="{ height, width, top: y, left: x, position }" />
+  <input
+    type="text"
+    :value="text"
+    @input="$emit('update:text', $event.target.value)"
+    class="input"
+    :placeholder="placeholder"
+    :style="{ height: h, width: w, top: y, left: x, position }"
+    spellcheck="false"
+    :disabled="disabled"
+  />
 </template>
 
 <script>
 export default {
-  name: 'Textarea',
+  name: 'InputText',
+  emits: ['update:text'],
   props: {
+    disabled: {
+      type: Boolean,
+      default() {
+        return false
+      },
+    },
     text: {
       type: String,
       default() {
         return ''
       },
     },
-    width: {
+    placeholder: {
+      type: String,
+      default() {
+        return ''
+      },
+    },
+    w: {
       type: String,
       default() {
         return 'auto'
       },
     },
-    height: {
+    h: {
       type: String,
       default() {
         return 'auto'
@@ -50,11 +72,14 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.textarea {
+.input {
+  font-family: '宋体';
+
+  font-size: 12px;
   resize: none;
 }
 
-.textarea:focus {
+.input:focus {
   outline: 0;
 }
 </style>

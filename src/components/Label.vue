@@ -1,5 +1,5 @@
 <template>
-  <span class="label" :style="{ height, width, top: y, left: x, position, padding, 'font-size': fontSize }">
+  <span class="label" :style="{ height: h, width: w, top: y, left: x, position, padding, 'font-size': fontSize }">
     <slot></slot>
   </span>
 </template>
@@ -8,13 +8,13 @@
 export default {
   name: 'Label',
   props: {
-    width: {
+    w: {
       type: String,
       default() {
         return 'auto'
       },
     },
-    height: {
+    h: {
       type: String,
       default() {
         return 'auto'
@@ -41,13 +41,13 @@ export default {
     padding: {
       type: String,
       default() {
-        return '2px 4px'
+        return '0'
       },
     },
     fontSize: {
       type: String,
       default() {
-        return '14px'
+        return '12px'
       },
     },
   },
