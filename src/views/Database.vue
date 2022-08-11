@@ -87,33 +87,47 @@
       ></textarea>
     </Box>
     <!-- 导航 -->
-    <Button
-      :x="editBoxX + 'px'"
-      y="10px"
-      padding="10px 5px"
-      :active="currentMode === 0"
-      label="编辑模式"
-      @click="handleChangeToEditMode"
-    />
-    <Button
-      :x="editBoxX + 61 + 'px'"
-      y="10px"
-      padding="10px 5px"
-      :active="currentMode === 1"
-      label="定义模式"
-      @click="handleChangeToDefineMode"
-    />
-    
+    <Box :x="editBoxX - 8 + 'px'" w="708px" h="44px" label="">
+      <Button x="6px" y="10px" padding="10px 5px" :active="currentMode === 0" label="编辑模式" @click="handleChangeToEditMode" />
+      <Button
+        x="67px"
+        y="10px"
+        padding="10px 5px"
+        :active="currentMode === 1"
+        label="定义模式"
+        @click="handleChangeToDefineMode"
+      />
+
+      <Label v-show="currentMode === 1" :x="140 + 'px'" y="10px">数据项命名方式</Label>
+      <select
+        v-show="currentMode === 1"
+        v-model="currentClass.settingMode"
+        :style="{ left: 139 + 'px', top: '26px', width: '110px', height: '18px' }"
+      >
+        <option :value="0">手动设置</option>
+        <option :value="1">关联类型</option>
+      </select>
+
+      <InputNumber
+        v-show="currentMode === 1 && currentClass.settingMode === 1"
+        v-model:number="currentClass.relationClass"
+        x="250px"
+        y="26px"
+        w="40px"
+        h="12px"
+        :min="0"
+        :max="dataList.length - 1"
+      />
+      <Label v-show="currentMode === 1 && currentClass.settingMode === 1" x="300px" y="28px">
+        {{ dataList[currentClass.relationClass] ? '[' + dataList[currentClass.relationClass].label + ']' : '' }}
+      </Label>
+    </Box>
+    <!-- 定义模式 -->
+    <Box v-show="currentMode === 1" :x="editBoxX - 8 + 'px'" y="70px" w="708px" :h="classBoxH + 174 + 'px'" label="属性定义">
+    </Box>
     <!-- 编辑模式 -->
-    <Label v-show="currentMode === 0" :x="editBoxX + 140 + 'px'" y="10px">数据项名称设置方式</Label>
-    <select
-      v-show="currentMode === 0"
-      v-model="currentClass.settingMode"
-      :style="{ left: editBoxX + 140 + 'px', top: '26px', width: '110px', height: '18px' }"
-    >
-      <option :value="0">手动设置</option>
-      <option :value="1">关联指定类型</option>
-    </select>
+    <Box v-show="currentMode === 0" :x="editBoxX - 8 + 'px'" y="70px" w="708px" :h="classBoxH + 174 + 'px'" label="项目编辑">
+    </Box>
   </div>
 </template>
 
@@ -123,11 +137,12 @@ import Box from '@/components/Box.vue'
 import SelectionList from '@/components/SelectionList.vue'
 import Button from '@/components/Button.vue'
 import InputText from '@/components/InputText.vue'
+import InputNumber from '@/components/InputNumber.vue'
 import Label from '@/components/Label.vue'
 
 export default {
   name: 'Database',
-  components: { Box, SelectionList, Button, InputText, Label },
+  components: { Box, SelectionList, Button, InputText, InputNumber, Label },
   props: {
     currentDB: {
       type: String,
@@ -139,6 +154,7 @@ export default {
   },
   data() {
     return {
+      test: 1,
       currentClassIndex: 0,
       currentItemIndex: 0,
       currentAttrIndex: 0,
