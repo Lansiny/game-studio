@@ -162,8 +162,6 @@ export default {
   position: relative;
   display: block;
   float: left;
-  font-family: 'Microsoft YaHei';
-  font-size: 12px;
   line-height: 1.4;
   padding: 0 6px;
   height: 17px;
@@ -171,6 +169,7 @@ export default {
   user-select: none;
   background-color: var(--color-menu-bg);
   border: 1px solid var(--color-menu-bg);
+
 }
 
 .menu-item-active {
@@ -200,7 +199,7 @@ export default {
   position: absolute;
   left: -1px;
   top: 18px;
-  font-size: 13px;
+  /* font-size: 13px; */
   line-height: 1.4;
   padding: 2px;
   width: 500px;
@@ -219,7 +218,6 @@ export default {
 }
 
 .submenu-item {
-  font-family: 'Microsoft YaHei';
   width: calc(100% - 30px);
   padding: 3px 0px;
   padding-left: 30px;

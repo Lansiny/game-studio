@@ -1,3 +1,5 @@
 export default {
-  message: {},
+  database: {
+    label: 'Label',
+  },
 }

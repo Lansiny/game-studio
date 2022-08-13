@@ -9,7 +9,7 @@ const i18n = createI18n({
   fallbackLocale: 'en_US',
   globalInjection: true,
   legacy: false,
-  locale: 'zh_CN',
+  locale: 'en_US',
   messages: { zh_CN, zh_TW, en_US, ja_JP },
 })
 

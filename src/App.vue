@@ -35,6 +35,7 @@ export default {
     this.handleResize()
     document.title = settings.defaultTitle
     window.addEventListener('keydown', e => {
+      console.log(e.key)
       if (e.key === 'F5') {
         location.reload()
       } else if (e.key === 'F12') {

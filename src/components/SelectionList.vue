@@ -1,19 +1,23 @@
 <template>
-  <ul class="list" :style="{ height: h, width: w, top: y, left: x }">
+  <ul class="list" :style="styleList">
     <li
       v-for="(item, index) in list"
       :class="{ item: true, 'item-active': active === index }"
       :key="`list-${name}-${index}`"
       tabindex="-1"
       :title="item.label ? item.label : item"
-      @click="$emit('onclick', index, item, name)"
-      @dblclick="$emit('ondblclick', index, item, name)"
-      @keydown.ctrl.x="cut"
-      @keydown.ctrl.c="copy"
-      @keydown.ctrl.v="paste"
-      @keydown.delete="del"
-      @keydown.up="$emit('moveup', index, item, name)"
-      @keydown.down="$emit('movedown', index, item, name)"
+      @click="$emit('onclick', index, name)"
+      @dblclick="$emit('ondblclick', index, name)"
+      @keydown.ctrl.x="$emit('cut', index, name)"
+      @keydown.ctrl.c="$emit('copy', index, name)"
+      @keydown.ctrl.v="$emit('paste', index, name)"
+      @keydown.delete="$emit('clear', index, name)"
+      @keydown.ctrl.delete="$emit('del', index, name)"
+      @keydown.insert="$emit('insert', index, name)"
+      @keydown.ctrl.up="$emit('moveUp', index, name)"
+      @keydown.ctrl.down="$emit('moveDown', index, name)"
+      @keydown.up="$emit('selectUp', index, name)"
+      @keydown.down="$emit('selectDown', index, name)"
     >
       <span
         v-show="isShowId"
@@ -22,7 +26,9 @@
       >
         {{ index }}
       </span>
-      <span :class="{ 'item-label': true, 'item-label-active': active === index }">{{ item.label ? item.label : item }}</span>
+      <span :class="{ 'item-label': true, 'item-label-active': active === index }">
+        {{ item.label ? item.label : item.label === '' ? item.label : item }}
+      </span>
     </li>
   </ul>
 </template>
@@ -31,40 +37,16 @@
 export default {
   name: 'SelectionList',
   props: {
+    styleList: {
+      type: [Object, String],
+      default() {
+        return {}
+      },
+    },
     isShowId: {
       type: Boolean,
       default() {
         return true
-      },
-    },
-    y: {
-      type: String,
-      default() {
-        return '0px'
-      },
-    },
-    x: {
-      type: String,
-      default() {
-        return '0px'
-      },
-    },
-    w: {
-      type: String,
-      default() {
-        return '100px'
-      },
-    },
-    h: {
-      type: String,
-      default() {
-        return '100px'
-      },
-    },
-    emptyItem: {
-      type: [Object, String],
-      default() {
-        return ''
       },
     },
     list: {
@@ -93,42 +75,13 @@ export default {
       },
     },
   },
-  data() {
-    return {
-      clipboard: {},
-    }
-  },
   computed: {
     idLength() {
       let length = this.max.toString().length
       if (this.max % Math.pow(10, length - 1) === 0) {
         length -= 1
       }
-      return length * 6 + 6
-    },
-  },
-  methods: {
-    del() {
-      const type = typeof this.emptyItem
-      if (type === 'object') {
-        const { ...template } = this.emptyItem
-        this.list[this.active] = template
-      } else {
-        this.list[this.active] = this.emptyItem
-      }
-    },
-    cut() {
-      const { ...clipboard } = this.list[this.active]
-      this.clipboard = clipboard
-      this.del()
-    },
-    copy() {
-      const { ...clipboard } = this.list[this.active]
-      this.clipboard = clipboard
-    },
-    paste() {
-      const { ...clipboard } = this.clipboard
-      this.list[this.active] = clipboard
+      return length * 7 + 4
     },
   },
 }
@@ -141,6 +94,7 @@ export default {
   overflow: auto;
   position: absolute;
 }
+
 .item {
   user-select: none;
   color: var(--color-list-label);
@@ -152,16 +106,16 @@ export default {
 .item-id {
   display: inline-block;
   text-align: right;
-  padding-left: 2px;
-  padding-right: 2px;
+  padding-left: 4px;
+  padding-right: 6px;
   border-right: 1px solid var(--color-list-label);
   color: var(--color-text);
 }
 
 .item-label {
   display: inline-block;
-  padding-right: 6px;
-  padding-left: 6px;
+  padding-right: 4px;
+  padding-left: 4px;
   color: var(--color-text);
 }
 
