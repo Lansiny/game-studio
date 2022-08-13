@@ -33,8 +33,9 @@ html,
 body {
   color: black;
   background-color: var(--color-bg);
+  font-family: '宋体';
+  font-size: 12px;
 }
-
 
 select {
   position: absolute;
@@ -43,6 +44,7 @@ select {
   font-family: '宋体';
   font-size: 12px;
   resize: none;
+  height: 18px;
 }
 
 select:focus {
@@ -56,4 +58,40 @@ textarea {
 
 textarea:focus {
   outline: 0;
+}
+
+input {
+  font-family: '宋体';
+  font-size: 12px;
+  resize: none;
+  position: absolute;
+  height: 12px;
+}
+
+input:focus {
+  outline: 0;
+}
+
+button {
+  position: absolute;
+  font-family: '宋体';
+  padding: 0px 0px;
+  margin: 0;
+  text-align: center;
+  background-color: var(--color-grey-light1);
+  border-top: 1px solid var(--color-light);
+  border-left: 1px solid var(--color-light);
+  border-bottom: 2px solid var(--color-grey-light4);
+  border-right: 2px solid var(--color-grey-light4);
+  user-select: none;
+}
+
+button.active {
+  box-shadow: 0px 0px 1px 1px var(--color-grey-light4) inset;
+  border: 1.5px solid var(--color-grey-dark1);
+}
+
+button:active {
+  box-shadow: 0px 0px 1px 1px var(--color-grey-light4) inset;
+  border: 1.5px solid var(--color-grey-dark1);
 }

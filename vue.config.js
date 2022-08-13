@@ -4,6 +4,7 @@ module.exports = defineConfig({
   transpileDependencies: true,
   publicPath: process.env.NODE_ENV === 'production' ? './' : '/',
   productionSourceMap: true,
+
   configureWebpack: config => {
     config.devtool = 'source-map'
   },
@@ -13,5 +14,7 @@ module.exports = defineConfig({
     config.devtool(process.env.NODE_ENV === 'production' ? false : 'source-map')
     // 或者
     // config.devtool(config.mode === 'production' ? false : 'source-map')
+
+    config.resolve.alias.set('vue-i18n', 'vue-i18n/dist/vue-i18n.cjs.js')
   },
 })

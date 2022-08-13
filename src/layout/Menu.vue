@@ -45,9 +45,19 @@ export default {
             { label: '游戏部署', click() {} },
             { label: '首选项', click() {} },
             { type: 'divider' },
-            { label: '重新载入', click() { location. reload() } },
-            { label: '开发者工具', click() { ipcRenderer.send('open-devtools') } },
-            { label: '退出', click() { } },
+            {
+              label: '重新载入',
+              click() {
+                location.reload()
+              },
+            },
+            {
+              label: '开发者工具',
+              click() {
+                ipcRenderer.send('open-devtools')
+              },
+            },
+            { label: '退出', click() {} },
           ],
         },
         {
@@ -141,7 +151,7 @@ export default {
 }
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .menu {
   height: 18px;
   width: 100%;
@@ -183,8 +193,8 @@ export default {
   height: 100%;
   position: absolute;
   z-index: 999;
-  // background-color: black;
-  // opacity: 0.1;
+  /* background-color: black;
+  opacity: 0.1; */
 }
 .submenu {
   position: absolute;

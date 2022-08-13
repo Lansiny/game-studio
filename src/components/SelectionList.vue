@@ -1,23 +1,28 @@
 <template>
-  <ul class="list" :style="{ height: h, width: w, top: y, left: x, position }">
+  <ul class="list" :style="{ height: h, width: w, top: y, left: x }">
     <li
       v-for="(item, index) in list"
       :class="{ item: true, 'item-active': active === index }"
-      :style="{ width: `calc(12px + ${w})` }"
       :key="`list-${name}-${index}`"
       tabindex="-1"
-      :title="item.note ? item.note : index + '&nbsp;' + item.label"
+      :title="item.label ? item.label : item"
       @click="$emit('onclick', index, item, name)"
       @dblclick="$emit('ondblclick', index, item, name)"
       @keydown.ctrl.x="cut"
       @keydown.ctrl.c="copy"
       @keydown.ctrl.v="paste"
       @keydown.delete="del"
+      @keydown.up="$emit('moveup', index, item, name)"
+      @keydown.down="$emit('movedown', index, item, name)"
     >
-      <span :class="[{ 'item-id': true, 'item-id-active': active === index }]" :style="{ width: idLength + 'px' }">
+      <span
+        v-show="isShowId"
+        :class="{ 'item-id': true, 'item-id-active': active === index }"
+        :style="{ width: idLength + 'px' }"
+      >
         {{ index }}
       </span>
-      <span :class="{ 'item-label': true, 'item-label-active': active === index }">{{ getLabel(item.label, index) }}</span>
+      <span :class="{ 'item-label': true, 'item-label-active': active === index }">{{ item.label ? item.label : item }}</span>
     </li>
   </ul>
 </template>
@@ -26,6 +31,12 @@
 export default {
   name: 'SelectionList',
   props: {
+    isShowId: {
+      type: Boolean,
+      default() {
+        return true
+      },
+    },
     y: {
       type: String,
       default() {
@@ -38,28 +49,22 @@ export default {
         return '0px'
       },
     },
-    position: {
-      type: String,
-      default() {
-        return 'absolute'
-      },
-    },
     w: {
       type: String,
       default() {
-        return 'calc(100% - 4px)'
+        return '100px'
       },
     },
     h: {
       type: String,
       default() {
-        return 'calc(100% - 4px)'
+        return '100px'
       },
     },
     emptyItem: {
-      type: Object,
+      type: [Object, String],
       default() {
-        return { label: '', note: '' }
+        return ''
       },
     },
     list: {
@@ -87,12 +92,6 @@ export default {
         return 0
       },
     },
-    labelMaxWidth: {
-      type: Number,
-      default() {
-        return 12 * 20
-      },
-    },
   },
   data() {
     return {
@@ -109,23 +108,14 @@ export default {
     },
   },
   methods: {
-    getLabel(label) {
-      let str = label
-      let canvas = document.createElement('canvas')
-      let context = canvas.getContext('2d')
-      context.font = '14px 宋体'
-      let strWidth = context.measureText(label).width
-      canvas = null
-      context = null
-      if (strWidth > this.labelMaxWidth) {
-        return str.slice(0, this.labelMaxWidth / 14 - 2) + '...'
-      } else {
-        return str
-      }
-    },
     del() {
-      const { ...template } = this.emptyItem
-      this.list[this.active] = template
+      const type = typeof this.emptyItem
+      if (type === 'object') {
+        const { ...template } = this.emptyItem
+        this.list[this.active] = template
+      } else {
+        this.list[this.active] = this.emptyItem
+      }
     },
     cut() {
       const { ...clipboard } = this.list[this.active]
@@ -144,32 +134,34 @@ export default {
 }
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .list {
   border: 2px inset var(--color-list-border);
   background-color: var(--color-list-bg);
-  overflow-y: auto;
+  overflow: auto;
+  position: absolute;
 }
 .item {
-  font-size: 12px;
   user-select: none;
   color: var(--color-list-label);
   line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
 }
 
 .item-id {
   display: inline-block;
   text-align: right;
   padding-left: 2px;
-  padding-right: 4px;
-  margin-right: 4px;
+  padding-right: 2px;
   border-right: 1px solid var(--color-list-label);
   color: var(--color-text);
 }
 
 .item-label {
   display: inline-block;
-  width: auto;
+  padding-right: 6px;
+  padding-left: 6px;
   color: var(--color-text);
 }
 

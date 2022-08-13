@@ -6,7 +6,7 @@
     <div class="container">
       <Scene v-if="false" />
       <!--数据库 -->
-      <Database v-if="true" :currentDB="'GameDB'" />
+      <Database v-if="true" :currentDB="'GameDB'" :innerH="innerH" :innerW="innerW" />
       <!-- 公共事件 -->
       <!-- 地图元件 -->
     </div>
@@ -26,10 +26,13 @@ export default {
   name: 'App',
   components: { Menu, Tabs, Scene, Database },
   data() {
-    return {}
+    return {
+      innerH: 0,
+      innerW: 0,
+    }
   },
-  methods: {},
   mounted() {
+    this.handleResize()
     document.title = settings.defaultTitle
     window.addEventListener('keydown', e => {
       if (e.key === 'F5') {
@@ -38,6 +41,14 @@ export default {
         ipcRenderer.send('open-devtools')
       }
     })
+
+    window.addEventListener('resize', this.handleResize)
+  },
+  methods: {
+    handleResize() {
+      this.innerH = window.innerHeight
+      this.innerW = window.innerWidth
+    },
   },
 }
 </script>

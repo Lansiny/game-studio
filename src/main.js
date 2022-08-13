@@ -1,11 +1,10 @@
 import { createApp } from 'vue'
-// import VueI18n from 'vue-i18n'
 import App from '@/App.vue'
 import store from '@/store'
-// import ElementPlus from 'element-plus'
+import i18n from '@/i18n'
 import '@/assets/reset.css'
-import '@/assets/style.scss'
+import '@/assets/style.css'
 
 const app = createApp(App)
-// app.use(ElementPlus)
-app.use(store).mount('#app')
+
+app.use(i18n).use(store).mount('#app')

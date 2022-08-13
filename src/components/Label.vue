@@ -1,5 +1,5 @@
 <template>
-  <span class="label" :style="{ height: h, width: w, top: y, left: x, position, padding, 'font-size': fontSize }">
+  <span class="label" :style="{ height: h, width: w, top: y, left: x, 'text-align': textAlign }">
     <slot></slot>
   </span>
 </template>
@@ -8,6 +8,12 @@
 export default {
   name: 'Label',
   props: {
+    textAlign: {
+      type: String,
+      default() {
+        return 'center'
+      },
+    },
     w: {
       type: String,
       default() {
@@ -32,24 +38,6 @@ export default {
         return '0px'
       },
     },
-    position: {
-      type: String,
-      default() {
-        return 'absolute'
-      },
-    },
-    padding: {
-      type: String,
-      default() {
-        return '0'
-      },
-    },
-    fontSize: {
-      type: String,
-      default() {
-        return '12px'
-      },
-    },
   },
   data() {
     return {}
@@ -57,11 +45,12 @@ export default {
 }
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .label {
-  font-family: '宋体';
+  position: absolute;
   display: inline-block;
   background-color: var(--color-bg);
   user-select: none;
+  padding: 0;
 }
 </style>

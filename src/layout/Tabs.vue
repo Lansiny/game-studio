@@ -103,7 +103,7 @@ export default {
 }
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .tabs {
   padding: 0 4px;
   height: 24px;
@@ -118,9 +118,9 @@ export default {
   float: left;
   height: 20px;
   width: 10px;
-  // margin: 0px 5px;
-  // margin-top: 3px;
-  // background-color: var(--color-grey-light4);
+  /* margin: 0px 5px;
+  margin-top: 3px;
+  background-color: var(--color-grey-light4); */
 }
 
 .tabs-pane {

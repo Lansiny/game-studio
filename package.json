@@ -2,6 +2,8 @@
   "name": "game_studio",
   "version": "0.1.0",
   "private": true,
+  "description": "这是一个RPG游戏编辑器",
+  "author": "愿不觉",
   "scripts": {
     "serve": "vue-cli-service serve",
     "build": "vue-cli-service build",
@@ -10,60 +12,13 @@
     "postinstall": "electron-builder install-app-deps",
     "postuninstall": "electron-builder install-app-deps"
   },
-  "build": {
-    "productName": "game_studio",
-    "appId": "xxxxx",
-    "copyright": "xxxx",
-    "publish": [
-      {
-        "provider": "GitHub",
-        "url": "http://xxxxx/"
-      }
-    ],
-    "compression": "store",
-    "directories": {
-      "output": "build"
-    },
-    "template": {
-      "from": "./template/",
-      "to": "template"
-    },
-    "language": {
-      "from": "./language/",
-      "to": "language"
-    },
-    "asar": false,
-    "win": {
-      "icon": "xxx/icon.ico",
-      "target": [
-        {
-          "target": "nsis",
-          "arch": [
-            "ia32"
-          ]
-        }
-      ]
-    },
-    "nsis": {
-      "oneClick": false,
-      "guid": "xxxx",
-      "perMachine": true,
-      "allowElevation": true,
-      "allowToChangeInstallationDirectory": true,
-      "installerIcon": "xxx/aaa.ico",
-      "uninstallerIcon": "xxx/bbb.ico",
-      "installerHeaderIcon": "xxx/aaa.ico",
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": false,
-      "shortcutName": "Game Studio"
-    }
-  },
+  
   "dependencies": {
     "@electron/remote": "^2.0.8",
     "core-js": "^3.8.3",
     "element-plus": "^2.2.12",
     "vue": "^3.2.13",
-    "vue-i18n": "^9.2.2",
+    "vue-i18n": "^9.2.0",
     "vuex": "^4.0.0"
   },
   "devDependencies": {
