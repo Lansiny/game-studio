@@ -23,6 +23,7 @@
         @paste="onPaste"
         @clear="onClear"
         @del="onDel"
+        @insert="onInsert"
         @selectUp="onSelectUp"
         @selectDown="onSelectDown"
         @moveUp="onMoveUp"
@@ -31,44 +32,30 @@
       <button
         :style="{ left: '4px', top: classBoxH + 6 + 'px', width: '70px' }"
         title="剪切-选中条目后 Ctrl + x"
-        @click="onCut('data-class')"
+        @click="onCut(0, 'data-class')"
       >
         剪切
       </button>
       <button
         :style="{ left: '74px', top: classBoxH + 6 + 'px', width: '70px' }"
         title="复制-选中条目后 Ctrl + c"
-        @click="onCopy('data-class')"
+        @click="onCopy(0, 'data-class')"
       >
         复制
       </button>
       <button
         :style="{ left: '144px', top: classBoxH + 6 + 'px', width: '70px' }"
         title="粘贴-选中条目后 Ctrl + v"
-        @click="onPaste('data-class')"
+        @click="onPaste(0, 'data-class')"
       >
         粘贴
       </button>
       <button
         :style="{ left: '214px', top: classBoxH + 6 + 'px', width: '70px' }"
         title="清空-选中条目后 Delete"
-        @click="onClear('data-class')"
+        @click="onClear(0, 'data-class')"
       >
         清空
-      </button>
-      <button
-        :style="{ left: '4px', top: classBoxH + 28 + 'px', width: '70px' }"
-        title="上移-选中条目后 Ctrl + ↑"
-        @click="onMoveUp(currentClassIndex, 'data-class')"
-      >
-        上移
-      </button>
-      <button
-        :style="{ left: '74px', top: classBoxH + 28 + 'px', width: '70px' }"
-        title="下移-选中条目后 Ctrl + ↓"
-        @click="onMoveDown(currentClassIndex, 'data-class')"
-      >
-        下移
       </button>
       <button
         :style="{ left: '144px', top: classBoxH + 28 + 'px', width: '70px' }"
@@ -125,56 +112,42 @@
       <button
         :style="{ left: '4px', top: classBoxH + 6 + 'px', width: '70px' }"
         title="剪切-选中条目后 Ctrl + x"
-        @click="onCut('data-item')"
+        @click="onCut(0, 'data-item')"
       >
         剪切
       </button>
       <button
         :style="{ left: '74px', top: classBoxH + 6 + 'px', width: '70px' }"
         title="复制-选中条目后 Ctrl + c"
-        @click="onCopy('data-item')"
+        @click="onCopy(0, 'data-item')"
       >
         复制
       </button>
       <button
         :style="{ left: '144px', top: classBoxH + 6 + 'px', width: '70px' }"
         title="粘贴-选中条目后 Ctrl + v"
-        @click="onPaste('data-item')"
+        @click="onPaste(0, 'data-item')"
       >
         粘贴
       </button>
       <button
         :style="{ left: '214px', top: classBoxH + 6 + 'px', width: '70px' }"
         title="清空-选中条目后 Delete"
-        @click="onClear('data-item')"
+        @click="onClear(0, 'data-item')"
       >
         清空
       </button>
       <button
-        :style="{ left: '4px', top: classBoxH + 28 + 'px', width: '70px' }"
-        title="上移-选中条目后 Ctrl + ↑"
-        @click="onMoveUp(currentItemIndex, 'data-item')"
-      >
-        上移
-      </button>
-      <button
-        :style="{ left: '74px', top: classBoxH + 28 + 'px', width: '70px' }"
-        title="下移-选中条目后 Ctrl + ↓"
-        @click="onMoveDown(currentItemIndex, 'data-item')"
-      >
-        下移
-      </button>
-      <button
         :style="{ left: '144px', top: classBoxH + 28 + 'px', width: '70px' }"
         title="插入-选中条目后 Insert"
-        @click="onInsert(currentItemIndex, 'data-item')"
+        @click="onInsert(0, 'data-item')"
       >
         插入
       </button>
       <button
         :style="{ left: '214px', top: classBoxH + 28 + 'px', width: '70px' }"
         title="删除-选中条目后 Ctrl + Delete"
-        @click="onDel(currentItemIndex, 'data-item')"
+        @click="onDel(0, 'data-item')"
       >
         删除
       </button>
@@ -244,20 +217,6 @@
         清空
       </button>
       <button
-        :style="{ left: '4px', top: classBoxH + 28 + 'px', width: '70px' }"
-        title="上移-选中条目后 Ctrl + ↑"
-        @click="onMoveUp(currentAttrIndex, 'data-attr')"
-      >
-        上移
-      </button>
-      <button
-        :style="{ left: '74px', top: classBoxH + 28 + 'px', width: '70px' }"
-        title="下移-选中条目后 Ctrl + ↓"
-        @click="onMoveDown(currentAttrIndex, 'data-attr')"
-      >
-        下移
-      </button>
-      <button
         :style="{ left: '144px', top: classBoxH + 28 + 'px', width: '70px' }"
         title="插入-选中条目后 Insert"
         @click="onInsert(currentAttrIndex, 'data-attr')"
@@ -321,7 +280,7 @@
     <!-- 属性定义 -->
     <Box v-if="currentMode === 1" :x="2 * classBoxW + 10 + 'px'" y="60px" :w="editBoxX + 'px'" :h="classBoxH + 184 + 'px'">
       <label style="left: 10px; top: 10px; width: 110px; text-align: right">属性设置方式</label>
-      <select v-model="currentAttr.type" style="left: 130px; top: 8px; width: 150px" @change="handleChangeAttrType">
+      <select v-model="currentAttr.type" style="left: 130px; top: 10px; width: 150px" @change="handleChangeAttrType">
         <option :value="0">数值</option>
         <option :value="1">字符串</option>
         <option :value="2">开关</option>
@@ -330,42 +289,42 @@
         <option :value="5">自定义选项</option>
       </select>
       <!-- 数值 -->
-      <label v-show="currentAttr.type === 0" style="left: 10px; top: 30px; width: 110px; text-align: right"> 默认数值 </label>
+      <label v-show="currentAttr.type === 0" style="left: 10px; top: 40px; width: 110px; text-align: right"> 默认数值 </label>
       <input
         v-show="currentAttr.type === 0"
         v-model="currentAttr.defaultValue"
-        style="left: 130px; top: 28px; width: 146px"
+        style="left: 130px; top: 40px; width: 146px"
         type="number"
         @mousewheel="handleInputNumberWheel"
       />
       <!-- 字符串 -->
-      <label v-show="currentAttr.type === 1" style="left: 10px; top: 30px; width: 110px; text-align: right"> 默认字符串 </label>
+      <label v-show="currentAttr.type === 1" style="left: 10px; top: 40px; width: 110px; text-align: right"> 默认字符串 </label>
       <input
         v-show="currentAttr.type === 1"
         v-model="currentAttr.defaultValue"
-        style="left: 130px; top: 28px; width: 146px"
+        style="left: 130px; top: 40px; width: 146px"
         spellcheck="false"
       />
       <!-- 开关 -->
-      <label v-show="currentAttr.type === 2" style="left: 10px; top: 30px; width: 110px; text-align: right"> 默认开关状态 </label>
-      <select v-show="currentAttr.type === 2" v-model="currentAttr.defaultValue" style="left: 130px; top: 28px; width: 150px">
+      <label v-show="currentAttr.type === 2" style="left: 10px; top: 40px; width: 110px; text-align: right"> 默认开关状态 </label>
+      <select v-show="currentAttr.type === 2" v-model="currentAttr.defaultValue" style="left: 130px; top: 40px; width: 150px">
         <option :value="0">关闭</option>
         <option :value="1">打开</option>
       </select>
       <!-- 资源路径 -->
-      <label v-show="currentAttr.type === 3" style="left: 10px; top: 30px; width: 110px; text-align: right"> 指定目录 </label>
-      <label v-show="currentAttr.type === 3" style="left: 10px; top: 50px; width: 110px; text-align: right"> 默认资源路径 </label>
+      <label v-show="currentAttr.type === 3" style="left: 10px; top: 40px; width: 110px; text-align: right"> 指定目录 </label>
+      <label v-show="currentAttr.type === 3" style="left: 10px; top: 70px; width: 110px; text-align: right"> 默认资源路径 </label>
       <!-- 选择数据项 -->
-      <label v-show="currentAttr.type === 4" style="left: 10px; top: 30px; width: 110px; text-align: right">
+      <label v-show="currentAttr.type === 4" style="left: 10px; top: 40px; width: 110px; text-align: right">
         指定范围(数据类)
       </label>
-      <select v-show="currentAttr.type === 4" v-model="currentAttr.quoteClass" style="left: 130px; top: 28px; width: 150px">
+      <select v-show="currentAttr.type === 4" v-model="currentAttr.quoteClass" style="left: 130px; top: 40px; width: 150px">
         <option v-for="(item, index) in dataList" :key="'define-quote-class' + index" :value="index">
           {{ index + ' | ' + getlabel(item.label) }}
         </option>
       </select>
-      <label v-show="currentAttr.type === 4" style="left: 10px; top: 50px; width: 110px; text-align: right"> 默认选项 </label>
-      <select v-show="currentAttr.type === 4" v-model="currentAttr.defaultValue" style="left: 130px; top: 48px; width: 150px">
+      <label v-show="currentAttr.type === 4" style="left: 10px; top: 70px; width: 110px; text-align: right"> 默认选项 </label>
+      <select v-show="currentAttr.type === 4" v-model="currentAttr.defaultValue" style="left: 130px; top: 70px; width: 150px">
         <option
           v-for="(item, index) in dataList[currentAttr.quoteClass].itemList"
           :key="'define-quote-item' + index"
@@ -375,18 +334,18 @@
         </option>
       </select>
       <!-- 自定义选项 -->
-      <label v-show="currentAttr.type === 5" style="left: 10px; top: 30px; width: 110px; text-align: right"> 选项名称 </label>
+      <label v-show="currentAttr.type === 5" style="left: 10px; top: 40px; width: 110px; text-align: right"> 选项名称 </label>
       <input
         v-show="currentAttr.type === 5"
         v-model="currentDefineOpt"
-        style="left: 130px; top: 28px; width: 146px"
+        style="left: 130px; top: 40px; width: 146px"
         spellcheck="false"
       />
-      <label v-show="currentAttr.type === 5" style="left: 10px; top: 50px; width: 110px; text-align: right"> 选项列表 </label>
+      <label v-show="currentAttr.type === 5" style="left: 10px; top: 70px; width: 110px; text-align: right"> 选项列表 </label>
       <SelectionList
         v-show="currentAttr.type === 5"
         name="data-attr-option"
-        :styleList="{ left: '130px', top: '48px', width: '146px', height: '132px' }"
+        :styleList="{ left: '130px', top: '70px', width: '146px', height: '132px' }"
         :list="currentAttr.options"
         :active="currentDefineOptIndex"
         :max="maxAttrOption"
@@ -403,36 +362,22 @@
         @moveUp="onMoveUp"
         @moveDown="onMoveDown"
       />
-      <label v-show="currentAttr.type === 5" style="left: 10px; top: 192px; width: 110px; text-align: right"> 选项操作 </label>
+      <label v-show="currentAttr.type === 5" style="left: 10px; top: 212px; width: 110px; text-align: right"> 选项操作 </label>
       <button
         v-show="currentAttr.type === 5"
-        style="left: 130px; top: 188px; width: 36px"
-        :disabled="currentDefineOptIndex <= 0"
-        @click="onMoveUp(currentDefineOptIndex, null, 'data-attr-option')"
-      >
-        上移
-      </button>
-      <button
-        v-show="currentAttr.type === 5"
-        style="left: 168px; top: 188px; width: 36px"
-        :disabled="currentDefineOptIndex >= currentAttr.options.length - 1"
-        @click="onMoveDown(currentDefineOptIndex, null, 'data-attr-option')"
-      >
-        下移
-      </button>
-      <button
-        v-show="currentAttr.type === 5"
-        style="left: 206px; top: 188px; width: 36px"
+        style="left: 132px; top: 208px; width: 70px"
         :disabled="currentAttr.options.length === maxAttrOption"
-        @click="onInsert(currentDefineOptIndex, null, 'data-attr-option')"
+        title="插入-选中条目后 Ctrl + Insert"
+        @click="onInsert(currentDefineOptIndex, 'data-attr-option')"
       >
         插入
       </button>
       <button
         v-show="currentAttr.type === 5"
-        style="left: 244px; top: 188px; width: 36px"
+        style="left: 206px; top: 208px; width: 70px"
         :disabled="currentAttr.options.length === 0"
-        @click="onDel(currentDefineOptIndex, null, 'data-attr-option')"
+        title="删除-选中条目后 Ctrl + Delete"
+        @click="onDel(currentDefineOptIndex, 'data-attr-option')"
       >
         删除
       </button>
@@ -476,7 +421,7 @@ export default {
       dataClassTemplate: null,
       dataList: [
         {
-          label: '一二三四五',
+          label: '■角色',
           note: '',
           settingMode: 0,
           relationClass: 0,
@@ -487,7 +432,29 @@ export default {
           itemList: [{ label: '一', note: '', value: [null] }],
         },
         {
-          label: '六七八九十',
+          label: '┣职业',
+          note: '',
+          settingMode: 0,
+          relationClass: 0,
+          attr: [
+            { label: 'A', note: '', type: 0, defaultValue: null, constraintDir: '', quoteClass: 0, options: [''] },
+            { label: 'B', note: '', type: 0, defaultValue: null, constraintDir: '', quoteClass: 0, options: [''] },
+          ],
+          itemList: [{ label: '1', note: '', value: [null] }],
+        },
+        {
+          label: '┣称号',
+          note: '',
+          settingMode: 0,
+          relationClass: 0,
+          attr: [
+            { label: 'A', note: '', type: 0, defaultValue: null, constraintDir: '', quoteClass: 0, options: [''] },
+            { label: 'B', note: '', type: 0, defaultValue: null, constraintDir: '', quoteClass: 0, options: [''] },
+          ],
+          itemList: [{ label: '1', note: '', value: [null] }],
+        },
+        {
+          label: '┗技能获取',
           note: '',
           settingMode: 0,
           relationClass: 0,
@@ -665,32 +632,33 @@ export default {
       }
     },
     onDel(index, name) {
+      console.log()
       if (name === 'data-class') {
         if (this.dataList.length > 1) {
-          this.dataList.splice(index, 1)
-          if (index > 0 && index === this.dataList.length) {
-            this.currentClassIndex = index - 1
+          this.dataList.splice(this.currentClassIndex, 1)
+          if (this.currentClassIndex > 0) {
+            this.currentClassIndex -= 1
           }
         }
       } else if (name === 'data-item') {
         if (this.currentClass.itemList.length > 1) {
-          this.currentClass.itemList.splice(index, 1)
-          if (index > 0 && index === this.currentClass.itemList.length) {
-            this.currentItemIndex = index - 1
+          this.currentClass.itemList.splice(this.currentItemIndex, 1)
+          if (this.currentItemIndex > 0) {
+            this.currentItemIndex -= 1
           }
         }
       } else if (name === 'data-attr') {
         if (this.currentClass.attr.length > 1) {
-          this.currentClass.attr.splice(index, 1)
-          if (index > 0 && index === this.currentClass.attr.length) {
-            this.currentAttrIndex = index - 1
+          this.currentClass.attr.splice(this.currentAttrIndex, 1)
+          if (this.currentAttrIndex > 0) {
+            this.currentAttrIndex -= 1
           }
         }
       } else if (name === 'data-attr-option') {
         if (this.currentAttr.options.length > 1) {
-          this.currentAttr.options.splice(index, 1)
-          if (index > 0 && index === this.currentAttr.options.length) {
-            this.currentDefineOptIndex = index - 1
+          this.currentAttr.options.splice(this.currentDefineOptIndex, 1)
+          if (this.currentDefineOptIndex > 0) {
+            this.currentDefineOptIndex -= 1
           }
         }
       }
@@ -698,83 +666,85 @@ export default {
     onInsert(index, name) {
       if (name === 'data-class') {
         if (this.dataList.length < this.maxClass) {
-          this.dataList.splice(index + 1, 0, this.dataClassTemplate)
-          this.currentClassIndex = index + 1
+          this.dataList.splice(this.currentClassIndex + 1, 0, this.dataClassTemplate)
+          this.currentClassIndex += 1
         }
       } else if (name === 'data-item') {
         if (this.currentClass.itemList.length < this.maxItem) {
-          this.currentClass.itemList.splice(index + 1, 0, this.dataClassTemplate.itemList[0])
-          this.currentItemIndex = index + 1
+          this.currentClass.itemList.splice(this.currentItemIndex + 1, 0, this.dataClassTemplate.itemList[0])
+          this.currentItemIndex += 1
         }
       } else if (name === 'data-attr') {
         if (this.currentClass.attr.length < this.maxAttr) {
-          this.currentClass.attr.splice(index + 1, 0, this.dataClassTemplate.attr[0])
-          this.currentAttrIndex = index + 1
+          this.currentClass.attr.splice(this.currentAttrIndex + 1, 0, this.dataClassTemplate.attr[0])
+          this.currentAttrIndex += 1
         }
       } else if (name === 'data-attr-option') {
         if (this.currentAttr.options.length < this.maxAttrOption) {
-          this.currentAttr.options.splice(index + 1, 0, this.dataClassTemplate.attr[0].options[0])
-          this.currentDefineOptIndex = index + 1
+          this.currentAttr.options.splice(this.currentDefineOptIndex + 1, 0, this.dataClassTemplate.attr[0].options[0])
+          this.currentDefineOptIndex += 1
         }
       }
     },
     onMoveUp(index, name) {
       if (name === 'data-class') {
-        const temp = this.currentClass
-        this.dataList.splice(index, 1)
-        this.dataList.splice(index - 1, 0, temp)
-        this.currentClassIndex = index - 1
+        if (this.currentClassIndex > 0) {
+          const temp = this.currentClass
+          this.dataList.splice(this.currentClassIndex, 1)
+          this.dataList.splice(this.currentClassIndex - 1, 0, temp)
+          this.currentClassIndex -= 1
+        }
       } else if (name === 'data-item') {
-        if (index > 0) {
+        if (this.currentItemIndex > 0) {
           const temp = this.currentItem
-          this.currentClass.itemList.splice(index, 1)
-          this.currentClass.itemList.splice(index - 1, 0, temp)
-          this.currentItemIndex = index - 1
+          this.currentClass.itemList.splice(this.currentItemIndex, 1)
+          this.currentClass.itemList.splice(this.currentItemIndex - 1, 0, temp)
+          this.currentItemIndex -= 1
         }
       } else if (name === 'data-attr') {
-        if (index > 0) {
+        if (this.currentAttrIndex > 0) {
           const temp = this.currentAttr
-          this.currentClass.attr.splice(index, 1)
-          this.currentClass.attr.splice(index - 1, 0, temp)
-          this.currentAttrIndex = index - 1
+          this.currentClass.attr.splice(this.currentAttrIndex, 1)
+          this.currentClass.attr.splice(this.currentAttrIndex - 1, 0, temp)
+          this.currentAttrIndex -= 1
         }
       } else if (name === 'data-attr-option') {
-        if (index > 0) {
+        if (this.currentDefineOptIndex > 0) {
           const temp = this.currentDefineOpt
-          this.currentAttr.options.splice(index, 1)
-          this.currentAttr.options.splice(index - 1, 0, temp)
-          this.currentDefineOptIndex = index - 1
+          this.currentAttr.options.splice(this.currentDefineOptIndex, 1)
+          this.currentAttr.options.splice(this.currentDefineOptIndex - 1, 0, temp)
+          this.currentDefineOptIndex -= 1
         }
       }
     },
     onMoveDown(index, name) {
       if (name === 'data-class') {
         const temp = this.currentClass
-        if (index < this.dataList.length - 1) {
-          this.dataList.splice(index, 1)
-          this.dataList.splice(index + 1, 0, temp)
-          this.currentClassIndex = index + 1
+        if (this.currentClassIndex <= this.dataList.length - 1) {
+          this.dataList.splice(this.currentClassIndex, 1)
+          this.dataList.splice(this.currentClassIndex, 0, temp)
+          this.currentClassIndex += 1
         }
       } else if (name === 'data-item') {
         const temp = this.currentItem
-        if (index < this.currentClass.itemList.length - 1) {
-          this.currentClass.itemList.splice(index, 1)
-          this.currentClass.itemList.splice(index + 1, 0, temp)
-          this.currentItemIndex = index + 1
+        if (this.currentItemIndex <= this.currentClass.itemList.length - 1) {
+          this.currentClass.itemList.splice(this.currentItemIndex, 1)
+          this.currentClass.itemList.splice(this.currentItemIndex + 1, 0, temp)
+          this.currentItemIndex += 1
         }
       } else if (name === 'data-attr') {
         const temp = this.currentAttr
-        if (index < this.currentClass.attr.length - 1) {
-          this.currentClass.attr.splice(index, 1)
-          this.currentClass.attr.splice(index + 1, 0, temp)
-          this.currentAttrIndex = index + 1
+        if (this.currentAttrIndex <= this.currentClass.attr.length - 1) {
+          this.currentClass.attr.splice(this.currentAttrIndex, 1)
+          this.currentClass.attr.splice(this.currentAttrIndex + 1, 0, temp)
+          this.currentAttrIndex += 1
         }
       } else if (name === 'data-attr-option') {
-        const temp = this.currentAttr.options[index]
-        if (index < this.currentAttr.options.length - 1) {
-          this.currentAttr.options.splice(index, 1)
-          this.currentAttr.options.splice(index + 1, 0, temp)
-          this.currentDefineOptIndex = index + 1
+        const temp = this.currentAttr.options[this.currentDefineOptIndex]
+        if (this.currentDefineOptIndex <= this.currentAttr.options.length - 1) {
+          this.currentAttr.options.splice(this.currentDefineOptIndex, 1)
+          this.currentAttr.options.splice(this.currentDefineOptIndex + 1, 0, temp)
+          this.currentDefineOptIndex += 1
         }
       }
     },

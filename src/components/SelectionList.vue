@@ -13,7 +13,7 @@
       @keydown.ctrl.v="$emit('paste', index, name)"
       @keydown.delete="$emit('clear', index, name)"
       @keydown.ctrl.delete="$emit('del', index, name)"
-      @keydown.insert="$emit('insert', index, name)"
+      @keydown.ctrl.insert="$emit('insert', index, name)"
       @keydown.ctrl.up="$emit('moveUp', index, name)"
       @keydown.ctrl.down="$emit('moveDown', index, name)"
       @keydown.up="$emit('selectUp', index, name)"

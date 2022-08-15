@@ -54,9 +54,6 @@ textarea {
   border: 2px inset var(--color-list-border);
 }
 
-textarea:focus {
-  outline: 0;
-}
 
 input {
   resize: none;

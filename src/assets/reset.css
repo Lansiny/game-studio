@@ -1,7 +1,7 @@
-@font-face {
+/* @font-face {
   font-family: Noto Sans CJK;
   src: url('./font/NotoSansCJK-Medium-5.otf');
-}
+} */
 
 html,
 body,
@@ -25,8 +25,9 @@ button {
   font: inherit;
   font-weight: normal;
   vertical-align: baseline;
-  font-family: 'Noto Sans CJK';
+  font-family: '宋体';
   font-size: 14px;
+  /* line-height: 14px; */
 }
 
 .clearfix:after,
@@ -34,4 +35,8 @@ button {
   content: '';
   display: block;
   clear: both;
+}
+
+*:focus {
+  outline: 0;
 }

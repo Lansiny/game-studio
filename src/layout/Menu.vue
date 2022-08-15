@@ -26,6 +26,7 @@
 </template>
 
 <script>
+const { ipcRenderer } = window.require('electron')
 export default {
   name: 'Menu',
   props: {},
