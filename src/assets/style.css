@@ -35,6 +35,10 @@ body {
   background-color: var(--color-bg);
 }
 
+/* div {
+  
+} */
+
 select {
   position: absolute;
   top: 0;
@@ -53,7 +57,6 @@ textarea {
   resize: none;
   border: 2px inset var(--color-list-border);
 }
-
 
 input {
   resize: none;

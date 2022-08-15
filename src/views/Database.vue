@@ -60,14 +60,14 @@
       <button
         :style="{ left: '144px', top: classBoxH + 28 + 'px', width: '70px' }"
         title="插入-选中条目后 Insert"
-        @click="onInsert(currentClassIndex, 'data-class')"
+        @click="onInsert(0, 'data-class')"
       >
         插入
       </button>
       <button
         :style="{ left: '214px', top: classBoxH + 28 + 'px', width: '70px' }"
         title="删除-选中条目后 Ctrl + Delete"
-        @click="onDel(currentClassIndex, 'data-class')"
+        @click="onDel(0, 'data-class')"
       >
         删除
       </button>
@@ -219,14 +219,14 @@
       <button
         :style="{ left: '144px', top: classBoxH + 28 + 'px', width: '70px' }"
         title="插入-选中条目后 Insert"
-        @click="onInsert(currentAttrIndex, 'data-attr')"
+        @click="onInsert(0, 'data-attr')"
       >
         插入
       </button>
       <button
         :style="{ left: '214px', top: classBoxH + 28 + 'px', width: '70px' }"
         title="删除-选中条目后 Ctrl + Delete"
-        @click="onDel(currentAttrIndex, 'data-attr')"
+        @click="onDel(0, 'data-attr')"
       >
         删除
       </button>
@@ -276,55 +276,104 @@
       </label>
     </Box>
     <!-- 数据编辑 -->
-    <Box v-if="currentMode === 0" :x="2 * classBoxW + 10 + 'px'" y="60px" :w="editBoxX + 'px'" :h="classBoxH + 184 + 'px'"> </Box>
+    <Box v-if="currentMode === 0" :x="2 * classBoxW + 10 + 'px'" y="60px" :w="editBoxX + 'px'" :h="classBoxH + 184 + 'px'">
+      <label
+        v-for="(attr, index) in attrEditList"
+        :style="{ left: '10px', top: 10 + index * 20 + 'px', width: '150px', 'text-align': 'left', 'white-space': 'nowrap' }"
+        :title="attr.note"
+      >
+        {{ getlabel(attr.label, 11) }}
+      </label>
+      <div
+        v-for="(value, index) in valueEditList"
+        :style="{
+          left: '170px',
+          top: 10 + index * 20 + 'px',
+          position: 'absolute',
+        }"
+      >
+        <input
+          v-if="getAttrType(index, 1)"
+          v-model="currentItem.value[index]"
+          style="text-align: left; width: 150px"
+          type="number"
+          @mousewheel="handleInputNumberWheel"
+        />
+        <textarea
+          v-if="getAttrType(index, 2)"
+          v-model="currentItem.value[index]"
+          style="text-align: left; width: 150px"
+          rows="1"
+          spellcheck="false"
+        >
+        </textarea>
+
+        <select v-if="getAttrType(index, 3)" v-model="currentItem.value[index]" style="text-align: left; width: 150px">
+          <option :value="0">关闭</option>
+          <option :value="1">打开</option>
+        </select>
+
+        <select v-if="getAttrType(index, 5)" v-model="currentItem.value[index]" style="text-align: left; width: 154px">
+          <option
+            v-for="(item, index2) in getQuoteItemList(index)"
+            :key="'edit-quote-item' + index2"
+            :value="index2"
+          >
+            {{ index2 + ' | ' + getlabel(item.label) }}
+          </option>
+        </select>
+      </div>
+    </Box>
     <!-- 属性定义 -->
     <Box v-if="currentMode === 1" :x="2 * classBoxW + 10 + 'px'" y="60px" :w="editBoxX + 'px'" :h="classBoxH + 184 + 'px'">
       <label style="left: 10px; top: 10px; width: 110px; text-align: right">属性设置方式</label>
       <select v-model="currentAttr.type" style="left: 130px; top: 10px; width: 150px" @change="handleChangeAttrType">
-        <option :value="0">数值</option>
-        <option :value="1">字符串</option>
-        <option :value="2">开关</option>
-        <option :value="3">资源路径选择</option>
-        <option :value="4">数据项选择</option>
-        <option :value="5">自定义选项</option>
+        <option :value="0">N/A (禁用)</option>
+        <option :value="1">数值</option>
+        <option :value="2">字符串</option>
+        <option :value="3">开关</option>
+        <option :value="4">资源路径选择</option>
+        <option :value="5">数据项选择</option>
+        <option :value="6">自定义选项</option>
       </select>
       <!-- 数值 -->
-      <label v-show="currentAttr.type === 0" style="left: 10px; top: 40px; width: 110px; text-align: right"> 默认数值 </label>
+      <label v-show="currentAttr.type === 1" style="left: 10px; top: 40px; width: 110px; text-align: right"> 默认 </label>
       <input
-        v-show="currentAttr.type === 0"
+        v-show="currentAttr.type === 1"
         v-model="currentAttr.defaultValue"
         style="left: 130px; top: 40px; width: 146px"
         type="number"
         @mousewheel="handleInputNumberWheel"
       />
       <!-- 字符串 -->
-      <label v-show="currentAttr.type === 1" style="left: 10px; top: 40px; width: 110px; text-align: right"> 默认字符串 </label>
-      <input
-        v-show="currentAttr.type === 1"
+      <label v-show="currentAttr.type === 2" style="left: 10px; top: 40px; width: 110px; text-align: right"> 默认 </label>
+      <textarea
+        v-show="currentAttr.type === 2"
         v-model="currentAttr.defaultValue"
-        style="left: 130px; top: 40px; width: 146px"
+        style="left: 130px; top: 40px; width: 300px"
+        rows="6"
         spellcheck="false"
-      />
+      ></textarea>
       <!-- 开关 -->
-      <label v-show="currentAttr.type === 2" style="left: 10px; top: 40px; width: 110px; text-align: right"> 默认开关状态 </label>
-      <select v-show="currentAttr.type === 2" v-model="currentAttr.defaultValue" style="left: 130px; top: 40px; width: 150px">
+      <label v-show="currentAttr.type === 3" style="left: 10px; top: 40px; width: 110px; text-align: right"> 默认 </label>
+      <select v-show="currentAttr.type === 3" v-model="currentAttr.defaultValue" style="left: 130px; top: 40px; width: 150px">
         <option :value="0">关闭</option>
         <option :value="1">打开</option>
       </select>
       <!-- 资源路径 -->
-      <label v-show="currentAttr.type === 3" style="left: 10px; top: 40px; width: 110px; text-align: right"> 指定目录 </label>
-      <label v-show="currentAttr.type === 3" style="left: 10px; top: 70px; width: 110px; text-align: right"> 默认资源路径 </label>
+      <label v-show="currentAttr.type === 4" style="left: 10px; top: 40px; width: 110px; text-align: right"> 指定目录 </label>
+      <label v-show="currentAttr.type === 4" style="left: 10px; top: 70px; width: 110px; text-align: right"> 默认 </label>
       <!-- 选择数据项 -->
-      <label v-show="currentAttr.type === 4" style="left: 10px; top: 40px; width: 110px; text-align: right">
+      <label v-show="currentAttr.type === 5" style="left: 10px; top: 40px; width: 110px; text-align: right">
         指定范围(数据类)
       </label>
-      <select v-show="currentAttr.type === 4" v-model="currentAttr.quoteClass" style="left: 130px; top: 40px; width: 150px">
+      <select v-show="currentAttr.type === 5" v-model="currentAttr.quoteClass" style="left: 130px; top: 40px; width: 150px">
         <option v-for="(item, index) in dataList" :key="'define-quote-class' + index" :value="index">
           {{ index + ' | ' + getlabel(item.label) }}
         </option>
       </select>
-      <label v-show="currentAttr.type === 4" style="left: 10px; top: 70px; width: 110px; text-align: right"> 默认选项 </label>
-      <select v-show="currentAttr.type === 4" v-model="currentAttr.defaultValue" style="left: 130px; top: 70px; width: 150px">
+      <label v-show="currentAttr.type === 5" style="left: 10px; top: 70px; width: 110px; text-align: right"> 默认 </label>
+      <select v-show="currentAttr.type === 5" v-model="currentAttr.defaultValue" style="left: 130px; top: 70px; width: 150px">
         <option
           v-for="(item, index) in dataList[currentAttr.quoteClass].itemList"
           :key="'define-quote-item' + index"
@@ -334,16 +383,17 @@
         </option>
       </select>
       <!-- 自定义选项 -->
-      <label v-show="currentAttr.type === 5" style="left: 10px; top: 40px; width: 110px; text-align: right"> 选项名称 </label>
+      <label v-show="currentAttr.type === 6" style="left: 10px; top: 40px; width: 110px; text-align: right"> 选项名称 </label>
       <input
-        v-show="currentAttr.type === 5"
+        v-show="currentAttr.type === 6"
         v-model="currentDefineOpt"
         style="left: 130px; top: 40px; width: 146px"
         spellcheck="false"
+        placeholder="<0号选项是默认值>"
       />
-      <label v-show="currentAttr.type === 5" style="left: 10px; top: 70px; width: 110px; text-align: right"> 选项列表 </label>
+      <label v-show="currentAttr.type === 6" style="left: 10px; top: 70px; width: 110px; text-align: right"> 选项列表 </label>
       <SelectionList
-        v-show="currentAttr.type === 5"
+        v-show="currentAttr.type === 6"
         name="data-attr-option"
         :styleList="{ left: '130px', top: '70px', width: '146px', height: '132px' }"
         :list="currentAttr.options"
@@ -362,22 +412,22 @@
         @moveUp="onMoveUp"
         @moveDown="onMoveDown"
       />
-      <label v-show="currentAttr.type === 5" style="left: 10px; top: 212px; width: 110px; text-align: right"> 选项操作 </label>
+      <label v-show="currentAttr.type === 6" style="left: 10px; top: 212px; width: 110px; text-align: right"> 选项操作 </label>
       <button
-        v-show="currentAttr.type === 5"
+        v-show="currentAttr.type === 6"
         style="left: 132px; top: 208px; width: 70px"
         :disabled="currentAttr.options.length === maxAttrOption"
         title="插入-选中条目后 Ctrl + Insert"
-        @click="onInsert(currentDefineOptIndex, 'data-attr-option')"
+        @click="onInsert(0, 'data-attr-option')"
       >
         插入
       </button>
       <button
-        v-show="currentAttr.type === 5"
+        v-show="currentAttr.type === 6"
         style="left: 206px; top: 208px; width: 70px"
         :disabled="currentAttr.options.length === 0"
         title="删除-选中条目后 Ctrl + Delete"
-        @click="onDel(currentDefineOptIndex, 'data-attr-option')"
+        @click="onDel(0, 'data-attr-option')"
       >
         删除
       </button>
@@ -417,7 +467,7 @@ export default {
       currentItemIndex: 0,
       currentAttrIndex: 0,
       currentDefineOptIndex: 0,
-      currentMode: 1,
+      currentMode: 0,
       dataClassTemplate: null,
       dataList: [
         {
@@ -426,43 +476,48 @@ export default {
           settingMode: 0,
           relationClass: 0,
           attr: [
-            { label: 'a', note: '', type: 5, defaultValue: null, constraintDir: '', quoteClass: 0, options: ['aa', 'bb'] },
-            { label: 'b', note: '', type: 0, defaultValue: null, constraintDir: '', quoteClass: 0, options: [''] },
+            { label: '全名', note: '', type: 2, defaultValue: '', constraintDir: '', quoteClass: 0, options: [''] },
+            { label: '昵称', note: '', type: 2, defaultValue: '', constraintDir: '', quoteClass: 0, options: [''] },
+            { label: '初始等级(Lv)', note: '1~99', type: 1, defaultValue: 1, constraintDir: '', quoteClass: 0, options: [''] },
+            { label: '最高等级(Lv)', note: '1~99', type: 1, defaultValue: 99, constraintDir: '', quoteClass: 0, options: [''] },
           ],
-          itemList: [{ label: '一', note: '', value: [null] }],
+          itemList: [
+            { label: '星野星河', note: 'AAAA', value: ['星野星河', '星河', 1, 99] },
+            { label: '铃木晴子', note: 'BBBB', value: ['铃木晴子', '晴子', 1, 99] },
+            { label: '咪可', note: 'CCCC', value: ['咪可', '咪可', 1, 99] },
+          ],
         },
         {
-          label: '┣职业',
+          label: '┣初始特性',
           note: '',
           settingMode: 0,
           relationClass: 0,
-          attr: [
-            { label: 'A', note: '', type: 0, defaultValue: null, constraintDir: '', quoteClass: 0, options: [''] },
-            { label: 'B', note: '', type: 0, defaultValue: null, constraintDir: '', quoteClass: 0, options: [''] },
-          ],
-          itemList: [{ label: '1', note: '', value: [null] }],
+          attr: [{ label: '', note: '', type: 0, defaultValue: null, constraintDir: '', quoteClass: 0, options: [''] }],
+          itemList: [{ label: '', note: '', value: [null] }],
         },
         {
-          label: '┣称号',
+          label: '┣初始装备',
           note: '',
           settingMode: 0,
           relationClass: 0,
-          attr: [
-            { label: 'A', note: '', type: 0, defaultValue: null, constraintDir: '', quoteClass: 0, options: [''] },
-            { label: 'B', note: '', type: 0, defaultValue: null, constraintDir: '', quoteClass: 0, options: [''] },
-          ],
-          itemList: [{ label: '1', note: '', value: [null] }],
+          attr: [{ label: '', note: '', type: 0, defaultValue: null, constraintDir: '', quoteClass: 0, options: [''] }],
+          itemList: [{ label: '', note: '', value: [null] }],
         },
         {
-          label: '┗技能获取',
+          label: '┗技能学习等级',
           note: '',
           settingMode: 0,
           relationClass: 0,
-          attr: [
-            { label: 'A', note: '', type: 0, defaultValue: null, constraintDir: '', quoteClass: 0, options: [''] },
-            { label: 'B', note: '', type: 0, defaultValue: null, constraintDir: '', quoteClass: 0, options: [''] },
-          ],
-          itemList: [{ label: '1', note: '', value: [null] }],
+          attr: [{ label: '', note: '', type: 0, defaultValue: null, constraintDir: '', quoteClass: 0, options: [''] }],
+          itemList: [{ label: '', note: '', value: [null] }],
+        },
+        {
+          label: '■职业',
+          note: '',
+          settingMode: 0,
+          relationClass: 0,
+          attr: [{ label: '描述', note: '', type: 2, defaultValue: '', constraintDir: '', quoteClass: 0, options: [''] }],
+          itemList: [{ label: '战士', note: '', value: [''] },{ label: '法师', note: '', value: [''] }],
         },
       ],
       tmpClass: null,
@@ -472,6 +527,17 @@ export default {
     }
   },
   computed: {
+    attrEditList() {
+      return this.currentClass.attr.filter((attr, index) => {
+        return attr.label.replace(/(^\s*)|(\s*$)/g, '') !== ''
+      })
+    },
+    valueEditList() {
+      return this.currentItem.value.filter((val, index) => {
+        const attr = this.currentClass.attr[index]
+        return attr.type !== 0 && attr.label.replace(/(^\s*)|(\s*$)/g, '') !== ''
+      })
+    },
     currentClass: {
       get() {
         return this.dataList[this.currentClassIndex]
@@ -532,13 +598,7 @@ export default {
       // INFO 这里什么也不用做, 只是为了让数值输入框的滚轮事件能够触发
     },
     handleInputNumberChange(e, min = -Infinity, max = Infinity) {
-      // XXX 判断数值限制，需要改进
-      if (e.target.value > max) {
-        e.target.value = max
-      }
-      if (e.target.value < min) {
-        e.target.value = min
-      }
+      // TODO 判断数值限制
     },
 
     handleChangeAttrType(e) {
@@ -549,6 +609,12 @@ export default {
     },
     handleChangeToDefineMode() {
       this.currentMode = 1
+    },
+    getQuoteItemList(index) {
+      return this.dataList[this.currentClass.attr[index].quoteClass].itemList
+    },
+    getAttrType(index, type) {
+      return this.currentClass.attr[index].type === type
     },
     getlabel(label, lenght = 16) {
       let str = label
@@ -579,10 +645,13 @@ export default {
     onClick(index, name) {
       if (name === 'data-class') {
         this.currentClassIndex = index
+        this.currentItemIndex = 0
+        this.currentAttrIndex = 0
       } else if (name === 'data-item') {
         this.currentItemIndex = index
       } else if (name === 'data-attr') {
         this.currentAttrIndex = index
+        this.currentDefineOptIndex = 0
       } else if (name === 'data-attr-option') {
         this.currentDefineOptIndex = index
       }
@@ -650,6 +719,9 @@ export default {
       } else if (name === 'data-attr') {
         if (this.currentClass.attr.length > 1) {
           this.currentClass.attr.splice(this.currentAttrIndex, 1)
+          for (let i = 0; i < this.currentClass.itemList.length; i++) {
+            this.currentClass.itemList[i].value.splice(this.currentAttrIndex, 1)
+          }
           if (this.currentAttrIndex > 0) {
             this.currentAttrIndex -= 1
           }
@@ -666,22 +738,33 @@ export default {
     onInsert(index, name) {
       if (name === 'data-class') {
         if (this.dataList.length < this.maxClass) {
-          this.dataList.splice(this.currentClassIndex + 1, 0, this.dataClassTemplate)
+          const tmp = JSON.parse(JSON.stringify(this.dataClassTemplate))
+          this.dataList.splice(this.currentClassIndex + 1, 0, tmp)
           this.currentClassIndex += 1
         }
       } else if (name === 'data-item') {
         if (this.currentClass.itemList.length < this.maxItem) {
-          this.currentClass.itemList.splice(this.currentItemIndex + 1, 0, this.dataClassTemplate.itemList[0])
+          const tmp = JSON.parse(JSON.stringify(this.dataClassTemplate.itemList[0]))
+          tmp.value[0] = this.currentClass.attr[0].defaultValue
+          for (let i = 1; i < this.currentClass.attr.length; i++) {
+            tmp.value.push(this.currentClass.attr[i].defaultValue)
+          }
+          this.currentClass.itemList.splice(this.currentItemIndex + 1, 0, JSON.parse(JSON.stringify(tmp)))
           this.currentItemIndex += 1
         }
       } else if (name === 'data-attr') {
         if (this.currentClass.attr.length < this.maxAttr) {
-          this.currentClass.attr.splice(this.currentAttrIndex + 1, 0, this.dataClassTemplate.attr[0])
+          const tmp = JSON.parse(JSON.stringify(this.dataClassTemplate.attr[0]))
+          this.currentClass.attr.splice(this.currentAttrIndex + 1, 0, tmp)
+          for (let i = 0; i < this.currentClass.itemList.length; i++) {
+            this.currentClass.itemList[i].value.splice(this.currentAttrIndex + 1, 0, '')
+          }
           this.currentAttrIndex += 1
         }
       } else if (name === 'data-attr-option') {
         if (this.currentAttr.options.length < this.maxAttrOption) {
-          this.currentAttr.options.splice(this.currentDefineOptIndex + 1, 0, this.dataClassTemplate.attr[0].options[0])
+          const tmp = JSON.parse(JSON.stringify(this.dataClassTemplate.attr[0].options[0]))
+          this.currentAttr.options.splice(this.currentDefineOptIndex + 1, 0, tmp)
           this.currentDefineOptIndex += 1
         }
       }
