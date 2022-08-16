@@ -1,5 +1,5 @@
 <template>
-  <div class="menu">
+  <div class="menu" v-if="menu !== null">
     <div
       v-for="(item, itemIndex) in menu"
       :key="'menu' + itemIndex"
@@ -15,7 +15,7 @@
           v-for="(subitem, subitemIndex) in item.submenu"
           :key="'submenu' + item.label + subitem.label + subitemIndex"
           :class="{ 'submenu-item': subitem.type !== 'divider', 'submenu-divider': subitem.type === 'divider' }"
-          @click="subitem.click"
+          @click="$emit('clickMenuItem', subitem.handle, subitem.type)"
         >
           {{ subitem.label ? subitem.label : '' }}
         </div>
@@ -26,7 +26,7 @@
 </template>
 
 <script>
-const { ipcRenderer } = window.require('electron')
+import settings from '@/settings'
 export default {
   name: 'Menu',
   props: {},
@@ -34,91 +34,11 @@ export default {
     return {
       isClick: false,
       activeItemIndex: null,
-      menu: [
-        {
-          label: '项目',
-          submenu: [
-            { label: '新建项目', click() {} },
-            { label: '打开项目', click() {} },
-            { label: '全部保存', click() {} },
-            { label: '关闭项目', click() {} },
-            { type: 'divider' },
-            { label: '游戏部署', click() {} },
-            { label: '首选项', click() {} },
-            { type: 'divider' },
-            {
-              label: '重新载入',
-              click() {
-                location.reload()
-              },
-            },
-            {
-              label: '开发者工具',
-              click() {
-                ipcRenderer.send('open-devtools')
-              },
-            },
-            { label: '退出', click() {} },
-          ],
-        },
-        {
-          label: '编辑',
-          submenu: [
-            { label: '剪切事件', click() {} },
-            { label: '复制事件', click() {} },
-            { label: '粘贴事件', click() {} },
-            { label: '删除事件', click() {} },
-          ],
-        },
-        {
-          label: '图层',
-          submenu: [
-            { label: '切换到 事件图层', click() {} },
-            { label: '切换到 图层 1', click() {} },
-            { label: '切换到 图层 2', click() {} },
-            { label: '切换到 图层 3', click() {} },
-            { label: '切换到 图层 4', click() {} },
-            { label: '切换到 图层 5', click() {} },
-          ],
-        },
-        {
-          label: '工具',
-          submenu: [
-            { label: '铅笔', click() {} },
-            { label: '油漆桶', click() {} },
-            { label: '选区', click() {} },
-          ],
-        },
-        {
-          label: '视图',
-          submenu: [
-            { label: '场景设计', click() {} },
-            { label: '游戏数据库', click() {} },
-            { label: '用户数据库', click() {} },
-            { label: '系统数据库', click() {} },
-            { label: '公共事件', click() {} },
-            { label: '地图元件', click() {} },
-          ],
-        },
-        {
-          label: '系统',
-          submenu: [
-            { label: '游戏基本设置', click() {} },
-            { label: '游戏显示设置', click() {} },
-            { label: '当前场景设置', click() {} },
-            { type: 'divider' },
-            { label: '游戏测试', click() {} },
-          ],
-        },
-        {
-          label: '帮助',
-          submenu: [
-            { label: '使用说明手册', click() {} },
-            { label: '关于', click() {} },
-          ],
-        },
-      ],
+      menu: null,
     }
+  },
+  mounted() {
+    this.menu = settings.menuList
   },
   methods: {
     getSubmenuWidth(index) {
@@ -170,7 +90,6 @@ export default {
   user-select: none;
   background-color: var(--color-menu-bg);
   border: 1px solid var(--color-menu-bg);
-
 }
 
 .menu-item-active {

@@ -314,12 +314,14 @@
         </select>
 
         <select v-if="getAttrType(index, 5)" v-model="currentItem.value[index]" style="text-align: left; width: 154px">
-          <option
-            v-for="(item, index2) in getQuoteItemList(index)"
-            :key="'edit-quote-item' + index2"
-            :value="index2"
-          >
+          <option v-for="(item, index2) in getQuoteItemList(index)" :key="'edit-quote-item' + index2" :value="index2">
             {{ index2 + ' | ' + getlabel(item.label) }}
+          </option>
+        </select>
+
+        <select v-if="getAttrType(index, 6)" v-model="currentItem.value[index]" style="text-align: left; width: 154px">
+          <option v-for="(option, index2) in getCustomOptionList(index)" :key="'edit-custom-option' + index2" :value="index2">
+            {{ index2 + ' | ' + getlabel(option) }}
           </option>
         </select>
       </div>
@@ -517,7 +519,10 @@ export default {
           settingMode: 0,
           relationClass: 0,
           attr: [{ label: '描述', note: '', type: 2, defaultValue: '', constraintDir: '', quoteClass: 0, options: [''] }],
-          itemList: [{ label: '战士', note: '', value: [''] },{ label: '法师', note: '', value: [''] }],
+          itemList: [
+            { label: '战士', note: '', value: [''] },
+            { label: '法师', note: '', value: [''] },
+          ],
         },
       ],
       tmpClass: null,
@@ -609,6 +614,9 @@ export default {
     },
     handleChangeToDefineMode() {
       this.currentMode = 1
+    },
+    getCustomOptionList(index) {
+      return this.currentClass.attr[index].options
     },
     getQuoteItemList(index) {
       return this.dataList[this.currentClass.attr[index].quoteClass].itemList

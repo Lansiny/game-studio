@@ -1,20 +1,72 @@
 [
   {
-    "label": "",
+    "label": "■角色",
     "note": "",
     "settingMode": 0,
     "relationClass": 0,
     "attr": [
+      { "label": "全名", "note": "", "type": 2, "defaultValue": "", "constraintDir": "", "quoteClass": 0, "options": [""] },
+      { "label": "昵称", "note": "", "type": 2, "defaultValue": "", "constraintDir": "", "quoteClass": 0, "options": [""] },
       {
-        "label": "",
-        "note": "",
-        "type": 0,
-        "defaultValue": 0,
+        "label": "初始等级(Lv)",
+        "note": "1~99",
+        "type": 1,
+        "defaultValue": 1,
+        "constraintDir": "",
+        "quoteClass": 0,
+        "options": [""]
+      },
+      {
+        "label": "最高等级(Lv)",
+        "note": "1~99",
+        "type": 1,
+        "defaultValue": 99,
         "constraintDir": "",
         "quoteClass": 0,
         "options": [""]
       }
     ],
-    "itemList": [{ "label": "", "note": "", "value": [0] }]
+    "itemList": [
+      { "label": "星野星河", "note": "AAAA", "value": ["星野星河", "星河", 1, 99] },
+      { "label": "铃木晴子", "note": "BBBB", "value": ["铃木晴子", "晴子", 1, 99] },
+      { "label": "咪可", "note": "CCCC", "value": ["咪可", "咪可", 1, 99] }
+    ]
+  },
+  {
+    "label": "┣初始特性",
+    "note": "",
+    "settingMode": 0,
+    "relationClass": 0,
+    "attr": [{ "label": "", "note": "", "type": 0, "defaultValue": null, "constraintDir": "", "quoteClass": 0, "options": [""] }],
+    "itemList": [{ "label": "", "note": "", "value": [null] }]
+  },
+  {
+    "label": "┣初始装备",
+    "note": "",
+    "settingMode": 0,
+    "relationClass": 0,
+    "attr": [{ "label": "", "note": "", "type": 0, "defaultValue": null, "constraintDir": "", "quoteClass": 0, "options": [""] }],
+    "itemList": [{ "label": "", "note": "", "value": [null] }]
+  },
+  {
+    "label": "┗技能学习等级",
+    "note": "",
+    "settingMode": 0,
+    "relationClass": 0,
+    "attr": [{ "label": "", "note": "", "type": 0, "defaultValue": null, "constraintDir": "", "quoteClass": 0, "options": [""] }],
+    "itemList": [{ "label": "", "note": "", "value": [null] }]
+  },
+  {
+    "label": "■职业",
+    "note": "",
+    "settingMode": 0,
+    "relationClass": 0,
+    "attr": [
+      { "label": "描述", "note": "", "type": 2, "defaultValue": "", "constraintDir": "", "quoteClass": 0, "options": [""] }
+    ],
+    "itemList": [
+      { "label": "战士", "note": "", "value": [""] },
+      { "label": "法师", "note": "", "value": [""] }
+    ]
   }
 ]

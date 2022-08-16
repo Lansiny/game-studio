@@ -1,12 +1,12 @@
 <template>
   <div id="app">
-    <Menu></Menu>
-    <Tabs></Tabs>
+    <Menu @clickMenuItem="handleClickMenuItem"></Menu>
+    <Tabs ref="tabs"></Tabs>
     <!-- 场景 -->
     <div class="container">
-      <Scene v-if="false" />
+      <Scene v-if="currentWindow === 'toScene'" />
       <!--数据库 -->
-      <Database v-if="true" :currentDB="'GameDB'" :innerH="innerH" :innerW="innerW" />
+      <Database v-if="currentWindow === 'toGameDB'" :currentDB="currentDB" :innerH="innerH" :innerW="innerW" />
       <!-- 公共事件 -->
       <!-- 地图元件 -->
     </div>
@@ -29,6 +29,8 @@ export default {
     return {
       innerH: 0,
       innerW: 0,
+      currentWindow: 'toScene',
+      currentDB: 'GameDB',
     }
   },
   mounted() {
@@ -48,6 +50,20 @@ export default {
     handleResize() {
       this.innerH = window.innerHeight
       this.innerW = window.innerWidth
+    },
+    handleClickMenuItem(handle, type) {
+      if (type === 'ctrl') {
+      } else if (type === 'openWindow') {
+        this.currentWindow = handle
+        this.currentDB = ''
+        if (handle === 'toGameDB') {
+          this.currentDB = 'GameDB'
+        } else if (handle === 'toUserDB') {
+          this.currentDB = 'UserDB'
+        } else if (handle === 'toSystemDB') {
+          this.currentDB = 'SystemDB'
+        }
+      }
     },
   },
 }
