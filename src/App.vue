@@ -29,7 +29,7 @@ export default {
     return {
       innerH: 0,
       innerW: 0,
-      currentWindow: 'toScene',
+      currentWindow: 'toGameDB',
       currentDB: 'GameDB',
     }
   },

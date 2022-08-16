@@ -1,11 +1,11 @@
 <template>
   <div>
     <!-- 类列表 -->
-    <Box x="2px" :w="classBoxW + 'px'" :h="classBoxH + 244 + 'px'" label="数据类">
+    <Box x="2px" :w="classBoxW + 'px'" :h="classBoxH + 252 + 'px'" label="数据类">
       <label style="left: 8px; top: 14px">名称</label>
       <input
         v-model="currentClass.label"
-        style="left: 52px; top: 14px; width: 228px"
+        style="left: 52px; top: 8px; width: 228px"
         spellcheck="false"
         :title="'建议少于15个全角字符'"
       />
@@ -80,11 +80,11 @@
       ></textarea>
     </Box>
     <!-- 项列表 -->
-    <Box v-show="currentMode === 0" :x="classBoxW + 6 + 'px'" :w="classBoxW + 'px'" :h="classBoxH + 244 + 'px'" label="数据项">
+    <Box v-show="currentMode === 0" :x="classBoxW + 6 + 'px'" :w="classBoxW + 'px'" :h="classBoxH + 252 + 'px'" label="数据项">
       <label :style="{ left: '8px', top: '14px' }">名称</label>
       <input
         v-model="currentItem.label"
-        style="left: 52px; top: 14px; width: 228px"
+        style="left: 52px; top: 8px; width: 228px"
         spellcheck="false"
         :title="'建议少于15个全角字符'"
         :disabled="currentClass.settingMode === 1"
@@ -160,11 +160,11 @@
       ></textarea>
     </Box>
     <!-- 属性列表 -->
-    <Box v-show="currentMode === 1" :x="classBoxW + 6 + 'px'" :w="classBoxW + 'px'" :h="classBoxH + 244 + 'px'" label="数据属性">
+    <Box v-show="currentMode === 1" :x="classBoxW + 6 + 'px'" :w="classBoxW + 'px'" :h="classBoxH + 252 + 'px'" label="数据属性">
       <label style="left: 8px; top: 14px">名称</label>
       <input
         v-model="currentAttr.label"
-        style="left: 52px; top: 14px; width: 228px"
+        style="left: 52px; top: 8px; width: 228px"
         spellcheck="false"
         :title="'建议少于15个全角字符'"
       />
@@ -238,8 +238,8 @@
         :title="'这里可以写一些注释'"
       ></textarea>
     </Box>
-    <!-- 导航 -->
-    <Box :x="2 * classBoxW + 10 + 'px'" :w="editBoxX + 'px'" h="48px">
+    <!-- 工具 -->
+    <Box :x="2 * classBoxW + 10 + 'px'" :w="editBoxX + 'px'" h="56px">
       <button
         style="left: 4px; top: 4px; width: 60px; height: 48px"
         :class="{ active: currentMode === 0 }"
@@ -255,54 +255,68 @@
         定义<br />模式
       </button>
 
-      <label v-show="currentMode === 1" style="left: 140px; top: 6px">数据项命名方式</label>
-      <select v-show="currentMode === 1" v-model="currentClass.settingMode" style="left: 244px; top: 6px; width: 90px">
+      <!-- // TODO 需要刷新按钮，或者逻辑重构 -->
+      <label v-show="currentMode === 0" style="left: 130px; top: 12px">数据项名称</label>
+      <select v-show="currentMode === 0" v-model="currentClass.settingMode" style="left: 210px; top: 6px; width: 90px">
         <option :value="0">手动设置</option>
-        <option :value="1">关联类型</option>
+        <option :value="1">参照类型</option>
       </select>
-
-      <input
-        v-show="currentMode === 1 && currentClass.settingMode === 1"
-        v-model="currentClass.relationClass"
-        style="left: 334px; top: 6px; width: 46px"
-        type="number"
-        :min="0"
-        :max="dataList.length - 1"
-        step="1"
-        @mousewheel="handleInputNumberWheel"
-      />
-      <label v-show="currentMode === 1 && currentClass.settingMode === 1" style="left: 140px; top: 32px; width: 240px">
-        {{ dataList[currentClass.relationClass] ? '【' + getlabel(dataList[currentClass.relationClass].label) + '】' : '' }}
-      </label>
+      <select
+        v-show="currentMode === 0 && currentClass.settingMode === 1"
+        v-model="currentClass.copyClass"
+        style="left: 300px; top: 6px; width: 154px"
+      >
+        <option v-for="(dataClass, index) in dataList" :value="index" :key="'edit-copy-itemName' + index">
+          {{ index + ' ' + getlabel(dataClass.label) }}
+        </option>
+      </select>
+      <button
+        v-show="currentMode === 0 && currentClass.settingMode === 1"
+        style="left: 460px; top: 8px; width: 70px"
+        title="更改关联类型后，此类型数据项的名称输入框会锁定，需要点击此按钮自动复制名称，此操作不可逆。"
+        @click="handleRefreshItemName"
+      >
+        应用
+      </button>
     </Box>
     <!-- 数据编辑 -->
-    <Box v-if="currentMode === 0" :x="2 * classBoxW + 10 + 'px'" y="60px" :w="editBoxX + 'px'" :h="classBoxH + 184 + 'px'">
+    <Box v-if="currentMode === 0" :x="2 * classBoxW + 10 + 'px'" y="60px" :w="editBoxX + 'px'" :h="classBoxH + 192 + 'px'">
+      <div
+        :style="{
+          left: 350 + 'px',
+          height: classBoxH + 192 + 'px',
+          width: '1px',
+          'background-color': 'var(--color-box-border)',
+          position: 'absolute',
+        }"
+      ></div>
+      <!-- // TODO 界面排版尚未解决 -->
       <label
         v-for="(attr, index) in attrEditList"
-        :style="{ left: '10px', top: 10 + index * 20 + 'px', width: '150px', 'text-align': 'left', 'white-space': 'nowrap' }"
+        :style="{ left: '4px', top: 10 + index * 30 + 'px', width: '160px', 'text-align': 'left', 'white-space': 'nowrap' }"
         :title="attr.note"
       >
-        {{ getlabel(attr.label, 11) }}
+        {{ getlabel(attr.label, 12) }}
       </label>
       <div
         v-for="(value, index) in valueEditList"
         :style="{
           left: '170px',
-          top: 10 + index * 20 + 'px',
+          top: 4 + index * 30 + 'px',
           position: 'absolute',
         }"
       >
         <input
           v-if="getAttrType(index, 1)"
           v-model="currentItem.value[index]"
-          style="text-align: left; width: 150px"
+          style="text-align: center; width: 150px"
           type="number"
           @mousewheel="handleInputNumberWheel"
         />
         <textarea
           v-if="getAttrType(index, 2)"
           v-model="currentItem.value[index]"
-          style="text-align: left; width: 150px"
+          style="text-align: left; width: 150px; height: 22px"
           rows="1"
           spellcheck="false"
         >
@@ -315,19 +329,19 @@
 
         <select v-if="getAttrType(index, 5)" v-model="currentItem.value[index]" style="text-align: left; width: 154px">
           <option v-for="(item, index2) in getQuoteItemList(index)" :key="'edit-quote-item' + index2" :value="index2">
-            {{ index2 + ' | ' + getlabel(item.label) }}
+            {{ index2 + ' ' + getlabel(item.label) }}
           </option>
         </select>
 
         <select v-if="getAttrType(index, 6)" v-model="currentItem.value[index]" style="text-align: left; width: 154px">
           <option v-for="(option, index2) in getCustomOptionList(index)" :key="'edit-custom-option' + index2" :value="index2">
-            {{ index2 + ' | ' + getlabel(option) }}
+            {{ index2 + ' ' + getlabel(option) }}
           </option>
         </select>
       </div>
     </Box>
     <!-- 属性定义 -->
-    <Box v-if="currentMode === 1" :x="2 * classBoxW + 10 + 'px'" y="60px" :w="editBoxX + 'px'" :h="classBoxH + 184 + 'px'">
+    <Box v-if="currentMode === 1" :x="2 * classBoxW + 10 + 'px'" y="60px" :w="editBoxX + 'px'" :h="classBoxH + 192 + 'px'">
       <label style="left: 10px; top: 10px; width: 110px; text-align: right">属性设置方式</label>
       <select v-model="currentAttr.type" style="left: 130px; top: 10px; width: 150px" @change="handleChangeAttrType">
         <option :value="0">N/A (禁用)</option>
@@ -352,7 +366,7 @@
       <textarea
         v-show="currentAttr.type === 2"
         v-model="currentAttr.defaultValue"
-        style="left: 130px; top: 40px; width: 300px"
+        style="left: 130px; top: 40px; width: 310px"
         rows="6"
         spellcheck="false"
       ></textarea>
@@ -371,7 +385,7 @@
       </label>
       <select v-show="currentAttr.type === 5" v-model="currentAttr.quoteClass" style="left: 130px; top: 40px; width: 150px">
         <option v-for="(item, index) in dataList" :key="'define-quote-class' + index" :value="index">
-          {{ index + ' | ' + getlabel(item.label) }}
+          {{ index + ' ' + getlabel(item.label) }}
         </option>
       </select>
       <label v-show="currentAttr.type === 5" style="left: 10px; top: 70px; width: 110px; text-align: right"> 默认 </label>
@@ -381,7 +395,7 @@
           :key="'define-quote-item' + index"
           :value="index"
         >
-          {{ index + ' | ' + getlabel(item.label) }}
+          {{ index + ' ' + getlabel(item.label) }}
         </option>
       </select>
       <!-- 自定义选项 -->
@@ -476,24 +490,25 @@ export default {
           label: '■角色',
           note: '',
           settingMode: 0,
-          relationClass: 0,
+          copyClass: 0,
           attr: [
             { label: '全名', note: '', type: 2, defaultValue: '', constraintDir: '', quoteClass: 0, options: [''] },
             { label: '昵称', note: '', type: 2, defaultValue: '', constraintDir: '', quoteClass: 0, options: [''] },
             { label: '初始等级(Lv)', note: '1~99', type: 1, defaultValue: 1, constraintDir: '', quoteClass: 0, options: [''] },
             { label: '最高等级(Lv)', note: '1~99', type: 1, defaultValue: 99, constraintDir: '', quoteClass: 0, options: [''] },
+            { label: '职业', note: '', type: 5, defaultValue: 0, constraintDir: '', quoteClass: 4, options: [''] },
           ],
           itemList: [
-            { label: '星野星河', note: 'AAAA', value: ['星野星河', '星河', 1, 99] },
-            { label: '铃木晴子', note: 'BBBB', value: ['铃木晴子', '晴子', 1, 99] },
-            { label: '咪可', note: 'CCCC', value: ['咪可', '咪可', 1, 99] },
+            { label: '星野星河', note: 'AAAA', value: ['星野星河', '星河', 1, 99, 0] },
+            { label: '铃木晴子', note: 'BBBB', value: ['铃木晴子', '晴子', 1, 99, 1] },
+            { label: '咪可', note: 'CCCC', value: ['咪可', '咪可', 1, 99, 2] },
           ],
         },
         {
           label: '┣初始特性',
           note: '',
           settingMode: 0,
-          relationClass: 0,
+          copyClass: 0,
           attr: [{ label: '', note: '', type: 0, defaultValue: null, constraintDir: '', quoteClass: 0, options: [''] }],
           itemList: [{ label: '', note: '', value: [null] }],
         },
@@ -501,7 +516,7 @@ export default {
           label: '┣初始装备',
           note: '',
           settingMode: 0,
-          relationClass: 0,
+          copyClass: 0,
           attr: [{ label: '', note: '', type: 0, defaultValue: null, constraintDir: '', quoteClass: 0, options: [''] }],
           itemList: [{ label: '', note: '', value: [null] }],
         },
@@ -509,7 +524,7 @@ export default {
           label: '┗技能学习等级',
           note: '',
           settingMode: 0,
-          relationClass: 0,
+          copyClass: 0,
           attr: [{ label: '', note: '', type: 0, defaultValue: null, constraintDir: '', quoteClass: 0, options: [''] }],
           itemList: [{ label: '', note: '', value: [null] }],
         },
@@ -517,11 +532,12 @@ export default {
           label: '■职业',
           note: '',
           settingMode: 0,
-          relationClass: 0,
+          copyClass: 0,
           attr: [{ label: '描述', note: '', type: 2, defaultValue: '', constraintDir: '', quoteClass: 0, options: [''] }],
           itemList: [
             { label: '战士', note: '', value: [''] },
             { label: '法师', note: '', value: [''] },
+            { label: '刺客', note: '', value: [''] },
           ],
         },
       ],
@@ -607,6 +623,7 @@ export default {
     },
 
     handleChangeAttrType(e) {
+      // TODO 转换值类型
       console.log(e.target.value)
     },
     handleChangeToEditMode() {
@@ -615,6 +632,14 @@ export default {
     handleChangeToDefineMode() {
       this.currentMode = 1
     },
+    handleRefreshItemName() {
+      const itemList = this.dataList[this.currentClass.copyClass].itemList
+      for (let i = 0; i < this.currentClass.itemList.length; i++) {
+        this.currentClass.itemList[i].label = itemList[i] ? itemList[i].label : ''
+      }
+    },
+    getEditInputX(index, type) {},
+    getEditInputY(index, type) {},
     getCustomOptionList(index) {
       return this.currentClass.attr[index].options
     },
@@ -638,6 +663,7 @@ export default {
         return str
       }
     },
+
     loadData() {
       // if (this.currentDB ==='GameDB') {
       // } else if (this.currentDB === 'UserDB') {

@@ -51,7 +51,6 @@ export default {
 <style scoped>
 .box {
   position: absolute;
-  padding-top: 8px;
   margin-top: 10px;
   border: 1px solid var(--color-box-border);
 }
@@ -64,7 +63,7 @@ export default {
 .box-label {
   display: inline-block;
   position: absolute;
-  top: -8px;
+  top: -9px;
   margin-left: 6px;
   padding: 0px 3px;
   background: var(--color-bg);

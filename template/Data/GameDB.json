@@ -3,7 +3,7 @@
     "label": "■角色",
     "note": "",
     "settingMode": 0,
-    "relationClass": 0,
+    "copyClass": 0,
     "attr": [
       { "label": "全名", "note": "", "type": 2, "defaultValue": "", "constraintDir": "", "quoteClass": 0, "options": [""] },
       { "label": "昵称", "note": "", "type": 2, "defaultValue": "", "constraintDir": "", "quoteClass": 0, "options": [""] },
@@ -36,7 +36,7 @@
     "label": "┣初始特性",
     "note": "",
     "settingMode": 0,
-    "relationClass": 0,
+    "copyClass": 0,
     "attr": [{ "label": "", "note": "", "type": 0, "defaultValue": null, "constraintDir": "", "quoteClass": 0, "options": [""] }],
     "itemList": [{ "label": "", "note": "", "value": [null] }]
   },
@@ -44,7 +44,7 @@
     "label": "┣初始装备",
     "note": "",
     "settingMode": 0,
-    "relationClass": 0,
+    "copyClass": 0,
     "attr": [{ "label": "", "note": "", "type": 0, "defaultValue": null, "constraintDir": "", "quoteClass": 0, "options": [""] }],
     "itemList": [{ "label": "", "note": "", "value": [null] }]
   },
@@ -52,7 +52,7 @@
     "label": "┗技能学习等级",
     "note": "",
     "settingMode": 0,
-    "relationClass": 0,
+    "copyClass": 0,
     "attr": [{ "label": "", "note": "", "type": 0, "defaultValue": null, "constraintDir": "", "quoteClass": 0, "options": [""] }],
     "itemList": [{ "label": "", "note": "", "value": [null] }]
   },
@@ -60,7 +60,7 @@
     "label": "■职业",
     "note": "",
     "settingMode": 0,
-    "relationClass": 0,
+    "copyClass": 0,
     "attr": [
       { "label": "描述", "note": "", "type": 2, "defaultValue": "", "constraintDir": "", "quoteClass": 0, "options": [""] }
     ],

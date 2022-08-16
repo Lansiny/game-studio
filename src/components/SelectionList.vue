@@ -98,9 +98,10 @@ export default {
 .item {
   user-select: none;
   color: var(--color-list-label);
-  line-height: 1;
   white-space: nowrap;
   overflow: hidden;
+  font-size: 12px;
+  /* line-height: 1; */
 }
 
 .item-id {
