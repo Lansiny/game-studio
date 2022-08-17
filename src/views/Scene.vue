@@ -6,13 +6,6 @@
 export default {
   name: 'Scene',
   props: {
-    isShow: {
-      type: Boolean,
-      required: true,
-      default() {
-        return false
-      },
-    },
   },
   data() {
     return {

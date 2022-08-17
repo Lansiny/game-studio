@@ -14,8 +14,12 @@
         <div
           v-for="(subitem, subitemIndex) in item.submenu"
           :key="'submenu' + item.label + subitem.label + subitemIndex"
-          :class="{ 'submenu-item': subitem.type !== 'divider', 'submenu-divider': subitem.type === 'divider' }"
-          @click="$emit('clickMenuItem', subitem.handle, subitem.type)"
+          :class="{
+            'submenu-item': subitem.type !== 'divider',
+            'submenu-divider': subitem.type === 'divider',
+            'submenu-item-disabled': subitem.disabled && subitem.type !== 'divider',
+          }"
+          @click="$emit('clickMenuItem', subitem.handle, subitem.type, subitem.disabled)"
         >
           {{ subitem.label ? subitem.label : '' }}
         </div>
@@ -26,20 +30,24 @@
 </template>
 
 <script>
-import settings from '@/settings'
 export default {
   name: 'Menu',
-  props: {},
+  props: {
+    menu: {
+      type: Array,
+      required: true,
+      default() {
+        return null
+      },
+    },
+  },
   data() {
     return {
       isClick: false,
       activeItemIndex: null,
-      menu: null,
     }
   },
-  mounted() {
-    this.menu = settings.menuList
-  },
+  mounted() {},
   methods: {
     getSubmenuWidth(index) {
       let labelLength = 0
@@ -145,5 +153,13 @@ export default {
 
 .submenu-item:hover {
   background-color: var(--color-menu-item-hover-border);
+}
+
+.submenu-item-disabled {
+  color: var(--color-text-disabled);
+}
+
+.submenu-item-disabled:hover {
+  background-color: var(--color-bg);
 }
 </style>

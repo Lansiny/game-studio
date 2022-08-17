@@ -44,7 +44,7 @@ select {
   top: 0;
   left: 0;
   resize: none;
-  height: 26px;
+  height: 24px;
   border: 2px inset var(--color-list-border);
 }
 
@@ -56,13 +56,13 @@ textarea {
   position: absolute;
   resize: none;
   border: 2px inset var(--color-list-border);
-  
+  /* resize: both; */
 }
 
 input {
   resize: none;
   position: absolute;
-  height: 22px;
+  height: 20px;
   border: 2px inset var(--color-list-border);
   text-align: center;
 }

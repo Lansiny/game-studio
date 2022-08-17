@@ -1,14 +1,14 @@
 <template>
-  <div>Scene</div>
+  <div>CommonEvent</div>
 </template>
 
 <script>
 
 export default {
-  name: 'Scene',
+  name: 'CommonEvent',
   data() {
     return {
-      sceneList: [],
+      commonEventList: [],
     }
   },
   computed: {},

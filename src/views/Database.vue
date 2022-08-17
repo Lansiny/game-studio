@@ -272,7 +272,7 @@
       </select>
       <button
         v-show="currentMode === 0 && currentClass.settingMode === 1"
-        style="left: 460px; top: 8px; width: 70px"
+        style="left: 460px; top: 7px; width: 70px"
         title="更改关联类型后，此类型数据项的名称输入框会锁定，需要点击此按钮自动复制名称，此操作不可逆。"
         @click="handleRefreshItemName"
       >
@@ -293,7 +293,13 @@
       <!-- // TODO 界面排版尚未解决 -->
       <label
         v-for="(attr, index) in attrEditList"
-        :style="{ left: '4px', top: 10 + index * 30 + 'px', width: '160px', 'text-align': 'left', 'white-space': 'nowrap' }"
+        :style="{
+          left: getEditInputX(index) + 'px',
+          top: getEditInputY(index) + 'px',
+          width: '160px',
+          'text-align': 'left',
+          'white-space': 'nowrap',
+        }"
         :title="attr.note"
       >
         {{ getlabel(attr.label, 12) }}
@@ -301,8 +307,8 @@
       <div
         v-for="(value, index) in valueEditList"
         :style="{
-          left: '170px',
-          top: 4 + index * 30 + 'px',
+          left: getEditInputX(index) + 166 + 'px',
+          top: getEditInputY(index) - 6 + 'px',
           position: 'absolute',
         }"
       >
@@ -313,12 +319,15 @@
           type="number"
           @mousewheel="handleInputNumberWheel"
         />
+
         <textarea
           v-if="getAttrType(index, 2)"
           v-model="currentItem.value[index]"
-          style="text-align: left; width: 150px; height: 22px"
+          style="text-align: left; width: 150px; height: 20px"
           rows="1"
           spellcheck="false"
+          @focus="handelFocusTextarea"
+          @blur="handelBlurEditTextarea"
         >
         </textarea>
 
@@ -342,8 +351,8 @@
     </Box>
     <!-- 属性定义 -->
     <Box v-if="currentMode === 1" :x="2 * classBoxW + 10 + 'px'" y="60px" :w="editBoxX + 'px'" :h="classBoxH + 192 + 'px'">
-      <label style="left: 10px; top: 10px; width: 110px; text-align: right">属性设置方式</label>
-      <select v-model="currentAttr.type" style="left: 130px; top: 10px; width: 150px" @change="handleChangeAttrType">
+      <label style="left: 10px; top: 16px; width: 160px; text-align: right">属性类型</label>
+      <select v-model="currentAttr.type" style="left: 180px; top: 10px; width: 150px" @change="handleChangeAttrType">
         <option :value="0">N/A (禁用)</option>
         <option :value="1">数值</option>
         <option :value="2">字符串</option>
@@ -353,43 +362,44 @@
         <option :value="6">自定义选项</option>
       </select>
       <!-- 数值 -->
-      <label v-show="currentAttr.type === 1" style="left: 10px; top: 40px; width: 110px; text-align: right"> 默认 </label>
+      <label v-show="currentAttr.type === 1" style="left: 10px; top: 46px; width: 160px; text-align: right"> 初始数值 </label>
       <input
         v-show="currentAttr.type === 1"
         v-model="currentAttr.defaultValue"
-        style="left: 130px; top: 40px; width: 146px"
+        style="left: 180px; top: 40px; width: 146px"
         type="number"
         @mousewheel="handleInputNumberWheel"
       />
       <!-- 字符串 -->
-      <label v-show="currentAttr.type === 2" style="left: 10px; top: 40px; width: 110px; text-align: right"> 默认 </label>
+      <label v-show="currentAttr.type === 2" style="left: 10px; top: 46px; width: 160px; text-align: right"> 初始内容 </label>
       <textarea
         v-show="currentAttr.type === 2"
         v-model="currentAttr.defaultValue"
-        style="left: 130px; top: 40px; width: 310px"
-        rows="6"
+        style="left: 180px; top: 40px; width: 300px; height: 150px"
         spellcheck="false"
+        @focus="handelFocusTextarea"
+        @blur="handelBlurDefineTextarea"
       ></textarea>
       <!-- 开关 -->
-      <label v-show="currentAttr.type === 3" style="left: 10px; top: 40px; width: 110px; text-align: right"> 默认 </label>
-      <select v-show="currentAttr.type === 3" v-model="currentAttr.defaultValue" style="left: 130px; top: 40px; width: 150px">
+      <label v-show="currentAttr.type === 3" style="left: 10px; top: 46px; width: 160px; text-align: right"> 初始状态 </label>
+      <select v-show="currentAttr.type === 3" v-model="currentAttr.defaultValue" style="left: 180px; top: 40px; width: 150px">
         <option :value="0">关闭</option>
         <option :value="1">打开</option>
       </select>
       <!-- 资源路径 -->
-      <label v-show="currentAttr.type === 4" style="left: 10px; top: 40px; width: 110px; text-align: right"> 指定目录 </label>
-      <label v-show="currentAttr.type === 4" style="left: 10px; top: 70px; width: 110px; text-align: right"> 默认 </label>
+      <label v-show="currentAttr.type === 4" style="left: 10px; top: 46px; width: 160px; text-align: right"> 指定目录 </label>
+      <label v-show="currentAttr.type === 4" style="left: 10px; top: 76px; width: 160px; text-align: right"> 初始路径 </label>
       <!-- 选择数据项 -->
-      <label v-show="currentAttr.type === 5" style="left: 10px; top: 40px; width: 110px; text-align: right">
+      <label v-show="currentAttr.type === 5" style="left: 10px; top: 46px; width: 160px; text-align: right">
         指定范围(数据类)
       </label>
-      <select v-show="currentAttr.type === 5" v-model="currentAttr.quoteClass" style="left: 130px; top: 40px; width: 150px">
+      <select v-show="currentAttr.type === 5" v-model="currentAttr.quoteClass" style="left: 180px; top: 40px; width: 150px">
         <option v-for="(item, index) in dataList" :key="'define-quote-class' + index" :value="index">
           {{ index + ' ' + getlabel(item.label) }}
         </option>
       </select>
-      <label v-show="currentAttr.type === 5" style="left: 10px; top: 70px; width: 110px; text-align: right"> 默认 </label>
-      <select v-show="currentAttr.type === 5" v-model="currentAttr.defaultValue" style="left: 130px; top: 70px; width: 150px">
+      <label v-show="currentAttr.type === 5" style="left: 10px; top: 76px; width: 160px; text-align: right"> 初始选项 </label>
+      <select v-show="currentAttr.type === 5" v-model="currentAttr.defaultValue" style="left: 180px; top: 70px; width: 150px">
         <option
           v-for="(item, index) in dataList[currentAttr.quoteClass].itemList"
           :key="'define-quote-item' + index"
@@ -399,19 +409,19 @@
         </option>
       </select>
       <!-- 自定义选项 -->
-      <label v-show="currentAttr.type === 6" style="left: 10px; top: 40px; width: 110px; text-align: right"> 选项名称 </label>
+      <label v-show="currentAttr.type === 6" style="left: 10px; top: 46px; width: 160px; text-align: right"> 选项名称 </label>
       <input
         v-show="currentAttr.type === 6"
         v-model="currentDefineOpt"
-        style="left: 130px; top: 40px; width: 146px"
+        style="left: 180px; top: 40px; width: 146px"
         spellcheck="false"
         placeholder="<0号选项是默认值>"
       />
-      <label v-show="currentAttr.type === 6" style="left: 10px; top: 70px; width: 110px; text-align: right"> 选项列表 </label>
+      <label v-show="currentAttr.type === 6" style="left: 10px; top: 76px; width: 160px; text-align: right"> 选项列表 </label>
       <SelectionList
         v-show="currentAttr.type === 6"
         name="data-attr-option"
-        :styleList="{ left: '130px', top: '70px', width: '146px', height: '132px' }"
+        :styleList="{ left: '180px', top: '70px', width: '146px', height: '132px' }"
         :list="currentAttr.options"
         :active="currentDefineOptIndex"
         :max="maxAttrOption"
@@ -428,10 +438,10 @@
         @moveUp="onMoveUp"
         @moveDown="onMoveDown"
       />
-      <label v-show="currentAttr.type === 6" style="left: 10px; top: 212px; width: 110px; text-align: right"> 选项操作 </label>
+      <label v-show="currentAttr.type === 6" style="left: 10px; top: 218px; width: 160px; text-align: right"> 选项操作 </label>
       <button
         v-show="currentAttr.type === 6"
-        style="left: 132px; top: 208px; width: 70px"
+        style="left: 182px; top: 214px; width: 70px"
         :disabled="currentAttr.options.length === maxAttrOption"
         title="插入-选中条目后 Ctrl + Insert"
         @click="onInsert(0, 'data-attr-option')"
@@ -440,7 +450,7 @@
       </button>
       <button
         v-show="currentAttr.type === 6"
-        style="left: 206px; top: 208px; width: 70px"
+        style="left: 258px; top: 214px; width: 70px"
         :disabled="currentAttr.options.length === 0"
         title="删除-选中条目后 Ctrl + Delete"
         @click="onDel(0, 'data-attr-option')"
@@ -545,6 +555,7 @@ export default {
       tmpItem: null,
       tmpAttr: null,
       tmpOpt: null,
+      editAttrPage: 1,
     }
   },
   computed: {
@@ -638,8 +649,40 @@ export default {
         this.currentClass.itemList[i].label = itemList[i] ? itemList[i].label : ''
       }
     },
-    getEditInputX(index, type) {},
-    getEditInputY(index, type) {},
+    handelFocusTextarea(e) {
+      e.target.style.resize = 'both'
+      e.target.style.zIndex = 999
+    },
+    handelBlurEditTextarea(e) {
+      e.target.style.resize = 'none'
+      e.target.style.width = '150px'
+      e.target.style.height = '20px'
+      e.target.style.zIndex = 'auto'
+    },
+    handelBlurDefineTextarea(e) {
+      e.target.style.resize = 'none'
+      e.target.style.width = '300px'
+      e.target.style.height = '150px'
+      e.target.style.zIndex = 'auto'
+    },
+    // TODO 计算排版 最小窗口竖排最多23项
+    getEditInputX(index) {
+      //  editAttrPage
+      const x = index % 46
+      if (x / 23 <= 1) {
+        return 4
+      } else {
+        return 4
+      }
+    },
+    getEditInputY(index) {
+      const x = index % 46
+      if (x / 23 <= 1) {
+        return 10 + index * 26
+      } else {
+        return 10 + (index - 23) * 26
+      }
+    },
     getCustomOptionList(index) {
       return this.currentClass.attr[index].options
     },
@@ -663,7 +706,6 @@ export default {
         return str
       }
     },
-
     loadData() {
       // if (this.currentDB ==='GameDB') {
       // } else if (this.currentDB === 'UserDB') {
