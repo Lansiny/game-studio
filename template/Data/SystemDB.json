@@ -2,7 +2,7 @@
   {
     "label": "A",
     "note": "",
-    "settingMode": 0,
+    "namingMode": 0,
     "copyClass": 0,
     "attr": [{ "label": "", "note": "", "type": 0, "defaultValue": null, "constraintDir": "", "quoteClass": 0, "options": [""] }],
     "itemList": [{ "label": "", "note": "", "value": [null] }]

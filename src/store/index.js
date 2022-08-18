@@ -142,9 +142,6 @@ export default createStore({
       document.title = settings.defaultTitle
     },
     saveProject: state => {
-      if (!state.isOpened) {
-        return false
-      }
       fs.writeFileSync(path.join(state.prefixPath, '/game.project'), JSON.stringify(state.projectStatus))
       fs.writeFileSync(state.dataPath['GameDB.json'], state.data.gameDB)
       fs.writeFileSync(state.dataPath['UserDB.json'], state.data.userDB)

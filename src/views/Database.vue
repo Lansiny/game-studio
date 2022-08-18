@@ -87,7 +87,7 @@
         style="left: 52px; top: 8px; width: 228px"
         spellcheck="false"
         :title="'建议少于15个全角字符'"
-        :disabled="currentClass.settingMode === 1"
+        :disabled="currentClass.namingMode === 1"
       />
       <SelectionList
         v-if="dataClassTemplate !== null && dataList !== null"
@@ -257,12 +257,12 @@
 
       <!-- // TODO 需要自动刷新数据项 -->
       <label v-show="currentMode === 0" style="left: 130px; top: 12px">数据项名称</label>
-      <select v-show="currentMode === 0" v-model="currentClass.settingMode" style="left: 210px; top: 6px; width: 90px">
+      <select v-show="currentMode === 0" v-model="currentClass.namingMode" style="left: 210px; top: 6px; width: 90px">
         <option :value="0">手动设置</option>
         <option :value="1">参照类型</option>
       </select>
       <select
-        v-show="currentMode === 0 && currentClass.settingMode === 1"
+        v-show="currentMode === 0 && currentClass.namingMode === 1"
         v-model="currentClass.copyClass"
         style="left: 300px; top: 6px; width: 154px"
       >
@@ -271,12 +271,20 @@
         </option>
       </select>
       <button
-        v-show="currentMode === 0 && currentClass.settingMode === 1"
+        v-show="currentMode === 0 && currentClass.namingMode === 1"
         style="left: 460px; top: 7px; width: 70px"
         title="更改关联类型后，此类型数据项的名称输入框会锁定，需要点击此按钮自动复制名称，此操作不可逆。"
         @click="handleRefreshItemName"
       >
-        应用
+        应用更改
+      </button>
+
+      <button
+        :style="{ left: editBoxX - 76 + 'px', top: '7px', width: '70px' }"
+        title="暂存-暂存数据，在全局保存之前可以暂时保存更改，如果暂存则本次更改无效"
+        @click="saveData"
+      >
+        暂存
       </button>
     </Box>
     <!-- 数据编辑 -->
