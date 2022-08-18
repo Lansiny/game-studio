@@ -5,13 +5,15 @@
 
     <div class="container">
       <!-- 场景 -->
-      <Scene v-if="currentWindow === 'toScene'" />
+      <Scene v-show="currentWindow === 'toScene'" />
       <!--数据库 -->
-      <Database v-if="currentWindow === 'toDB'" :currentDB="currentDB" :innerH="innerH" :innerW="innerW" />
+      <Database v-if="currentWindow === 'toGameDB'" currentDB="GameDB" :innerH="innerH" :innerW="innerW" />
+      <Database v-if="currentWindow === 'toUserDB'" currentDB="UserDB" :innerH="innerH" :innerW="innerW" />
+      <Database v-if="currentWindow === 'toSystemDB'" currentDB="SystemDB" :innerH="innerH" :innerW="innerW" />
       <!-- 公共事件 -->
-      <CommonEvent v-if="currentWindow === 'toCommonEvent'" />
+      <CommonEvent v-show="currentWindow === 'toCommonEvent'" />
       <!-- 地图元件 -->
-      <Tileset v-if="currentWindow === 'toTileset'" />
+      <Tileset v-show="currentWindow === 'toTileset'" />
     </div>
   </div>
 </template>
@@ -34,8 +36,7 @@ export default {
     return {
       innerH: 0,
       innerW: 0,
-      currentWindow: 'toDB',
-      currentDB: 'GameDB',
+      currentWindow: 'toScene',
       menu: [],
     }
   },
@@ -63,32 +64,29 @@ export default {
       if (!disabled) {
         if (type === 'ctrl') {
           if (handle === 'newProject') {
+            //
           } else if (handle === 'openProject') {
-            this.changeMenuDisabledStatus('open')
+            this.$store.commit('openProject')
+            if (this.$store.state.isOpened) {
+              this.changeMenuDisabledStatus('open')
+            }
           } else if (handle === 'saveAll') {
+            this.$store.commit('saveProject')
           } else if (handle === 'closeProject') {
-            this.changeMenuDisabledStatus('close')
+            this.$store.commit('closeProject')
+            if (!this.$store.state.isOpened) {
+              this.changeMenuDisabledStatus('close')
+              this.currentWindow = 'toScene'
+            }
           } else if (handle === 'reload') {
             this.handleReload()
           } else if (handle === 'devTools') {
             this.handleDevtools()
           } else if (handle === 'exit') {
-          } else if (handle === 'devTools') {
-          } else if (handle === 'devTools') {
+            //
           }
         } else if (type === 'openWindow') {
           this.currentWindow = handle
-          this.currentDB = ''
-          if (handle === 'toGameDB') {
-            this.currentWindow = 'toDB'
-            this.currentDB = 'GameDB'
-          } else if (handle === 'toUserDB') {
-            this.currentWindow = 'toDB'
-            this.currentDB = 'UserDB'
-          } else if (handle === 'toSystemDB') {
-            this.currentWindow = 'toDB'
-            this.currentDB = 'SystemDB'
-          }
         }
       }
     },

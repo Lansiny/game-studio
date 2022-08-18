@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div v-if="dataList !== null">
     <!-- 类列表 -->
     <Box x="2px" :w="classBoxW + 'px'" :h="classBoxH + 252 + 'px'" label="数据类">
       <label style="left: 8px; top: 14px">名称</label>
@@ -80,7 +80,7 @@
       ></textarea>
     </Box>
     <!-- 项列表 -->
-    <Box v-show="currentMode === 0" :x="classBoxW + 6 + 'px'" :w="classBoxW + 'px'" :h="classBoxH + 252 + 'px'" label="数据项">
+    <Box v-if="currentMode === 0" :x="classBoxW + 6 + 'px'" :w="classBoxW + 'px'" :h="classBoxH + 252 + 'px'" label="数据项">
       <label :style="{ left: '8px', top: '14px' }">名称</label>
       <input
         v-model="currentItem.label"
@@ -160,7 +160,7 @@
       ></textarea>
     </Box>
     <!-- 属性列表 -->
-    <Box v-show="currentMode === 1" :x="classBoxW + 6 + 'px'" :w="classBoxW + 'px'" :h="classBoxH + 252 + 'px'" label="数据属性">
+    <Box v-if="currentMode === 1" :x="classBoxW + 6 + 'px'" :w="classBoxW + 'px'" :h="classBoxH + 252 + 'px'" label="数据属性">
       <label style="left: 8px; top: 14px">名称</label>
       <input
         v-model="currentAttr.label"
@@ -255,7 +255,7 @@
         定义<br />模式
       </button>
 
-      <!-- // TODO 需要刷新按钮，或者逻辑重构 -->
+      <!-- // TODO 需要自动刷新数据项 -->
       <label v-show="currentMode === 0" style="left: 130px; top: 12px">数据项名称</label>
       <select v-show="currentMode === 0" v-model="currentClass.settingMode" style="left: 210px; top: 6px; width: 90px">
         <option :value="0">手动设置</option>
@@ -290,7 +290,6 @@
           position: 'absolute',
         }"
       ></div>
-      <!-- // TODO 界面排版尚未解决 -->
       <label
         v-for="(attr, index) in attrEditList"
         :style="{
@@ -473,6 +472,9 @@ export default {
     currentDB: {
       type: String,
       required: true,
+      default() {
+        return null
+      },
     },
     innerH: {
       type: Number,
@@ -495,66 +497,11 @@ export default {
       currentDefineOptIndex: 0,
       currentMode: 0,
       dataClassTemplate: null,
-      dataList: [
-        {
-          label: '■角色',
-          note: '',
-          settingMode: 0,
-          copyClass: 0,
-          attr: [
-            { label: '全名', note: '', type: 2, defaultValue: '', constraintDir: '', quoteClass: 0, options: [''] },
-            { label: '昵称', note: '', type: 2, defaultValue: '', constraintDir: '', quoteClass: 0, options: [''] },
-            { label: '初始等级(Lv)', note: '1~99', type: 1, defaultValue: 1, constraintDir: '', quoteClass: 0, options: [''] },
-            { label: '最高等级(Lv)', note: '1~99', type: 1, defaultValue: 99, constraintDir: '', quoteClass: 0, options: [''] },
-            { label: '职业', note: '', type: 5, defaultValue: 0, constraintDir: '', quoteClass: 4, options: [''] },
-          ],
-          itemList: [
-            { label: '星野星河', note: 'AAAA', value: ['星野星河', '星河', 1, 99, 0] },
-            { label: '铃木晴子', note: 'BBBB', value: ['铃木晴子', '晴子', 1, 99, 1] },
-            { label: '咪可', note: 'CCCC', value: ['咪可', '咪可', 1, 99, 2] },
-          ],
-        },
-        {
-          label: '┣初始特性',
-          note: '',
-          settingMode: 0,
-          copyClass: 0,
-          attr: [{ label: '', note: '', type: 0, defaultValue: null, constraintDir: '', quoteClass: 0, options: [''] }],
-          itemList: [{ label: '', note: '', value: [null] }],
-        },
-        {
-          label: '┣初始装备',
-          note: '',
-          settingMode: 0,
-          copyClass: 0,
-          attr: [{ label: '', note: '', type: 0, defaultValue: null, constraintDir: '', quoteClass: 0, options: [''] }],
-          itemList: [{ label: '', note: '', value: [null] }],
-        },
-        {
-          label: '┗技能学习等级',
-          note: '',
-          settingMode: 0,
-          copyClass: 0,
-          attr: [{ label: '', note: '', type: 0, defaultValue: null, constraintDir: '', quoteClass: 0, options: [''] }],
-          itemList: [{ label: '', note: '', value: [null] }],
-        },
-        {
-          label: '■职业',
-          note: '',
-          settingMode: 0,
-          copyClass: 0,
-          attr: [{ label: '描述', note: '', type: 2, defaultValue: '', constraintDir: '', quoteClass: 0, options: [''] }],
-          itemList: [
-            { label: '战士', note: '', value: [''] },
-            { label: '法师', note: '', value: [''] },
-            { label: '刺客', note: '', value: [''] },
-          ],
-        },
-      ],
       tmpClass: null,
       tmpItem: null,
       tmpAttr: null,
       tmpOpt: null,
+      dataList: null,
       editAttrPage: 1,
     }
   },
@@ -626,6 +573,17 @@ export default {
   },
   beforeDestroy() {},
   methods: {
+    init() {
+      this.currentClassIndex = 0
+      this.currentItemIndex = 0
+      this.currentAttrIndex = 0
+      this.currentDefineOptIndex = 0
+      this.editAttrPage = 1
+      this.tmpClass = null
+      this.tmpItem = null
+      this.tmpAttr = null
+      this.tmpOpt = null
+    },
     handleInputNumberWheel(e) {
       // INFO 这里什么也不用做, 只是为了让数值输入框的滚轮事件能够触发
     },
@@ -707,16 +665,22 @@ export default {
       }
     },
     loadData() {
-      // if (this.currentDB ==='GameDB') {
-      // } else if (this.currentDB === 'UserDB') {
-      // } else if (this.currentDB === 'SysDB') {
-      // }
+      if (this.currentDB === 'GameDB') {
+        this.dataList = this.$store.getters.gameDB
+      } else if (this.currentDB === 'UserDB') {
+        this.dataList = this.$store.getters.userDB
+      } else if (this.currentDB === 'SystemDB') {
+        this.dataList = this.$store.getters.systemDB
+      }
     },
     saveData() {
-      // if (this.currentDB === 'GameDB') {
-      // } else if (this.currentDB === 'UserDB') {
-      // } else if (this.currentDB === 'SysDB') {
-      // }
+      if (this.currentDB === 'GameDB') {
+        this.$store.commit('writeGameDB', this.dataList)
+      } else if (this.currentDB === 'UserDB') {
+        this.$store.commit('writeUserDB', this.dataList)
+      } else if (this.currentDB === 'SystemDB') {
+        this.$store.commit('writeSystemDB', this.dataList)
+      }
     },
     onClick(index, name) {
       if (name === 'data-class') {

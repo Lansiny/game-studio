@@ -794,7 +794,6 @@ export default {
         }
       }
       if (this.currentChangeListName === '属性') {
-        // FIX 条目属性绑定有问题
         const num = this.newLimit - this.dataList[this.selectTypeIndex].attrList.length
         if (num > 0) {
           // 新建

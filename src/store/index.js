@@ -4,22 +4,20 @@ const { dialog } = window.require('@electron/remote')
 const fs = window.require('fs')
 const path = window.require('path')
 
-// TODO 路径改过了,需要重新配置
-
 export default createStore({
   state: {
     data: {
-      scene: '',
-      gameDB: '',
-      userDB: '',
-      sysDB: '',
-      commonEvent: '',
-      tileset: '',
-      systemConfig: '',
+      scene: '[]',
+      gameDB: '[]',
+      userDB: '[]',
+      systemDB: '[]',
+      commonEvent: '[]',
+      tileset: '[]',
+      systemConfig: '{}',
     },
 
-    assetsPath: '',
-    dataPath: '',
+    assetsPath: '{}',
+    dataPath: '{}',
     prefixPath: '',
     projectStatus: {},
     isOpened: false,
@@ -28,7 +26,7 @@ export default createStore({
     scene: state => JSON.parse(state.data.scene),
     gameDB: state => JSON.parse(state.data.gameDB),
     userDB: state => JSON.parse(state.data.userDB),
-    sysDB: state => JSON.parse(state.data.sysDB),
+    systemDB: state => JSON.parse(state.data.systemDB),
     commonEvent: state => JSON.parse(state.data.commonEvent),
     tileset: state => JSON.parse(state.data.tileset),
     systemConfig: state => JSON.parse(state.data.systemConfig),
@@ -43,8 +41,8 @@ export default createStore({
     writeUserDB: (state, userDB = {}) => {
       state.data.userDB = JSON.stringify(userDB)
     },
-    writeSysDB: (state, sysDB = {}) => {
-      state.data.sysDB = JSON.stringify(sysDB)
+    writeSystemDB: (state, systemDB = {}) => {
+      state.data.systemDB = JSON.stringify(systemDB)
     },
     writeCommonEvent: (state, commonEvent = {}) => {
       state.data.commonEvent = JSON.stringify(commonEvent)
@@ -60,16 +58,10 @@ export default createStore({
     },
 
     newProject(state) {
-      if (!state.isOpened) {
-        return false
-      }
       // TODO 项目创建功能
       console.log('该功能未完成，目前仅能打开 /template 目录下的模板项目.')
     },
     openProject(state) {
-      if (state.isOpened) {
-        return false
-      }
       function checkDir(assets, dir) {
         const assetList = fs.readdirSync(dir, 'utf-8')
         for (var i = 0; i < assetList.length; i++) {
@@ -102,7 +94,7 @@ export default createStore({
       const dataPath = {
         'UserDB.json': files.Data['UserDB.json'],
         'GameDB.json': files.Data['GameDB.json'],
-        'SysDB.json': files.Data['SysDB.json'],
+        'SystemDB.json': files.Data['SystemDB.json'],
         'Tileset.json': files.Data['Tileset.json'],
         'SystemConfig.json': files.Data['SystemConfig.json'],
         'CommonEvent.json': files.Data['CommonEvent.json'],
@@ -122,7 +114,7 @@ export default createStore({
       state.data.scene = JSON.stringify(scene)
       state.data.gameDB = fs.readFileSync(dataPath['GameDB.json'], 'utf-8')
       state.data.userDB = fs.readFileSync(dataPath['UserDB.json'], 'utf-8')
-      state.data.sysDB = fs.readFileSync(dataPath['SysDB.json'], 'utf-8')
+      state.data.systemDB = fs.readFileSync(dataPath['SystemDB.json'], 'utf-8')
       state.data.commonEvent = fs.readFileSync(dataPath['CommonEvent.json'], 'utf-8')
       state.data.tileset = fs.readFileSync(dataPath['Tileset.json'], 'utf-8')
       state.data.systemConfig = fs.readFileSync(dataPath['SystemConfig.json'], 'utf-8')
@@ -138,7 +130,7 @@ export default createStore({
       state.data.scene = ''
       state.data.gameDB = ''
       state.data.userDB = ''
-      state.data.sysDB = ''
+      state.data.systemDB = ''
       state.data.commonEvent = ''
       state.data.tileset = ''
       state.data.systemConfig = ''
@@ -156,7 +148,7 @@ export default createStore({
       fs.writeFileSync(path.join(state.prefixPath, '/game.project'), JSON.stringify(state.projectStatus))
       fs.writeFileSync(state.dataPath['GameDB.json'], state.data.gameDB)
       fs.writeFileSync(state.dataPath['UserDB.json'], state.data.userDB)
-      fs.writeFileSync(state.dataPath['SysDB.json'], state.data.sysDB)
+      fs.writeFileSync(state.dataPath['SystemDB.json'], state.data.systemDB)
       fs.writeFileSync(state.dataPath['Tileset.json'], state.data.tileset)
       fs.writeFileSync(state.dataPath['CommonEvent.json'], state.data.commonEvent)
       fs.writeFileSync(state.dataPath['SystemConfig.json'], state.data.systemConfig)

@@ -10,48 +10,6 @@
       <div class="tabs-pane-ico" style="background-image: url(/icon/save-3-line.png)" />
     </div>
     <div class="tabs-divider" />
-    <div title="切换到图层1" :class="{ 'tabs-pane': true, 'tabs-pane-active': false }">
-      <div class="tabs-pane-ico" style="background-image: url(/icon/number-1.png)" />
-    </div>
-    <div title="切换到图层2" :class="{ 'tabs-pane': true, 'tabs-pane-active': false }">
-      <div class="tabs-pane-ico" style="background-image: url(/icon/number-2.png)" />
-    </div>
-    <div title="切换到图层3" :class="{ 'tabs-pane': true, 'tabs-pane-active': false }">
-      <div class="tabs-pane-ico" style="background-image: url(/icon/number-3.png)" />
-    </div>
-    <div title="切换到图层4" :class="{ 'tabs-pane': true, 'tabs-pane-active': false }">
-      <div class="tabs-pane-ico" style="background-image: url(/icon/number-4.png)" />
-    </div>
-    <div title="切换到图层5" :class="{ 'tabs-pane': true, 'tabs-pane-active': false }">
-      <div class="tabs-pane-ico" style="background-image: url(/icon/number-5.png)" />
-    </div>
-    <div title="切换到事件图层" :class="{ 'tabs-pane': true, 'tabs-pane-active': false }">
-      <div class="tabs-pane-ico" style="background-image: url(/icon/map-pin-5-line.png)" />
-    </div>
-    <div class="tabs-divider" />
-    <div title="剪切事件" :class="{ 'tabs-pane': true, 'tabs-pane-active': false }">
-      <div class="tabs-pane-ico" style="background-image: url(/icon/scissors-2-line.png)" />
-    </div>
-    <div title="复制事件" :class="{ 'tabs-pane': true, 'tabs-pane-active': false }">
-      <div class="tabs-pane-ico" style="background-image: url(/icon/file-copy-line.png)" />
-    </div>
-    <div title="粘贴事件" :class="{ 'tabs-pane': true, 'tabs-pane-active': false }">
-      <div class="tabs-pane-ico" style="background-image: url(/icon/file-4-line.png)" />
-    </div>
-    <div title="删除事件" :class="{ 'tabs-pane': true, 'tabs-pane-active': false }">
-      <div class="tabs-pane-ico" style="background-image: url(/icon/file-excel-line.png)" />
-    </div>
-    <div class="tabs-divider" />
-    <div title="铅笔工具" :class="{ 'tabs-pane': true, 'tabs-pane-active': false }">
-      <div class="tabs-pane-ico" style="background-image: url(/icon/pencil-line.png)" />
-    </div>
-    <div title="油漆桶工具" :class="{ 'tabs-pane': true, 'tabs-pane-active': false }">
-      <div class="tabs-pane-ico" style="background-image: url(/icon/paint-line.png)" />
-    </div>
-    <div title="框选工具" :class="{ 'tabs-pane': true, 'tabs-pane-active': false }">
-      <div class="tabs-pane-ico" style="background-image: url(/icon/aspect-ratio-line.png)" />
-    </div>
-    <div class="tabs-divider" />
     <div title="场景设计" :class="{ 'tabs-pane': true, 'tabs-pane-active': false }">
       <div class="tabs-pane-ico" style="background-image: url(/icon/map-2-line.png)" />
     </div>
