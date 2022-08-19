@@ -1,16 +1,18 @@
 import { createI18n } from 'vue-i18n'
 
-import zh_CN from '@/language/zh_CN'
-import zh_TW from '@/language/zh_TW'
-import en_US from '@/language/en_US'
-import ja_JP from '@/language/ja_JP'
+import zh_CN from '@/language/zh_CN' // 中文
+import zh_TW from '@/language/zh_TW' // 繁體中文
+import en from '@/language/en' // English
+import ja from '@/language/ja' // 日本語
+
+const languageList = { zh_CN, zh_TW, en, ja }
 
 const i18n = createI18n({
-  fallbackLocale: 'en_US',
+  fallbackLocale: 'en',
   globalInjection: true,
   legacy: false,
-  locale: 'en_US',
-  messages: { zh_CN, zh_TW, en_US, ja_JP },
+  locale: 'zh_CN',
+  messages: languageList,
 })
 
 export default i18n

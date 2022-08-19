@@ -1,15 +1,23 @@
 export default {
-  // 全局配置
+  // 编辑器默认名称
   defaultTitle: 'Game Studio',
 
+  // 数据类的数量上限
   MaxDataClassQuantity: 1000,
+  // 数据项的数量上限
   MaxDataItemQuantity: 10000,
+  // 属性的数量上限
   MaxDataAttrQuantity: 1000,
+  // 自定义选项的数量上限
   MaxDataAttrOptionQuantity: 100,
 
   // 数据类空模板
-  // namingMode 数据项命名方式: 0手动, 1关联,
-  // attr.type 属性类型: 0-N/A 1-数值, 2-字符串, 3-开关, 4-资源路径, 5-数据项, 6-自定义选项
+  // namingMode 数据项命名方式: 0手动, 1参照,
+  // copyClass 如果namingMode值为1,那么这里选择参考的数据类型
+  // attr.type 属性类型 0-禁用 1-数值, 2-字符串, 3-开关, 4-资源路径, 5-数据项, 6-自定义选项
+  // attr.defaultValue 属性默认值,有些类型需要设置默认值.(attr.type为4时默认值为空字符串,attr.type为6时默认值为0)
+  // attr.constraintDir 指定目录,如果attr.type为4,那么这里选择的目录用于限制可选的资源类型
+  // attr.quoteClass 引用类型,如果attr.type为5,那么这里指定的类型用于限制可选的数据项
   dataClassTemplate: {
     label: '',
     note: '',
@@ -18,48 +26,4 @@ export default {
     attr: [{ label: '', note: '', type: 0, defaultValue: null, constraintDir: '', quoteClass: 0, options: [''] }],
     itemList: [{ label: '', note: '', value: [null] }],
   },
-  menuList: [
-    {
-      label: '项目',
-      submenu: [
-        { label: '新建项目', handle: 'newProject', type: 'ctrl', disabled: false },
-        { label: '打开项目', handle: 'openProject', type: 'ctrl', disabled: false },
-        { label: '全部保存', handle: 'saveAll', type: 'ctrl', disabled: true },
-        { label: '关闭项目', handle: 'closeProject', type: 'ctrl', disabled: true },
-        { type: 'divider' },
-        { label: '编辑器设置', handle: 'settings', type: 'openWindow', disabled: false },
-        { type: 'divider' },
-        { label: '重新载入', handle: 'reload', type: 'ctrl', disabled: false },
-        { label: '开发者工具', handle: 'devTools', type: 'ctrl', disabled: false },
-        { label: '退出', handle: 'exit', type: 'ctrl', disabled: false },
-      ],
-    },
-    {
-      label: '窗口',
-      submenu: [
-        { label: '场景设计', handle: 'toScene', type: 'openWindow', disabled: true },
-        { label: '游戏数据库', handle: 'toGameDB', type: 'openWindow', disabled: true },
-        { label: '用户数据库', handle: 'toUserDB', type: 'openWindow', disabled: true },
-        { label: '系统数据库', handle: 'toSystemDB', type: 'openWindow', disabled: true },
-        { label: '公共事件', handle: 'toCommonEvent', type: 'openWindow', disabled: true },
-        { label: '地图元件', handle: 'toTileset', type: 'openWindow', disabled: true },
-      ],
-    },
-    {
-      label: '游戏',
-      submenu: [
-        { label: '游戏基本设置', handle: 'systemConfig', type: 'openWindow', disabled: true },
-        { label: '游戏显示设置', handle: 'displayConfig', type: 'openWindow', disabled: true },
-        { label: '游戏部署', handle: 'gameGenerate', type: 'openWindow', disabled: true },
-        { label: '游戏测试', handle: 'gameTest', type: 'ctrl', disabled: true },
-      ],
-    },
-    {
-      label: '帮助',
-      submenu: [
-        { label: '说明手册', handle: 'manual', type: 'ctrl', disabled: false },
-        { label: '关于', handle: 'about', type: 'ctrl', disabled: false },
-      ],
-    },
-  ],
 }

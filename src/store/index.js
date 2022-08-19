@@ -9,7 +9,7 @@ export default createStore({
     data: {
       scene: '[]',
       gameDB: '[]',
-      userDB: '[]',
+      storeDB: '[]',
       systemDB: '[]',
       commonEvent: '[]',
       tileset: '[]',
@@ -25,7 +25,7 @@ export default createStore({
   getters: {
     scene: state => JSON.parse(state.data.scene),
     gameDB: state => JSON.parse(state.data.gameDB),
-    userDB: state => JSON.parse(state.data.userDB),
+    storeDB: state => JSON.parse(state.data.storeDB),
     systemDB: state => JSON.parse(state.data.systemDB),
     commonEvent: state => JSON.parse(state.data.commonEvent),
     tileset: state => JSON.parse(state.data.tileset),
@@ -38,8 +38,8 @@ export default createStore({
     writeGameDB: (state, gameDB = {}) => {
       state.data.gameDB = JSON.stringify(gameDB)
     },
-    writeUserDB: (state, userDB = {}) => {
-      state.data.userDB = JSON.stringify(userDB)
+    writeStoreDB: (state, storeDB = {}) => {
+      state.data.storeDB = JSON.stringify(storeDB)
     },
     writeSystemDB: (state, systemDB = {}) => {
       state.data.systemDB = JSON.stringify(systemDB)
@@ -92,7 +92,7 @@ export default createStore({
       state.prefixPath = tmpArr.join('\\') + '\\'
       checkDir(files, state.prefixPath)
       const dataPath = {
-        'UserDB.json': files.Data['UserDB.json'],
+        'StoreDB.json': files.Data['StoreDB.json'],
         'GameDB.json': files.Data['GameDB.json'],
         'SystemDB.json': files.Data['SystemDB.json'],
         'Tileset.json': files.Data['Tileset.json'],
@@ -113,7 +113,7 @@ export default createStore({
       state.projectStatus = JSON.parse(fs.readFileSync(files['game.project'], 'utf-8'))
       state.data.scene = JSON.stringify(scene)
       state.data.gameDB = fs.readFileSync(dataPath['GameDB.json'], 'utf-8')
-      state.data.userDB = fs.readFileSync(dataPath['UserDB.json'], 'utf-8')
+      state.data.storeDB = fs.readFileSync(dataPath['StoreDB.json'], 'utf-8')
       state.data.systemDB = fs.readFileSync(dataPath['SystemDB.json'], 'utf-8')
       state.data.commonEvent = fs.readFileSync(dataPath['CommonEvent.json'], 'utf-8')
       state.data.tileset = fs.readFileSync(dataPath['Tileset.json'], 'utf-8')
@@ -129,7 +129,7 @@ export default createStore({
       }
       state.data.scene = ''
       state.data.gameDB = ''
-      state.data.userDB = ''
+      state.data.storeDB = ''
       state.data.systemDB = ''
       state.data.commonEvent = ''
       state.data.tileset = ''
@@ -144,7 +144,7 @@ export default createStore({
     saveProject: state => {
       fs.writeFileSync(path.join(state.prefixPath, '/game.project'), JSON.stringify(state.projectStatus))
       fs.writeFileSync(state.dataPath['GameDB.json'], state.data.gameDB)
-      fs.writeFileSync(state.dataPath['UserDB.json'], state.data.userDB)
+      fs.writeFileSync(state.dataPath['StoreDB.json'], state.data.storeDB)
       fs.writeFileSync(state.dataPath['SystemDB.json'], state.data.systemDB)
       fs.writeFileSync(state.dataPath['Tileset.json'], state.data.tileset)
       fs.writeFileSync(state.dataPath['CommonEvent.json'], state.data.commonEvent)

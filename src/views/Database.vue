@@ -1,13 +1,13 @@
 <template>
   <div v-if="dataList !== null">
     <!-- 类列表 -->
-    <Box x="2px" :w="classBoxW + 'px'" :h="classBoxH + 252 + 'px'" label="数据类">
-      <label style="left: 8px; top: 14px">名称</label>
+    <Box x="2px" :w="classBoxW + 'px'" :h="classBoxH + 252 + 'px'" :label="$t('database.dataClass')">
+      <label style="left: 8px; top: 14px">{{ $t('database.label') }}</label>
       <input
         v-model="currentClass.label"
         style="left: 52px; top: 8px; width: 228px"
         spellcheck="false"
-        :title="'建议少于15个全角字符'"
+        :title="$t('database.labelTips')"
       />
       <SelectionList
         v-if="dataClassTemplate !== null && dataList !== null"
@@ -31,62 +31,68 @@
       />
       <button
         :style="{ left: '4px', top: classBoxH + 6 + 'px', width: '70px' }"
-        title="剪切-选中条目后 Ctrl + x"
+        :title="$t('database.cutTips')"
         @click="onCut(0, 'data-class')"
       >
-        剪切
+        {{ $t('database.cut') }}
       </button>
       <button
         :style="{ left: '74px', top: classBoxH + 6 + 'px', width: '70px' }"
-        title="复制-选中条目后 Ctrl + c"
+        :title="$t('database.copyTips')"
         @click="onCopy(0, 'data-class')"
       >
-        复制
+        {{ $t('database.copy') }}
       </button>
       <button
         :style="{ left: '144px', top: classBoxH + 6 + 'px', width: '70px' }"
-        title="粘贴-选中条目后 Ctrl + v"
+        :title="$t('database.pasteTips')"
         @click="onPaste(0, 'data-class')"
       >
-        粘贴
+        {{ $t('database.paste') }}
       </button>
       <button
         :style="{ left: '214px', top: classBoxH + 6 + 'px', width: '70px' }"
-        title="清空-选中条目后 Delete"
+        :title="$t('database.clearTips')"
         @click="onClear(0, 'data-class')"
       >
-        清空
+        {{ $t('database.clear') }}
       </button>
       <button
         :style="{ left: '144px', top: classBoxH + 28 + 'px', width: '70px' }"
-        title="插入-选中条目后 Insert"
+        :title="$t('database.insertTips')"
         @click="onInsert(0, 'data-class')"
       >
-        插入
+        {{ $t('database.insert') }}
       </button>
       <button
         :style="{ left: '214px', top: classBoxH + 28 + 'px', width: '70px' }"
-        title="删除-选中条目后 Ctrl + Delete"
+        :title="$t('database.delTips')"
         @click="onDel(0, 'data-class')"
       >
-        删除
+        {{ $t('database.del') }}
       </button>
-      <label :style="{ left: '8px', top: classBoxH + 52 + 'px' }">注释</label>
+      <label :style="{ left: '8px', top: classBoxH + 52 + 'px' }">{{ $t('database.note') }}</label>
       <textarea
         v-model="currentClass.note"
         :style="{ left: '4px', top: classBoxH + 74 + 'px', width: classBoxW - 12 + 'px', height: '170px' }"
         spellcheck="false"
-        :title="'这里可以写一些注释'"
+        :title="$t('database.noteTips')"
       ></textarea>
     </Box>
     <!-- 项列表 -->
-    <Box v-if="currentMode === 0" :x="classBoxW + 6 + 'px'" :w="classBoxW + 'px'" :h="classBoxH + 252 + 'px'" label="数据项">
-      <label :style="{ left: '8px', top: '14px' }">名称</label>
+    <Box
+      v-if="currentMode === 0"
+      :x="classBoxW + 6 + 'px'"
+      :w="classBoxW + 'px'"
+      :h="classBoxH + 252 + 'px'"
+      :label="$t('database.dataItem')"
+    >
+      <label :style="{ left: '8px', top: '14px' }">{{ $t('database.label') }}</label>
       <input
         v-model="currentItem.label"
         style="left: 52px; top: 8px; width: 228px"
         spellcheck="false"
-        :title="'建议少于15个全角字符'"
+        :title="$t('database.labelTips')"
         :disabled="currentClass.namingMode === 1"
       />
       <SelectionList
@@ -111,62 +117,68 @@
       />
       <button
         :style="{ left: '4px', top: classBoxH + 6 + 'px', width: '70px' }"
-        title="剪切-选中条目后 Ctrl + x"
+        :title="$t('database.cutTips')"
         @click="onCut(0, 'data-item')"
       >
-        剪切
+        {{ $t('database.cut') }}
       </button>
       <button
         :style="{ left: '74px', top: classBoxH + 6 + 'px', width: '70px' }"
-        title="复制-选中条目后 Ctrl + c"
+        :title="$t('database.copyTips')"
         @click="onCopy(0, 'data-item')"
       >
-        复制
+        {{ $t('database.copy') }}
       </button>
       <button
         :style="{ left: '144px', top: classBoxH + 6 + 'px', width: '70px' }"
-        title="粘贴-选中条目后 Ctrl + v"
+        :title="$t('database.pasteTips')"
         @click="onPaste(0, 'data-item')"
       >
-        粘贴
+        {{ $t('database.paste') }}
       </button>
       <button
         :style="{ left: '214px', top: classBoxH + 6 + 'px', width: '70px' }"
-        title="清空-选中条目后 Delete"
+        :title="$t('database.clearTips')"
         @click="onClear(0, 'data-item')"
       >
-        清空
+        {{ $t('database.clear') }}
       </button>
       <button
         :style="{ left: '144px', top: classBoxH + 28 + 'px', width: '70px' }"
-        title="插入-选中条目后 Insert"
+        :title="$t('database.insertTips')"
         @click="onInsert(0, 'data-item')"
       >
-        插入
+        {{ $t('database.insert') }}
       </button>
       <button
         :style="{ left: '214px', top: classBoxH + 28 + 'px', width: '70px' }"
-        title="删除-选中条目后 Ctrl + Delete"
+        :title="$t('database.delTips')"
         @click="onDel(0, 'data-item')"
       >
-        删除
+        {{ $t('database.del') }}
       </button>
-      <label :style="{ left: '8px', top: classBoxH + 52 + 'px' }">注释</label>
+      <label :style="{ left: '8px', top: classBoxH + 52 + 'px' }">{{ $t('database.note') }}</label>
       <textarea
         v-model="currentItem.note"
         :style="{ left: '4px', top: classBoxH + 74 + 'px', width: classBoxW - 12 + 'px', height: '170px' }"
         spellcheck="false"
-        :title="'这里可以写一些注释'"
+        :title="$t('database.noteTips')"
       ></textarea>
     </Box>
     <!-- 属性列表 -->
-    <Box v-if="currentMode === 1" :x="classBoxW + 6 + 'px'" :w="classBoxW + 'px'" :h="classBoxH + 252 + 'px'" label="数据属性">
-      <label style="left: 8px; top: 14px">名称</label>
+    <Box
+      v-if="currentMode === 1"
+      :x="classBoxW + 6 + 'px'"
+      :w="classBoxW + 'px'"
+      :h="classBoxH + 252 + 'px'"
+      :label="$t('database.dataAttr')"
+    >
+      <label style="left: 8px; top: 14px">{{ $t('database.label') }}</label>
       <input
         v-model="currentAttr.label"
         style="left: 52px; top: 8px; width: 228px"
         spellcheck="false"
-        :title="'建议少于15个全角字符'"
+        :title="$t('database.labelTips')"
       />
       <SelectionList
         v-if="dataClassTemplate !== null && dataList !== null"
@@ -190,76 +202,76 @@
       />
       <button
         :style="{ left: '4px', top: classBoxH + 6 + 'px', width: '70px' }"
-        title="剪切-选中条目后 Ctrl + x"
+        :title="$t('database.cutTips')"
         @click="onCut(0, 'data-attr')"
       >
-        剪切
+        {{ $t('database.cut') }}
       </button>
       <button
         :style="{ left: '74px', top: classBoxH + 6 + 'px', width: '70px' }"
-        title="复制-选中条目后 Ctrl + c"
+        :title="$t('database.copyTips')"
         @click="onCopy(0, 'data-attr')"
       >
-        复制
+        {{ $t('database.copy') }}
       </button>
       <button
         :style="{ left: '144px', top: classBoxH + 6 + 'px', width: '70px' }"
-        title="粘贴-选中条目后 Ctrl + v"
+        :title="$t('database.pasteTips')"
         @click="onPaste(0, 'data-attr')"
       >
-        粘贴
+        {{ $t('database.paste') }}
       </button>
       <button
         :style="{ left: '214px', top: classBoxH + 6 + 'px', width: '70px' }"
-        title="清空-选中条目后 Delete"
+        :title="$t('database.clearTips')"
         @click="onClear(0, 'data-attr')"
       >
-        清空
+        {{ $t('database.clear') }}
       </button>
       <button
         :style="{ left: '144px', top: classBoxH + 28 + 'px', width: '70px' }"
-        title="插入-选中条目后 Insert"
+        :title="$t('database.insertTips')"
         @click="onInsert(0, 'data-attr')"
       >
-        插入
+        {{ $t('database.insert') }}
       </button>
       <button
         :style="{ left: '214px', top: classBoxH + 28 + 'px', width: '70px' }"
-        title="删除-选中条目后 Ctrl + Delete"
+        :title="$t('database.delTips')"
         @click="onDel(0, 'data-attr')"
       >
-        删除
+        {{ $t('database.del') }}
       </button>
-      <label :style="{ left: '8px', top: classBoxH + 52 + 'px' }">注释</label>
+      <label :style="{ left: '8px', top: classBoxH + 52 + 'px' }">{{ $t('database.note') }}</label>
       <textarea
         v-model="currentAttr.note"
         :style="{ left: '4px', top: classBoxH + 74 + 'px', width: classBoxW - 12 + 'px', height: '170px' }"
         spellcheck="false"
-        :title="'这里可以写一些注释'"
+        :title="$t('database.noteTips')"
       ></textarea>
     </Box>
     <!-- 工具 -->
     <Box :x="2 * classBoxW + 10 + 'px'" :w="editBoxX + 'px'" h="56px">
       <button
-        style="left: 4px; top: 4px; width: 60px; height: 48px"
+        style="left: 4px; top: 4px; width: 48px; height: 48px"
         :class="{ active: currentMode === 0 }"
         @click="handleChangeToEditMode"
       >
-        编辑<br />模式
+        {{ $t('database.editMode') }}
       </button>
       <button
-        style="left: 64px; top: 4px; width: 60px; height: 48px"
+        style="left: 52px; top: 4px; width: 48px; height: 48px"
         :class="{ active: currentMode === 1 }"
         @click="handleChangeToDefineMode"
       >
-        定义<br />模式
+        {{ $t('database.defineMode') }}
       </button>
 
       <!-- // TODO 需要自动刷新数据项 -->
-      <label v-show="currentMode === 0" style="left: 130px; top: 12px">数据项名称</label>
+      <label v-show="currentMode === 0" style="left: 130px; top: 12px">{{ $t('database.namingMode') }}</label>
       <select v-show="currentMode === 0" v-model="currentClass.namingMode" style="left: 210px; top: 6px; width: 90px">
-        <option :value="0">手动设置</option>
-        <option :value="1">参照类型</option>
+        <option :value="0">{{ $t('database.namingModeManual') }}</option>
+        <option :value="1">{{ $t('database.namingModeCopyClass') }}</option>
       </select>
       <select
         v-show="currentMode === 0 && currentClass.namingMode === 1"
@@ -273,18 +285,17 @@
       <button
         v-show="currentMode === 0 && currentClass.namingMode === 1"
         style="left: 460px; top: 7px; width: 70px"
-        title="更改关联类型后，此类型数据项的名称输入框会锁定，需要点击此按钮自动复制名称，此操作不可逆。"
+        :title="$t('database.refreshItemNameTips')"
         @click="handleRefreshItemName"
       >
-        应用更改
+        {{ $t('database.refreshItemName') }}
       </button>
-
       <button
         :style="{ left: editBoxX - 76 + 'px', top: '7px', width: '70px' }"
-        title="暂存-暂存数据，在全局保存之前可以暂时保存更改，如果暂存则本次更改无效"
+        :title="$t('database.tmpSaveTips')"
         @click="saveData"
       >
-        暂存
+        {{ $t('database.tmpSave') }}
       </button>
     </Box>
     <!-- 数据编辑 -->
@@ -326,7 +337,6 @@
           type="number"
           @mousewheel="handleInputNumberWheel"
         />
-
         <textarea
           v-if="getAttrType(index, 2)"
           v-model="currentItem.value[index]"
@@ -339,8 +349,8 @@
         </textarea>
 
         <select v-if="getAttrType(index, 3)" v-model="currentItem.value[index]" style="text-align: left; width: 150px">
-          <option :value="0">关闭</option>
-          <option :value="1">打开</option>
+          <option :value="0">{{ $t('database.close') }}</option>
+          <option :value="1">{{ $t('database.open') }}</option>
         </select>
 
         <select v-if="getAttrType(index, 5)" v-model="currentItem.value[index]" style="text-align: left; width: 154px">
@@ -358,18 +368,20 @@
     </Box>
     <!-- 属性定义 -->
     <Box v-if="currentMode === 1" :x="2 * classBoxW + 10 + 'px'" y="60px" :w="editBoxX + 'px'" :h="classBoxH + 192 + 'px'">
-      <label style="left: 10px; top: 16px; width: 160px; text-align: right">属性类型</label>
+      <label style="left: 10px; top: 16px; width: 160px; text-align: right">{{ $t('database.attrType') }}</label>
       <select v-model="currentAttr.type" style="left: 180px; top: 10px; width: 150px" @change="handleChangeAttrType">
-        <option :value="0">N/A (禁用)</option>
-        <option :value="1">数值</option>
-        <option :value="2">字符串</option>
-        <option :value="3">开关</option>
-        <option :value="4">资源路径选择</option>
-        <option :value="5">数据项选择</option>
-        <option :value="6">自定义选项</option>
+        <option :value="0">{{ $t('database.disable') }}</option>
+        <option :value="1">{{ $t('database.number') }}</option>
+        <option :value="2">{{ $t('database.string') }}</option>
+        <option :value="3">{{ $t('database.bool') }}</option>
+        <option :value="4">{{ $t('database.assets') }}</option>
+        <option :value="5">{{ $t('database.items') }}</option>
+        <option :value="6">{{ $t('database.custom') }}</option>
       </select>
       <!-- 数值 -->
-      <label v-show="currentAttr.type === 1" style="left: 10px; top: 46px; width: 160px; text-align: right"> 初始数值 </label>
+      <label v-show="currentAttr.type === 1" style="left: 10px; top: 46px; width: 160px; text-align: right">
+        {{ $t('database.initNumber') }}
+      </label>
       <input
         v-show="currentAttr.type === 1"
         v-model="currentAttr.defaultValue"
@@ -378,7 +390,9 @@
         @mousewheel="handleInputNumberWheel"
       />
       <!-- 字符串 -->
-      <label v-show="currentAttr.type === 2" style="left: 10px; top: 46px; width: 160px; text-align: right"> 初始内容 </label>
+      <label v-show="currentAttr.type === 2" style="left: 10px; top: 46px; width: 160px; text-align: right">
+        {{ $t('database.initString') }}
+      </label>
       <textarea
         v-show="currentAttr.type === 2"
         v-model="currentAttr.defaultValue"
@@ -388,24 +402,29 @@
         @blur="handelBlurDefineTextarea"
       ></textarea>
       <!-- 开关 -->
-      <label v-show="currentAttr.type === 3" style="left: 10px; top: 46px; width: 160px; text-align: right"> 初始状态 </label>
+      <label v-show="currentAttr.type === 3" style="left: 10px; top: 46px; width: 160px; text-align: right">
+        {{ $t('database.initBool') }}
+      </label>
       <select v-show="currentAttr.type === 3" v-model="currentAttr.defaultValue" style="left: 180px; top: 40px; width: 150px">
-        <option :value="0">关闭</option>
-        <option :value="1">打开</option>
+        <option :value="0">{{ $t('database.close') }}</option>
+        <option :value="1">{{ $t('database.open') }}</option>
       </select>
       <!-- 资源路径 -->
-      <label v-show="currentAttr.type === 4" style="left: 10px; top: 46px; width: 160px; text-align: right"> 指定目录 </label>
-      <label v-show="currentAttr.type === 4" style="left: 10px; top: 76px; width: 160px; text-align: right"> 初始路径 </label>
+      <label v-show="currentAttr.type === 4" style="left: 10px; top: 46px; width: 160px; text-align: right">
+        {{ $t('database.constraintDir') }}
+      </label>
       <!-- 选择数据项 -->
       <label v-show="currentAttr.type === 5" style="left: 10px; top: 46px; width: 160px; text-align: right">
-        指定范围(数据类)
+        {{ $t('database.quoteClass') }}
       </label>
       <select v-show="currentAttr.type === 5" v-model="currentAttr.quoteClass" style="left: 180px; top: 40px; width: 150px">
         <option v-for="(item, index) in dataList" :key="'define-quote-class' + index" :value="index">
           {{ index + ' ' + getlabel(item.label) }}
         </option>
       </select>
-      <label v-show="currentAttr.type === 5" style="left: 10px; top: 76px; width: 160px; text-align: right"> 初始选项 </label>
+      <label v-show="currentAttr.type === 5" style="left: 10px; top: 76px; width: 160px; text-align: right">
+        {{ $t('database.initItem') }}</label
+      >
       <select v-show="currentAttr.type === 5" v-model="currentAttr.defaultValue" style="left: 180px; top: 70px; width: 150px">
         <option
           v-for="(item, index) in dataList[currentAttr.quoteClass].itemList"
@@ -416,15 +435,19 @@
         </option>
       </select>
       <!-- 自定义选项 -->
-      <label v-show="currentAttr.type === 6" style="left: 10px; top: 46px; width: 160px; text-align: right"> 选项名称 </label>
+      <label v-show="currentAttr.type === 6" style="left: 10px; top: 46px; width: 160px; text-align: right">
+        {{ $t('database.optionLabel') }}
+      </label>
       <input
         v-show="currentAttr.type === 6"
         v-model="currentDefineOpt"
         style="left: 180px; top: 40px; width: 146px"
         spellcheck="false"
-        placeholder="<0号选项是默认值>"
+        :placeholder="$t('database.optionLabelTips')"
       />
-      <label v-show="currentAttr.type === 6" style="left: 10px; top: 76px; width: 160px; text-align: right"> 选项列表 </label>
+      <label v-show="currentAttr.type === 6" style="left: 10px; top: 76px; width: 160px; text-align: right">
+        {{ $t('database.optionList') }}
+      </label>
       <SelectionList
         v-show="currentAttr.type === 6"
         name="data-attr-option"
@@ -445,24 +468,26 @@
         @moveUp="onMoveUp"
         @moveDown="onMoveDown"
       />
-      <label v-show="currentAttr.type === 6" style="left: 10px; top: 218px; width: 160px; text-align: right"> 选项操作 </label>
+      <label v-show="currentAttr.type === 6" style="left: 10px; top: 218px; width: 160px; text-align: right">
+        {{ $t('database.optionLabelctl') }}
+      </label>
       <button
         v-show="currentAttr.type === 6"
         style="left: 182px; top: 214px; width: 70px"
         :disabled="currentAttr.options.length === maxAttrOption"
-        title="插入-选中条目后 Ctrl + Insert"
+        :title="$t('database.insertTips')"
         @click="onInsert(0, 'data-attr-option')"
       >
-        插入
+        {{ $t('database.insert') }}
       </button>
       <button
         v-show="currentAttr.type === 6"
         style="left: 258px; top: 214px; width: 70px"
         :disabled="currentAttr.options.length === 0"
-        title="删除-选中条目后 Ctrl + Delete"
+        :title="$t('database.delTips')"
         @click="onDel(0, 'data-attr-option')"
       >
-        删除
+        {{ $t('database.del') }}
       </button>
     </Box>
   </div>
@@ -675,8 +700,8 @@ export default {
     loadData() {
       if (this.currentDB === 'GameDB') {
         this.dataList = this.$store.getters.gameDB
-      } else if (this.currentDB === 'UserDB') {
-        this.dataList = this.$store.getters.userDB
+      } else if (this.currentDB === 'StoreDB') {
+        this.dataList = this.$store.getters.storeDB
       } else if (this.currentDB === 'SystemDB') {
         this.dataList = this.$store.getters.systemDB
       }
@@ -684,8 +709,8 @@ export default {
     saveData() {
       if (this.currentDB === 'GameDB') {
         this.$store.commit('writeGameDB', this.dataList)
-      } else if (this.currentDB === 'UserDB') {
-        this.$store.commit('writeUserDB', this.dataList)
+      } else if (this.currentDB === 'StoreDB') {
+        this.$store.commit('writeStoreDB', this.dataList)
       } else if (this.currentDB === 'SystemDB') {
         this.$store.commit('writeSystemDB', this.dataList)
       }

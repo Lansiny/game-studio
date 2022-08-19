@@ -1,8 +1,93 @@
+// 简体中文
 export default {
+  menu: {
+    project: '项目',
+    newProject: '新建项目',
+    openProject: '打开项目',
+    saveAll: '全部保存',
+    closeProject: '关闭项目',
+    settings: '编辑器选项',
+    reload: '重新载入',
+    devTools: '开发者工具',
+    exit: '退出',
+
+    window: '窗口',
+    scene: '场景编辑器',
+    gameDB: '游戏数据库',
+    storeDB: '存档数据库',
+    systemDB: '系统数据库',
+    commonEvent: '公共事件编辑器',
+    tileset: '地图元件编辑器',
+
+    game: '游戏',
+    systemConfig: '游戏基本设置',
+    displayConfig: '游戏显示设置',
+    gameGenerate: '游戏部署',
+    gameTest: '游戏测试',
+
+    help: '帮助',
+    guide: '说明手册',
+    about: '关于',
+  },
   database: {
+    editMode: '编辑 模式',
+    editModeTips: '',
+    defineMode: '定义 模式',
+    defineModeTips: '',
+
+    namingMode: '数据项命名',
+    namingModeManual: '手动设置',
+    namingModeCopyClass: '参考类型',
+
+    refreshItemName: '刷新数据',
+    refreshItemNameTips:
+      '刷新数据\n更改关联类型后,此类型数据项的名称输入框会锁定,需要点击此按钮自动复制名称.\n(注意: 此操作不可逆)',
+
+    tmpSave: '暂存',
+    tmpSaveTips: '暂存\n暂存数据,在全局保存之前可以暂时保存更改,如果暂存则本次更改无效.',
+
+    cut: '剪切',
+    cutTips: '剪切(Ctrl + x) \n复制选中条目到剪贴板,同时清空选中条目.',
+    copy: '复制',
+    copyTips: '复制(Ctrl + c) \n复制选中条目到剪贴板.',
+    paste: '粘贴',
+    pasteTips: '粘贴(Ctrl + v) \n在当前位置粘贴上一次复制或剪切的条目.',
+    clear: '清空',
+    clearTips: '清空(Delete) \n清空选中条目的内容.',
+    insert: '插入',
+    insertTips: '插入(Insert) \n在选中条目下方插入空条目.',
+    del: '删除',
+    delTips: '删除(Ctrl + Delete) \n删除选中条目.',
+
     label: '名称',
+    labelTips: '建议少于15个全角字符.',
+    note: '注释',
+    noteTips: '这里可以写一些注释.',
+
     dataClass: '数据类',
     dataItem: '数据项',
     dataAttr: '数据属性',
+
+    disable: 'N/A',
+    number: '数值',
+    string: '字符串',
+    bool: '开关',
+    assets: '资源路径选择',
+    items: '数据项选择',
+    custom: '自定义选项',
+
+    attrType: '属性类型',
+    initNumber: '初始数值',
+    initString: '初始内容',
+    initBool: '初始状态',
+    initItem: '初始选项',
+    quoteClass: '指定数据类',
+    optionLabel: '选项名称',
+    optionList: '选项列表',
+    optionLabelTips: '默认为选项0',
+    optionLabelctl: '选项操作',
+    constraintDir: '指定目录',
+    open: '打开',
+    close: '关闭',
   },
 }

@@ -8,7 +8,7 @@
       <Scene v-show="currentWindow === 'toScene'" />
       <!--数据库 -->
       <Database v-if="currentWindow === 'toGameDB'" currentDB="GameDB" :innerH="innerH" :innerW="innerW" />
-      <Database v-if="currentWindow === 'toUserDB'" currentDB="UserDB" :innerH="innerH" :innerW="innerW" />
+      <Database v-if="currentWindow === 'toStoreDB'" currentDB="StoreDB" :innerH="innerH" :innerW="innerW" />
       <Database v-if="currentWindow === 'toSystemDB'" currentDB="SystemDB" :innerH="innerH" :innerW="innerW" />
       <!-- 公共事件 -->
       <CommonEvent v-show="currentWindow === 'toCommonEvent'" />
@@ -37,12 +37,54 @@ export default {
       innerH: 0,
       innerW: 0,
       currentWindow: 'toScene',
-      menu: [],
+      menu: [
+        {
+          label: this.$t('menu.project'),
+          submenu: [
+            { label: this.$t('menu.newProject'), handle: 'newProject', type: 'ctrl', disabled: false },
+            { label: this.$t('menu.openProject'), handle: 'openProject', type: 'ctrl', disabled: false },
+            { label: this.$t('menu.saveAll'), handle: 'saveAll', type: 'ctrl', disabled: true },
+            { label: this.$t('menu.closeProject'), handle: 'closeProject', type: 'ctrl', disabled: true },
+            { type: 'divider' },
+            { label: this.$t('menu.settings'), handle: 'settings', type: 'openWindow', disabled: false },
+            { type: 'divider' },
+            { label: this.$t('menu.reload'), handle: 'reload', type: 'ctrl', disabled: false },
+            { label: this.$t('menu.devTools'), handle: 'devTools', type: 'ctrl', disabled: false },
+            { label: this.$t('menu.exit'), handle: 'exit', type: 'ctrl', disabled: false },
+          ],
+        },
+        {
+          label: this.$t('menu.window'),
+          submenu: [
+            { label: this.$t('menu.scene'), handle: 'toScene', type: 'openWindow', disabled: true },
+            { label:  this.$t('menu.gameDB'), handle: 'toGameDB', type: 'openWindow', disabled: true },
+            { label: this.$t('menu.storeDB'), handle: 'toStoreDB', type: 'openWindow', disabled: true },
+            { label: this.$t('menu.systemDB'), handle: 'toSystemDB', type: 'openWindow', disabled: true },
+            { label: this.$t('menu.commonEvent'), handle: 'toCommonEvent', type: 'openWindow', disabled: true },
+            { label: this.$t('menu.tileset'), handle: 'toTileset', type: 'openWindow', disabled: true },
+          ],
+        },
+        {
+          label: this.$t('menu.game'),
+          submenu: [
+            { label: this.$t('menu.systemConfig'), handle: 'systemConfig', type: 'openWindow', disabled: true },
+            { label: this.$t('menu.displayConfig'), handle: 'displayConfig', type: 'openWindow', disabled: true },
+            { label: this.$t('menu.gameGenerate'), handle: 'gameGenerate', type: 'openWindow', disabled: true },
+            { label: this.$t('menu.gameTest'), handle: 'gameTest', type: 'ctrl', disabled: true },
+          ],
+        },
+        {
+          label: this.$t('menu.help'),
+          submenu: [
+            { label: this.$t('menu.guide'), handle: 'guide', type: 'ctrl', disabled: false },
+            { label: this.$t('menu.about'), handle: 'about', type: 'ctrl', disabled: false },
+          ],
+        },
+      ],
     }
   },
   mounted() {
     this.handleResize()
-    this.menu = settings.menuList
     document.title = settings.defaultTitle
     window.addEventListener('keydown', e => {
       if (e.key === 'F5') {
