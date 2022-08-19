@@ -68,7 +68,6 @@ export default {
           label: this.$t('menu.game'),
           submenu: [
             { label: this.$t('menu.systemConfig'), handle: 'systemConfig', type: 'openWindow', disabled: true },
-            { label: this.$t('menu.displayConfig'), handle: 'displayConfig', type: 'openWindow', disabled: true },
             { label: this.$t('menu.gameGenerate'), handle: 'gameGenerate', type: 'openWindow', disabled: true },
             { label: this.$t('menu.gameTest'), handle: 'gameTest', type: 'ctrl', disabled: true },
           ],

@@ -1,7 +1,6 @@
 export default {
   // 编辑器默认名称
   defaultTitle: 'Game Studio',
-
   // 数据类的数量上限
   MaxDataClassQuantity: 1000,
   // 数据项的数量上限
