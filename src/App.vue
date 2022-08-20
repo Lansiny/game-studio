@@ -5,7 +5,7 @@
 
     <div class="container">
       <!-- 场景 -->
-      <Scene v-show="currentWindow === 'toScene'" />
+      <Scene v-show="currentWindow === 'toScene'" :innerH="innerH" :innerW="innerW" />
       <!--数据库 -->
       <Database v-if="currentWindow === 'toGameDB'" currentDB="GameDB" :innerH="innerH" :innerW="innerW" />
       <Database v-if="currentWindow === 'toStoreDB'" currentDB="StoreDB" :innerH="innerH" :innerW="innerW" />
@@ -57,7 +57,7 @@ export default {
           label: this.$t('menu.window'),
           submenu: [
             { label: this.$t('menu.scene'), handle: 'toScene', type: 'openWindow', disabled: true },
-            { label:  this.$t('menu.gameDB'), handle: 'toGameDB', type: 'openWindow', disabled: true },
+            { label: this.$t('menu.gameDB'), handle: 'toGameDB', type: 'openWindow', disabled: true },
             { label: this.$t('menu.storeDB'), handle: 'toStoreDB', type: 'openWindow', disabled: true },
             { label: this.$t('menu.systemDB'), handle: 'toSystemDB', type: 'openWindow', disabled: true },
             { label: this.$t('menu.commonEvent'), handle: 'toCommonEvent', type: 'openWindow', disabled: true },

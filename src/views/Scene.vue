@@ -1,87 +1,78 @@
 <template>
   <div>
-    <!-- <Box w="200px" label="地图目录"> -->
-      <Tree :treeData="treeData" />
-    <!-- </Box> -->
+    <Box x="2px" w="250px" :h="innerH - 60 + 'px'" :label="'场景目录'">
+      <SelectionList
+        v-if="sceneTemplate !== null && sceneList !== null"
+        name="data-class"
+        :styleList="{ left: '2px', top: '6px', width: '242px', height: innerH - 124 + 'px' }"
+        :list="sceneList"
+        :max="maxScene"
+        :active="currentSceneIndex"
+        @onclick="onClick"
+        @dblclick="onDblClick"
+        @cut="onCut"
+        @copy="onCopy"
+        @paste="onPaste"
+        @clear="onClear"
+        @del="onDel"
+        @insert="onInsert"
+        @selectUp="onSelectUp"
+        @selectDown="onSelectDown"
+        @moveUp="onMoveUp"
+        @moveDown="onMoveDown"
+      />
+    </Box>
   </div>
 </template>
 
 <script>
-import Tree from '@/components/Tree.vue'
+import settings from '@/settings'
+import SelectionList from '@/components/SelectionList.vue'
 import Box from '@/components/Box.vue'
 export default {
   name: 'Scene',
-  components: { Tree, Box },
-  props: {},
+  components: { SelectionList, Box },
+  props: {
+    innerH: {
+      type: Number,
+      required: true,
+    },
+    innerW: {
+      type: Number,
+      required: true,
+    },
+  },
   data() {
     return {
-      sceneList: [],
-      treeData: {
-        label: '',
-        list: [
-          {
-            label: 'A',
-            list: [
-              {
-                label: 'A-1',
-              },
-              {
-                label: 'A-2',
-                list: [
-                  {
-                    label: 'A-2-1',
-                  },
-                ],
-              },
-              {
-                label: 'A-3',
-              },
-              {
-                label: 'A-4',
-                list: [
-                  {
-                    label: 'A-4-1',
-                  },
-                  {
-                    label: 'A-4-2',
-                  },
-                  {
-                    label: 'A-4-3',
-                  },
-                ],
-              },
-            ],
-          },
-          {
-            label: 'B',
-            list: [
-              {
-                label: 'B-1',
-              },
-            ],
-          },
-          {
-            label: 'C',
-            list: [
-              {
-                label: 'C-1',
-              },
-              {
-                label: 'C-2',
-              },
-            ],
-          },
-        ],
-      },
+      maxScene: 0,
+      currentSceneIndex: 0,
+      sceneList: [{ label: 'A' }, { label: 'B' }, { label: 'C' }],
+      sceneTemplate: {},
     }
   },
   computed: {},
   mounted() {
+    this.maxScene = settings.MaxSceneQuantity
     this.loadData()
   },
   methods: {
     loadData() {},
     saveData() {},
+    onClick(index, name) {},
+    onDblClick(index, name) {},
+    onCut(index, name) {
+      this.onCopy(index, name)
+      this.onClear(index, name)
+    },
+    onCopy(index, name) {},
+    onPaste(index, name) {},
+    onClear(index, name) {},
+    onDel(index, name) {},
+    onInsert(index, name) {},
+    onMoveUp(index, name) {},
+    onMoveDown(index, name) {},
+    onSelectUp(index, name) {},
+    onSelectDown(index, name) {},
   },
 }
 </script>

@@ -774,7 +774,6 @@ export default {
       }
     },
     onDel(index, name) {
-      console.log()
       if (name === 'data-class') {
         if (this.dataList.length > 1) {
           this.dataList.splice(this.currentClassIndex, 1)

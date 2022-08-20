@@ -1,10 +1,36 @@
 [
   {
-    "label": "A",
-    "note": "",
+    "label": "场景",
+    "note": "这个列表与场景编辑器里的场景目录一致,",
     "namingMode": 0,
     "copyClass": 0,
-    "attr": [{ "label": "", "note": "", "type": 0, "defaultValue": null, "constraintDir": "", "quoteClass": 0, "options": [""] }],
-    "itemList": [{ "label": "", "note": "", "value": [null] }]
+    "attr": [
+      { "label": "场景名称", "note": "", "type": 2, "defaultValue": null, "constraintDir": "", "quoteClass": 0, "options": [""] },
+      { "label": "横向尺寸X", "note": "", "type": 1, "defaultValue": 20, "constraintDir": "", "quoteClass": 0, "options": [""] },
+      { "label": "纵向尺寸Y", "note": "", "type": 1, "defaultValue": 15, "constraintDir": "", "quoteClass": 0, "options": [""] },
+      { "label": "图块类型", "note": "", "type": 1, "defaultValue": 0, "constraintDir": "", "quoteClass": 0, "options": [""] },
+      {
+        "label": "横向循环速度",
+        "note": "",
+        "type": 1,
+        "defaultValue": 0,
+        "constraintDir": "",
+        "quoteClass": 0,
+        "options": [""]
+      },
+      {
+        "label": "纵向循环速度",
+        "note": "",
+        "type": 1,
+        "defaultValue": 0,
+        "constraintDir": "",
+        "quoteClass": 0,
+        "options": [""]
+      },
+      { "label": "BGM", "note": "", "type": 4, "defaultValue": null, "constraintDir": "", "quoteClass": 0, "options": [""] },
+      { "label": "BGS", "note": "", "type": 4, "defaultValue": null, "constraintDir": "", "quoteClass": 0, "options": [""] },
+      { "label": "远景图像", "note": "", "type": 4, "defaultValue": null, "constraintDir": "", "quoteClass": 0, "options": [""] }
+    ],
+    "itemList": [{ "label": "", "note": "", "value": [null, "", "", "", "", "", "", "", ""] }]
   }
 ]

@@ -10,6 +10,8 @@ export default {
   // 自定义选项的数量上限
   MaxDataAttrOptionQuantity: 100,
 
+  MaxSceneQuantity: 2000,
+
   // 数据类空模板
   // namingMode 数据项命名方式: 0手动, 1参照,
   // copyClass 如果namingMode值为1,那么这里选择参考的数据类型
