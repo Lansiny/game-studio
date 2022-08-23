@@ -17,7 +17,6 @@
         :max="maxClass"
         :active="currentClassIndex"
         @onclick="onClick"
-        @dblclick="onDblClick"
         @cut="onCut"
         @copy="onCopy"
         @paste="onPaste"
@@ -26,8 +25,6 @@
         @insert="onInsert"
         @selectUp="onSelectUp"
         @selectDown="onSelectDown"
-        @moveUp="onMoveUp"
-        @moveDown="onMoveDown"
       />
       <button
         :style="{ left: '4px', top: classBoxH + 6 + 'px', width: '70px' }"
@@ -76,7 +73,7 @@
         v-model="currentClass.note"
         :style="{ left: '4px', top: classBoxH + 74 + 'px', width: classBoxW - 12 + 'px', height: '170px' }"
         spellcheck="false"
-        :title="$t('database.noteTips')"
+        :placeholder="$t('database.classNoteTips')"
       ></textarea>
     </Box>
     <!-- 项列表 -->
@@ -103,7 +100,6 @@
         :max="maxItem"
         :active="currentItemIndex"
         @onclick="onClick"
-        @dblclick="onDblClick"
         @cut="onCut"
         @copy="onCopy"
         @paste="onPaste"
@@ -112,8 +108,6 @@
         @insert="onInsert"
         @selectUp="onSelectUp"
         @selectDown="onSelectDown"
-        @moveUp="onMoveUp"
-        @moveDown="onMoveDown"
       />
       <button
         :style="{ left: '4px', top: classBoxH + 6 + 'px', width: '70px' }"
@@ -162,7 +156,7 @@
         v-model="currentItem.note"
         :style="{ left: '4px', top: classBoxH + 74 + 'px', width: classBoxW - 12 + 'px', height: '170px' }"
         spellcheck="false"
-        :title="$t('database.noteTips')"
+        :placeholder="$t('database.itemNoteTips')"
       ></textarea>
     </Box>
     <!-- 属性列表 -->
@@ -188,7 +182,6 @@
         :max="maxAttr"
         :active="currentAttrIndex"
         @onclick="onClick"
-        @dblclick="onDblClick"
         @cut="onCut"
         @copy="onCopy"
         @paste="onPaste"
@@ -197,8 +190,6 @@
         @insert="onInsert"
         @selectUp="onSelectUp"
         @selectDown="onSelectDown"
-        @moveUp="onMoveUp"
-        @moveDown="onMoveDown"
       />
       <button
         :style="{ left: '4px', top: classBoxH + 6 + 'px', width: '70px' }"
@@ -247,11 +238,11 @@
         v-model="currentAttr.note"
         :style="{ left: '4px', top: classBoxH + 74 + 'px', width: classBoxW - 12 + 'px', height: '170px' }"
         spellcheck="false"
-        :title="$t('database.noteTips')"
+        :placeholder="$t('database.attrNoteTips')"
       ></textarea>
     </Box>
     <!-- 工具 -->
-    <Box :x="2 * classBoxW + 10 + 'px'" :w="editBoxX + 'px'" h="56px">
+    <Box :x="2 * classBoxW + 10 + 'px'" :w="editBoxW + 'px'" h="56px">
       <button
         style="left: 4px; top: 4px; width: 48px; height: 48px"
         :class="{ active: currentMode === 0 }"
@@ -291,7 +282,7 @@
         {{ $t('database.refreshItemName') }}
       </button>
       <button
-        :style="{ left: editBoxX - 76 + 'px', top: '7px', width: '70px' }"
+        :style="{ left: editBoxW - 74 + 'px', top: '30px', width: '70px' }"
         :title="$t('database.tmpSaveTips')"
         @click="saveData"
       >
@@ -299,16 +290,7 @@
       </button>
     </Box>
     <!-- 数据编辑 -->
-    <Box v-if="currentMode === 0" :x="2 * classBoxW + 10 + 'px'" y="60px" :w="editBoxX + 'px'" :h="classBoxH + 192 + 'px'">
-      <div
-        :style="{
-          left: 350 + 'px',
-          height: classBoxH + 192 + 'px',
-          width: '1px',
-          'background-color': 'var(--color-box-border)',
-          position: 'absolute',
-        }"
-      ></div>
+    <Box v-if="currentMode === 0" :x="2 * classBoxW + 10 + 'px'" y="60px" :w="editBoxW + 'px'" :h="classBoxH + 192 + 'px'">
       <label
         v-for="(attr, index) in attrEditList"
         :style="{
@@ -318,18 +300,20 @@
           'text-align': 'left',
           'white-space': 'nowrap',
         }"
-        :title="attr.note"
+        :title="attr.id + ' ' + attr.label + '\n' + attr.note"
       >
         {{ getlabel(attr.label, 12) }}
       </label>
+
       <div
         v-for="(value, index) in valueEditList"
         :style="{
-          left: getEditInputX(index) + 166 + 'px',
+          left: getEditInputX(index) + 162 + 'px',
           top: getEditInputY(index) - 6 + 'px',
           position: 'absolute',
         }"
       >
+        <!-- 数值 -->
         <input
           v-if="getAttrType(index, 1)"
           v-model="currentItem.value[index]"
@@ -337,6 +321,7 @@
           type="number"
           @mousewheel="handleInputNumberWheel"
         />
+        <!-- 字符串 -->
         <textarea
           v-if="getAttrType(index, 2)"
           v-model="currentItem.value[index]"
@@ -347,18 +332,30 @@
           @blur="handelBlurEditTextarea"
         >
         </textarea>
-
+        <!-- 开关 -->
         <select v-if="getAttrType(index, 3)" v-model="currentItem.value[index]" style="text-align: left; width: 150px">
           <option :value="0">{{ $t('database.close') }}</option>
           <option :value="1">{{ $t('database.open') }}</option>
         </select>
-
+        <!-- 资源选择 -->
+        <input
+          v-if="getAttrType(index, 4)"
+          v-model="currentItem.value[index]"
+          style="text-align: left; width: 116px"
+          type="text"
+          spellcheck="false"
+          :title="currentItem.value[index]"
+        />
+        <button v-if="getAttrType(index, 4)" style="left: 120px; width: 34px; height: 23px" @click="handleSelectAssets(index)">
+          {{ $t('database.file') }}
+        </button>
+        <!-- 数据项选择 -->
         <select v-if="getAttrType(index, 5)" v-model="currentItem.value[index]" style="text-align: left; width: 154px">
           <option v-for="(item, index2) in getQuoteItemList(index)" :key="'edit-quote-item' + index2" :value="index2">
             {{ index2 + ' ' + getlabel(item.label) }}
           </option>
         </select>
-
+        <!-- 自定义选项 -->
         <select v-if="getAttrType(index, 6)" v-model="currentItem.value[index]" style="text-align: left; width: 154px">
           <option v-for="(option, index2) in getCustomOptionList(index)" :key="'edit-custom-option' + index2" :value="index2">
             {{ index2 + ' ' + getlabel(option) }}
@@ -367,7 +364,7 @@
       </div>
     </Box>
     <!-- 属性定义 -->
-    <Box v-if="currentMode === 1" :x="2 * classBoxW + 10 + 'px'" y="60px" :w="editBoxX + 'px'" :h="classBoxH + 192 + 'px'">
+    <Box v-if="currentMode === 1" :x="2 * classBoxW + 10 + 'px'" y="60px" :w="editBoxW + 'px'" :h="classBoxH + 192 + 'px'">
       <label style="left: 10px; top: 16px; width: 160px; text-align: right">{{ $t('database.attrType') }}</label>
       <select v-model="currentAttr.type" style="left: 180px; top: 10px; width: 150px" @change="handleChangeAttrType">
         <option :value="0">{{ $t('database.disable') }}</option>
@@ -406,32 +403,28 @@
         {{ $t('database.initBool') }}
       </label>
       <select v-show="currentAttr.type === 3" v-model="currentAttr.defaultValue" style="left: 180px; top: 40px; width: 150px">
-        <option :value="0">{{ $t('database.close') }}</option>
-        <option :value="1">{{ $t('database.open') }}</option>
+        <option :value="0">{{ $t('database.boolFalse') }}</option>
+        <option :value="1">{{ $t('database.boolTrue') }}</option>
       </select>
       <!-- 资源路径 -->
       <label v-show="currentAttr.type === 4" style="left: 10px; top: 46px; width: 160px; text-align: right">
         {{ $t('database.constraintDir') }}
       </label>
+      <input
+        v-show="currentAttr.type === 4"
+        v-model="currentAttr.constraintDir"
+        style="left: 180px; top: 40px; width: 300px; text-align: left"
+        type="text"
+        spellcheck="false"
+        :title="$t('database.constraintDirTips')"
+      />
       <!-- 选择数据项 -->
       <label v-show="currentAttr.type === 5" style="left: 10px; top: 46px; width: 160px; text-align: right">
         {{ $t('database.quoteClass') }}
       </label>
       <select v-show="currentAttr.type === 5" v-model="currentAttr.quoteClass" style="left: 180px; top: 40px; width: 150px">
-        <option v-for="(item, index) in dataList" :key="'define-quote-class' + index" :value="index">
-          {{ index + ' ' + getlabel(item.label) }}
-        </option>
-      </select>
-      <label v-show="currentAttr.type === 5" style="left: 10px; top: 76px; width: 160px; text-align: right">
-        {{ $t('database.initItem') }}</label
-      >
-      <select v-show="currentAttr.type === 5" v-model="currentAttr.defaultValue" style="left: 180px; top: 70px; width: 150px">
-        <option
-          v-for="(item, index) in dataList[currentAttr.quoteClass].itemList"
-          :key="'define-quote-item' + index"
-          :value="index"
-        >
-          {{ index + ' ' + getlabel(item.label) }}
+        <option v-for="item in dataList" :key="'define-quote-class' + item.id" :value="item.id">
+          {{ item.id + ' ' + getlabel(item.label) }}
         </option>
       </select>
       <!-- 自定义选项 -->
@@ -456,7 +449,6 @@
         :active="currentDefineOptIndex"
         :max="maxAttrOption"
         @onclick="onClick"
-        @dblclick="onDblClick"
         @cut="onCut"
         @copy="onCopy"
         @paste="onPaste"
@@ -465,8 +457,6 @@
         @insert="onInsert"
         @selectUp="onSelectUp"
         @selectDown="onSelectDown"
-        @moveUp="onMoveUp"
-        @moveDown="onMoveDown"
       />
       <label v-show="currentAttr.type === 6" style="left: 10px; top: 218px; width: 160px; text-align: right">
         {{ $t('database.optionLabelctl') }}
@@ -494,6 +484,8 @@
 </template>
 
 <script>
+const { dialog } = window.require('@electron/remote')
+const path = window.require('path')
 import settings from '@/settings'
 import Box from '@/components/Box.vue'
 import SelectionList from '@/components/SelectionList.vue'
@@ -535,7 +527,7 @@ export default {
       tmpAttr: null,
       tmpOpt: null,
       dataList: null,
-      editAttrPage: 1,
+      editAttrPage: 0,
     }
   },
   computed: {
@@ -550,39 +542,17 @@ export default {
         return attr.type !== 0 && attr.label.replace(/(^\s*)|(\s*$)/g, '') !== ''
       })
     },
-    currentClass: {
-      get() {
-        return this.dataList[this.currentClassIndex]
-      },
-      set(val) {
-        this.dataList[this.currentClassIndex] = JSON.parse(JSON.stringify(val))
-      },
+    currentClass() {
+      return this.dataList[this.currentClassIndex]
     },
-    currentItem: {
-      get() {
-        return this.currentClass.itemList[this.currentItemIndex]
-      },
-      set(val) {
-        this.dataList[this.currentClassIndex].itemList[this.currentItemIndex] = JSON.parse(JSON.stringify(val))
-      },
+    currentItem() {
+      return this.dataList[this.currentClassIndex].itemList[this.currentItemIndex]
     },
-    currentAttr: {
-      get() {
-        return this.currentClass.attr[this.currentAttrIndex]
-      },
-      set(val) {
-        this.dataList[this.currentClassIndex].attr[this.currentAttrIndex] = JSON.parse(JSON.stringify(val))
-      },
+    currentAttr() {
+      return this.dataList[this.currentClassIndex].attr[this.currentAttrIndex]
     },
-    currentDefineOpt: {
-      get() {
-        return this.currentAttr.options[this.currentDefineOptIndex]
-      },
-      set(val) {
-        this.dataList[this.currentClassIndex].attr[this.currentAttrIndex].options[this.currentDefineOptIndex] = JSON.parse(
-          JSON.stringify(val)
-        )
-      },
+    currentDefineOpt() {
+      return this.dataList[this.currentClassIndex].attr[this.currentAttrIndex].options[this.currentDefineOptIndex]
     },
     classBoxH() {
       return this.innerH - 313
@@ -590,7 +560,7 @@ export default {
     classBoxW() {
       return 288
     },
-    editBoxX() {
+    editBoxW() {
       return this.innerW - 590
     },
   },
@@ -606,16 +576,40 @@ export default {
   },
   beforeDestroy() {},
   methods: {
-    init() {
-      this.currentClassIndex = 0
-      this.currentItemIndex = 0
-      this.currentAttrIndex = 0
-      this.currentDefineOptIndex = 0
-      this.editAttrPage = 1
-      this.tmpClass = null
-      this.tmpItem = null
-      this.tmpAttr = null
-      this.tmpOpt = null
+    // XXX 属性数量暂时最多46个
+    getEditInputX(index) {
+      //  editAttrPage
+      if (index >= 23) {
+        return 334
+      } else {
+        return 4
+      }
+    },
+    getEditInputY(index) {
+      if (index < 23) {
+        return 10 + index * 26
+      } else {
+        return 10 + (index - 23) * 26
+      }
+    },
+    handlePageUp() {
+      if (this.editAttrPage > 0) this.editAttrPage -= 1
+    },
+    handlePageDown() {
+      this.editAttrPage += 1
+    },
+    handleSelectAssets(index) {
+      const prefix = this.$store.state.prefixPath
+      const defaultPath = path.join(prefix, '/Assets/', this.attrEditList[index].constraintDir)
+      let filePath = ''
+      try {
+        filePath = dialog.showOpenDialogSync({ title: this.$t('database.file'), defaultPath })[0]
+      } catch (err) {
+        this.dataList[this.currentClassIndex].itemList[this.currentItemIndex].value[this.attrEditList[index].id] = ''
+        return 0
+      }
+      const val = filePath.split(path.join(prefix, '/Assets/'))[1]
+      this.dataList[this.currentClassIndex].itemList[this.currentItemIndex].value[this.attrEditList[index].id] = val
     },
     handleInputNumberWheel(e) {
       // INFO 这里什么也不用做, 只是为了让数值输入框的滚轮事件能够触发
@@ -626,7 +620,6 @@ export default {
 
     handleChangeAttrType(e) {
       // TODO 转换值类型
-      console.log(e.target.value)
     },
     handleChangeToEditMode() {
       this.currentMode = 0
@@ -656,32 +649,18 @@ export default {
       e.target.style.height = '150px'
       e.target.style.zIndex = 'auto'
     },
-    // TODO 计算排版 最小窗口竖排最多23项
-    getEditInputX(index) {
-      //  editAttrPage
-      const x = index % 46
-      if (x / 23 <= 1) {
-        return 4
-      } else {
-        return 4
-      }
-    },
-    getEditInputY(index) {
-      const x = index % 46
-      if (x / 23 <= 1) {
-        return 10 + index * 26
-      } else {
-        return 10 + (index - 23) * 26
-      }
-    },
     getCustomOptionList(index) {
       return this.currentClass.attr[index].options
     },
     getQuoteItemList(index) {
-      return this.dataList[this.currentClass.attr[index].quoteClass].itemList
+      return this.dataList[this.attrEditList[index].quoteClass] ? this.dataList[this.attrEditList[index].quoteClass].itemList : []
+    },
+    getDefineQuoteItemList(index) {
+      this.dataList[index].itemList
+      return this.dataList[index] ? this.dataList[index].itemList : []
     },
     getAttrType(index, type) {
-      return this.currentClass.attr[index].type === type
+      return this.attrEditList[index].type === type
     },
     getlabel(label, lenght = 16) {
       let str = label
@@ -729,13 +708,6 @@ export default {
         this.currentDefineOptIndex = index
       }
     },
-    onDblClick(index, name) {
-      if (name === 'data-class') {
-      } else if (name === 'data-item') {
-      } else if (name === 'data-attr') {
-      } else if (name === 'data-attr-option') {
-      }
-    },
     onCut(index, name) {
       this.onCopy(index, name)
       this.onClear(index, name)
@@ -753,57 +725,74 @@ export default {
     },
     onPaste(index, name) {
       if (name === 'data-class') {
-        this.currentClass = this.tmpClass
+        const id = this.currentClass.id
+        this.dataList[this.currentClassIndex] = JSON.parse(JSON.stringify(this.tmpClass))
+        this.dataList[this.currentClassIndex].id = id
       } else if (name === 'data-item') {
-        this.currentItem = this.tmpItem
+        const id = this.currentItem.id
+        this.dataList[this.currentClassIndex].itemList[this.currentItemIndex] = JSON.parse(JSON.stringify(this.tmpItem))
+        this.dataList[this.currentClassIndex].itemList[this.currentItemIndex].id = id
       } else if (name === 'data-attr') {
-        this.currentAttr = this.tmpAttr
+        const id = this.currentAttr.id
+        this.dataList[this.currentClassIndex].attr[this.currentAttrIndex] = JSON.parse(JSON.stringify(this.tmpAttr))
+        this.dataList[this.currentClassIndex].attr[this.currentAttrIndex].id = id
       } else if (name === 'data-attr-option') {
-        this.currentDefineOpt = this.tmpDefineOpt
+        this.dataList[this.currentClassIndex].attr[this.currentAttrIndex].options[this.currentDefineOptIndex] = this.tmpDefineOpt
       }
     },
     onClear(index, name) {
       if (name === 'data-class') {
-        this.currentClass = this.dataClassTemplate
+        const id = this.currentClass.id
+        this.dataList[this.currentClassIndex] = JSON.parse(JSON.stringify(this.dataClassTemplate))
+        this.dataList[this.currentClassIndex].id = id
       } else if (name === 'data-item') {
-        this.currentItem = this.dataClassTemplate.itemList[0]
+        const id = this.currentItem.id
+        this.dataList[this.currentClassIndex].itemList[this.currentItemIndex] = JSON.parse(
+          JSON.stringify(this.dataClassTemplate.itemList[0])
+        )
+        this.dataList[this.currentClassIndex].itemList[this.currentItemIndex].id = id
       } else if (name === 'data-attr') {
-        this.currentAttr = this.dataClassTemplate.attr[0]
+        const id = this.currentAttr.id
+        this.dataList[this.currentClassIndex].attr[this.currentAttrIndex] = JSON.parse(
+          JSON.stringify(this.dataClassTemplate.attr[0])
+        )
+        this.dataList[this.currentClassIndex].attr[this.currentAttrIndex].id = id
       } else if (name === 'data-attr-option') {
-        this.currentDefineOpt = this.dataClassTemplate.attr[0].options[0]
+        this.dataList[this.currentClassIndex].attr[this.currentAttrIndex].options[this.currentDefineOptIndex] =
+          this.dataClassTemplate.attr[0].options[0]
       }
     },
     onDel(index, name) {
       if (name === 'data-class') {
         if (this.dataList.length > 1) {
-          this.dataList.splice(this.currentClassIndex, 1)
-          if (this.currentClassIndex > 0) {
+          if (this.currentClassIndex === this.dataList.length - 1) {
             this.currentClassIndex -= 1
           }
+          this.dataList.pop()
         }
       } else if (name === 'data-item') {
         if (this.currentClass.itemList.length > 1) {
-          this.currentClass.itemList.splice(this.currentItemIndex, 1)
+          this.currentClass.itemList.pop()
           if (this.currentItemIndex > 0) {
             this.currentItemIndex -= 1
           }
         }
       } else if (name === 'data-attr') {
         if (this.currentClass.attr.length > 1) {
-          this.currentClass.attr.splice(this.currentAttrIndex, 1)
-          for (let i = 0; i < this.currentClass.itemList.length; i++) {
-            this.currentClass.itemList[i].value.splice(this.currentAttrIndex, 1)
-          }
-          if (this.currentAttrIndex > 0) {
+          if (this.currentAttrIndex === this.currentClass.attr.length - 1) {
             this.currentAttrIndex -= 1
+          }
+          this.currentClass.attr.pop()
+          for (let i = 0; i < this.currentClass.itemList.length; i++) {
+            this.currentClass.itemList[i].value.pop()
           }
         }
       } else if (name === 'data-attr-option') {
         if (this.currentAttr.options.length > 1) {
-          this.currentAttr.options.splice(this.currentDefineOptIndex, 1)
-          if (this.currentDefineOptIndex > 0) {
+          if (this.currentDefineOptIndex === this.currentAttr.options.length - 1) {
             this.currentDefineOptIndex -= 1
           }
+          this.currentAttr.options.pop()
         }
       }
     },
@@ -811,8 +800,8 @@ export default {
       if (name === 'data-class') {
         if (this.dataList.length < this.maxClass) {
           const tmp = JSON.parse(JSON.stringify(this.dataClassTemplate))
-          this.dataList.splice(this.currentClassIndex + 1, 0, tmp)
-          this.currentClassIndex += 1
+          tmp.id = this.dataList.length
+          this.dataList.push(tmp)
         }
       } else if (name === 'data-item') {
         if (this.currentClass.itemList.length < this.maxItem) {
@@ -821,85 +810,22 @@ export default {
           for (let i = 1; i < this.currentClass.attr.length; i++) {
             tmp.value.push(this.currentClass.attr[i].defaultValue)
           }
-          this.currentClass.itemList.splice(this.currentItemIndex + 1, 0, JSON.parse(JSON.stringify(tmp)))
-          this.currentItemIndex += 1
+          tmp = JSON.parse(JSON.stringify(tmp))
+          tmp.id = this.currentClass.itemList.length
+          this.currentClass.itemList.push(tmp)
         }
       } else if (name === 'data-attr') {
         if (this.currentClass.attr.length < this.maxAttr) {
           const tmp = JSON.parse(JSON.stringify(this.dataClassTemplate.attr[0]))
-          this.currentClass.attr.splice(this.currentAttrIndex + 1, 0, tmp)
+          tmp.id = this.currentClass.attr.length
+          this.currentClass.attr.push(tmp)
           for (let i = 0; i < this.currentClass.itemList.length; i++) {
-            this.currentClass.itemList[i].value.splice(this.currentAttrIndex + 1, 0, '')
+            this.currentClass.itemList[i].value.push('')
           }
-          this.currentAttrIndex += 1
         }
       } else if (name === 'data-attr-option') {
         if (this.currentAttr.options.length < this.maxAttrOption) {
-          const tmp = JSON.parse(JSON.stringify(this.dataClassTemplate.attr[0].options[0]))
-          this.currentAttr.options.splice(this.currentDefineOptIndex + 1, 0, tmp)
-          this.currentDefineOptIndex += 1
-        }
-      }
-    },
-    onMoveUp(index, name) {
-      if (name === 'data-class') {
-        if (this.currentClassIndex > 0) {
-          const temp = this.currentClass
-          this.dataList.splice(this.currentClassIndex, 1)
-          this.dataList.splice(this.currentClassIndex - 1, 0, temp)
-          this.currentClassIndex -= 1
-        }
-      } else if (name === 'data-item') {
-        if (this.currentItemIndex > 0) {
-          const temp = this.currentItem
-          this.currentClass.itemList.splice(this.currentItemIndex, 1)
-          this.currentClass.itemList.splice(this.currentItemIndex - 1, 0, temp)
-          this.currentItemIndex -= 1
-        }
-      } else if (name === 'data-attr') {
-        if (this.currentAttrIndex > 0) {
-          const temp = this.currentAttr
-          this.currentClass.attr.splice(this.currentAttrIndex, 1)
-          this.currentClass.attr.splice(this.currentAttrIndex - 1, 0, temp)
-          this.currentAttrIndex -= 1
-        }
-      } else if (name === 'data-attr-option') {
-        if (this.currentDefineOptIndex > 0) {
-          const temp = this.currentDefineOpt
-          this.currentAttr.options.splice(this.currentDefineOptIndex, 1)
-          this.currentAttr.options.splice(this.currentDefineOptIndex - 1, 0, temp)
-          this.currentDefineOptIndex -= 1
-        }
-      }
-    },
-    onMoveDown(index, name) {
-      if (name === 'data-class') {
-        const temp = this.currentClass
-        if (this.currentClassIndex <= this.dataList.length - 1) {
-          this.dataList.splice(this.currentClassIndex, 1)
-          this.dataList.splice(this.currentClassIndex, 0, temp)
-          this.currentClassIndex += 1
-        }
-      } else if (name === 'data-item') {
-        const temp = this.currentItem
-        if (this.currentItemIndex <= this.currentClass.itemList.length - 1) {
-          this.currentClass.itemList.splice(this.currentItemIndex, 1)
-          this.currentClass.itemList.splice(this.currentItemIndex + 1, 0, temp)
-          this.currentItemIndex += 1
-        }
-      } else if (name === 'data-attr') {
-        const temp = this.currentAttr
-        if (this.currentAttrIndex <= this.currentClass.attr.length - 1) {
-          this.currentClass.attr.splice(this.currentAttrIndex, 1)
-          this.currentClass.attr.splice(this.currentAttrIndex + 1, 0, temp)
-          this.currentAttrIndex += 1
-        }
-      } else if (name === 'data-attr-option') {
-        const temp = this.currentAttr.options[this.currentDefineOptIndex]
-        if (this.currentDefineOptIndex <= this.currentAttr.options.length - 1) {
-          this.currentAttr.options.splice(this.currentDefineOptIndex, 1)
-          this.currentAttr.options.splice(this.currentDefineOptIndex + 1, 0, temp)
-          this.currentDefineOptIndex += 1
+          this.currentAttr.options.push('')
         }
       }
     },

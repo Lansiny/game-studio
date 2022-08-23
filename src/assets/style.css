@@ -73,7 +73,7 @@ input:focus {
 
 button {
   position: absolute;
-  padding: 0px 0px;
+  padding: 0;
   margin: 0;
   text-align: center;
   background-color: var(--color-grey-light1);

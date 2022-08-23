@@ -1,6 +1,6 @@
 <template>
   <div>
-    <Box x="2px" w="250px" :h="innerH - 60 + 'px'" :label="'场景目录'">
+    <Box x="2px" w="250px" :h="innerH - 60 + 'px'">
       <SelectionList
         v-if="sceneTemplate !== null && sceneList !== null"
         name="data-class"
@@ -8,18 +8,13 @@
         :list="sceneList"
         :max="maxScene"
         :active="currentSceneIndex"
-        @onclick="onClick"
-        @dblclick="onDblClick"
-        @cut="onCut"
-        @copy="onCopy"
-        @paste="onPaste"
-        @clear="onClear"
-        @del="onDel"
-        @insert="onInsert"
-        @selectUp="onSelectUp"
-        @selectDown="onSelectDown"
-        @moveUp="onMoveUp"
-        @moveDown="onMoveDown"
+        @onclick="onClickScene"
+        @dblclick="onDblClickScene"
+        @copy="onCopyScene"
+        @paste="onPasteScene"
+        @del="onDelScene"
+        @selectUp="onSelectUpScene"
+        @selectDown="onSelectDownScene"
       />
     </Box>
   </div>
@@ -46,11 +41,20 @@ export default {
     return {
       maxScene: 0,
       currentSceneIndex: 0,
+      currentX: 0,
+      currentY: 0,
       sceneList: [{ label: 'A' }, { label: 'B' }, { label: 'C' }],
       sceneTemplate: {},
     }
   },
-  computed: {},
+  computed: {
+    currentScene() {
+      return this.sceneList[this.currentSceneIndex]
+    },
+    currentCell() {
+      return {}
+    },
+  },
   mounted() {
     this.maxScene = settings.MaxSceneQuantity
     this.loadData()
@@ -58,21 +62,15 @@ export default {
   methods: {
     loadData() {},
     saveData() {},
-    onClick(index, name) {},
-    onDblClick(index, name) {},
-    onCut(index, name) {
-      this.onCopy(index, name)
-      this.onClear(index, name)
+    onClickScene(index, name) {
+      this.currentSceneIndex = index
     },
-    onCopy(index, name) {},
-    onPaste(index, name) {},
-    onClear(index, name) {},
-    onDel(index, name) {},
-    onInsert(index, name) {},
-    onMoveUp(index, name) {},
-    onMoveDown(index, name) {},
-    onSelectUp(index, name) {},
-    onSelectDown(index, name) {},
+    onDblClickScene(index, name) {},
+    onCopyScene(index, name) {},
+    onPasteScene(index, name) {},
+    onDelScene(index, name) {},
+    onSelectUpScene(index, name) {},
+    onSelectDownScene(index, name) {},
   },
 }
 </script>

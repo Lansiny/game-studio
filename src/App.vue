@@ -1,11 +1,11 @@
 <template>
   <div id="app">
     <Menu :menu="menu" @clickMenuItem="handleClickMenuItem"></Menu>
-    <Tabs ref="tabs"></Tabs>
+    <Tabs :menu="menu"></Tabs>
 
     <div class="container">
       <!-- 场景 -->
-      <Scene v-show="currentWindow === 'toScene'" :innerH="innerH" :innerW="innerW" />
+      <!-- <Scene v-if="currentWindow === 'toScene'" :innerH="innerH" :innerW="innerW" /> -->
       <!--数据库 -->
       <Database v-if="currentWindow === 'toGameDB'" currentDB="GameDB" :innerH="innerH" :innerW="innerW" />
       <Database v-if="currentWindow === 'toStoreDB'" currentDB="StoreDB" :innerH="innerH" :innerW="innerW" />
@@ -27,7 +27,6 @@ import Scene from '@/views/Scene.vue'
 import Database from '@/views/Database.vue'
 import CommonEvent from '@/views/CommonEvent.vue'
 import Tileset from '@/views/Tileset.vue'
-const { ipcRenderer } = window.require('electron')
 
 export default {
   name: 'App',
@@ -87,21 +86,16 @@ export default {
     document.title = settings.defaultTitle
     window.addEventListener('keydown', e => {
       if (e.key === 'F5') {
-        this.handleReload()
+        this.$store.commit('reload')
       } else if (e.key === 'F12') {
-        this.handleDevtools()
+        this.$store.commit('devTools')
       }
     })
 
     window.addEventListener('resize', this.handleResize)
   },
   methods: {
-    handleResize() {
-      this.innerH = window.innerHeight
-      this.innerW = window.innerWidth
-    },
-
-    handleClickMenuItem(handle, type, disabled) {
+    handleClickMenuItem(handle, type, disabled=true) {
       if (!disabled) {
         if (type === 'ctrl') {
           if (handle === 'newProject') {
@@ -120,9 +114,9 @@ export default {
               this.currentWindow = 'toScene'
             }
           } else if (handle === 'reload') {
-            this.handleReload()
+            this.$store.commit('reload')
           } else if (handle === 'devTools') {
-            this.handleDevtools()
+            this.$store.commit('devTools')
           } else if (handle === 'exit') {
             //
           }
@@ -130,12 +124,6 @@ export default {
           this.currentWindow = handle
         }
       }
-    },
-    handleDevtools() {
-      ipcRenderer.send('open-devtools')
-    },
-    handleReload() {
-      location.reload()
     },
     changeMenuDisabledStatus(type) {
       const flag = {
@@ -163,6 +151,10 @@ export default {
           }
         }
       }
+    },
+    handleResize() {
+      this.innerH = window.innerHeight
+      this.innerW = window.innerWidth
     },
   },
 }

@@ -1,6 +1,7 @@
 import { createStore } from 'vuex'
 import settings from '@/settings'
 const { dialog } = window.require('@electron/remote')
+const { ipcRenderer } = window.require('electron')
 const fs = window.require('fs')
 const path = window.require('path')
 
@@ -56,7 +57,12 @@ export default createStore({
     setCurrentPage: (state, path = '') => {
       state.currentPage = path
     },
-
+    reload(state) {
+      location.reload()
+    },
+    devTools(state) {
+      ipcRenderer.send('open-devtools')
+    },
     newProject(state) {
       // TODO 项目创建功能
       console.log('该功能未完成，目前仅能打开 /template 目录下的模板项目.')
@@ -100,6 +106,7 @@ export default createStore({
         'CommonEvent.json': files.Data['CommonEvent.json'],
       }
       const scene = []
+      // TODO 场景ID需要调整
       for (let key in files.Scene) {
         if (key) {
           const stat = fs.lstatSync(files.Scene[key])

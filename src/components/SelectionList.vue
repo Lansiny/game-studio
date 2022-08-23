@@ -3,7 +3,7 @@
     <li
       v-for="(item, index) in list"
       :class="{ item: true, 'item-active': active === index }"
-      :key="`list-${name}-${index}`"
+      :key="`list-${name}-${item.id ? item.id : index}`"
       tabindex="-1"
       :title="item.label ? item.label : item"
       @click="$emit('onclick', index, name)"
@@ -11,11 +11,9 @@
       @keydown.ctrl.x="$emit('cut', index, name)"
       @keydown.ctrl.c="$emit('copy', index, name)"
       @keydown.ctrl.v="$emit('paste', index, name)"
-      @keydown.delete="$emit('clear', index, name)"
-      @keydown.ctrl.delete="$emit('del', index, name)"
-      @keydown.ctrl.insert="$emit('insert', index, name)"
-      @keydown.ctrl.up="$emit('moveUp', index, name)"
-      @keydown.ctrl.down="$emit('moveDown', index, name)"
+      @keydown.ctrl.d="$emit('clear', index, name)"
+      @keydown.delete="$emit('del', index, name)"
+      @keydown.insert="$emit('insert', index, name)"
       @keydown.up="$emit('selectUp', index, name)"
       @keydown.down="$emit('selectDown', index, name)"
     >
@@ -24,7 +22,7 @@
         :class="{ 'item-id': true, 'item-id-active': active === index }"
         :style="{ width: idLength + 'px' }"
       >
-        {{ index }}
+        {{ item.id }}
       </span>
       <span :class="{ 'item-label': true, 'item-label-active': active === index }">
         {{ item.label ? item.label : item.label === '' ? item.label : item }}
@@ -108,7 +106,7 @@ export default {
   display: inline-block;
   text-align: right;
   padding-left: 4px;
-  padding-right: 6px;
+  padding-right: 4px;
   border-right: 1px solid var(--color-list-label);
   color: var(--color-text);
 }

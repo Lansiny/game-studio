@@ -8,7 +8,7 @@ export default {
   // 属性的数量上限
   MaxDataAttrQuantity: 1000,
   // 自定义选项的数量上限
-  MaxDataAttrOptionQuantity: 100,
+  MaxDataAttrOptionQuantity: 50,
 
   MaxSceneQuantity: 2000,
 
@@ -20,11 +20,13 @@ export default {
   // attr.constraintDir 指定目录,如果attr.type为4,那么这里选择的目录用于限制可选的资源类型
   // attr.quoteClass 引用类型,如果attr.type为5,那么这里指定的类型用于限制可选的数据项
   dataClassTemplate: {
+    id: 0,
     label: '',
     note: '',
     namingMode: 0,
     copyClass: 0,
-    attr: [{ label: '', note: '', type: 0, defaultValue: null, constraintDir: '', quoteClass: 0, options: [''] }],
-    itemList: [{ label: '', note: '', value: [null] }],
+    attr: [{ id: 0, label: '', note: '', type: 0, defaultValue: null, constraintDir: '', quoteClass: 0, options: [''] }],
+    itemList: [{ id: 0, label: '', note: '', value: [null] }],
   },
+  sceneTemplate: { id: 0, label: '' },
 }

@@ -1,15 +1,53 @@
 [
   {
+    "id": 0,
     "label": "场景",
     "note": "这个列表与场景编辑器里的场景目录一致,",
     "namingMode": 0,
     "copyClass": 0,
     "attr": [
-      { "label": "场景名称", "note": "", "type": 2, "defaultValue": null, "constraintDir": "", "quoteClass": 0, "options": [""] },
-      { "label": "横向尺寸X", "note": "", "type": 1, "defaultValue": 20, "constraintDir": "", "quoteClass": 0, "options": [""] },
-      { "label": "纵向尺寸Y", "note": "", "type": 1, "defaultValue": 15, "constraintDir": "", "quoteClass": 0, "options": [""] },
-      { "label": "图块类型", "note": "", "type": 1, "defaultValue": 0, "constraintDir": "", "quoteClass": 0, "options": [""] },
       {
+        "id": 0,
+        "label": "场景名称",
+        "note": "",
+        "type": 2,
+        "defaultValue": null,
+        "constraintDir": "",
+        "quoteClass": 0,
+        "options": [""]
+      },
+      {
+        "id": 1,
+        "label": "横向尺寸X",
+        "note": "",
+        "type": 1,
+        "defaultValue": 20,
+        "constraintDir": "",
+        "quoteClass": 0,
+        "options": [""]
+      },
+      {
+        "id": 2,
+        "label": "纵向尺寸Y",
+        "note": "",
+        "type": 1,
+        "defaultValue": 15,
+        "constraintDir": "",
+        "quoteClass": 0,
+        "options": [""]
+      },
+      {
+        "id": 3,
+        "label": "图块类型",
+        "note": "",
+        "type": 1,
+        "defaultValue": 0,
+        "constraintDir": "",
+        "quoteClass": 0,
+        "options": [""]
+      },
+      {
+        "id": 4,
         "label": "横向循环速度",
         "note": "",
         "type": 1,
@@ -19,6 +57,7 @@
         "options": [""]
       },
       {
+        "id": 5,
         "label": "纵向循环速度",
         "note": "",
         "type": 1,
@@ -27,10 +66,77 @@
         "quoteClass": 0,
         "options": [""]
       },
-      { "label": "BGM", "note": "", "type": 4, "defaultValue": null, "constraintDir": "", "quoteClass": 0, "options": [""] },
-      { "label": "BGS", "note": "", "type": 4, "defaultValue": null, "constraintDir": "", "quoteClass": 0, "options": [""] },
-      { "label": "远景图像", "note": "", "type": 4, "defaultValue": null, "constraintDir": "", "quoteClass": 0, "options": [""] }
+      {
+        "id": 6,
+        "label": "BGM",
+        "note": "",
+        "type": 5,
+        "defaultValue": null,
+        "constraintDir": "",
+        "quoteClass": 1,
+        "options": [""]
+      },
+      {
+        "id": 7,
+        "label": "BGS",
+        "note": "",
+        "type": 5,
+        "defaultValue": null,
+        "constraintDir": "",
+        "quoteClass": 2,
+        "options": [""]
+      },
+      {
+        "id": 8,
+        "label": "远景图像",
+        "note": "",
+        "type": 4,
+        "defaultValue": null,
+        "constraintDir": "",
+        "quoteClass": 0,
+        "options": [""]
+      }
     ],
-    "itemList": [{ "label": "", "note": "", "value": [null, "", "", "", "", "", "", "", ""] }]
+    "itemList": [{ "id": 0, "label": "初始页面", "note": "", "value": [null, "", "", "", "", "", 0, 0, ""] }]
+  },
+  {
+    "id": 1,
+    "label": "BGM",
+    "note": "",
+    "namingMode": 0,
+    "copyClass": 0,
+    "attr": [
+      {
+        "id": 0,
+        "label": "资源路径",
+        "note": "",
+        "type": 4,
+        "defaultValue": null,
+        "constraintDir": "Audio/BGM",
+        "quoteClass": 0,
+        "options": [""]
+      }
+    ],
+    "itemList": [{ "id": 0, "label": "测试用音乐", "note": "", "value": ["Audio\\BGM\\Lightyear-title.ogg"] }]
+  },
+  {
+    "id": 2,
+    "label": "BGS",
+    "note": "",
+    "namingMode": 0,
+    "copyClass": 0,
+    "attr": [
+      {
+        "id": 0,
+        "label": "资源路径",
+        "note": "",
+        "type": 4,
+        "defaultValue": null,
+        "constraintDir": "Audio/BGS",
+        "quoteClass": 0,
+        "options": [""]
+      }
+    ],
+    "itemList": [{ "id": 0, "label": "", "note": "", "value": [null] }]
   }
 ]
