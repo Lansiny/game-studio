@@ -17,8 +17,11 @@ module.exports = defineConfig({
       externals: ['@electron/remote'],
       builderOptions: {
         productName: 'game_studio',
-        asar: false,
-        extraResources: [{ from: './template', to: 'template' }],
+        asar: true,
+        extraResources: [
+          { from: './template', to: 'template' },
+          { from: './language', to: 'language' },
+        ],
         nsis: {
           allowElevation: true,
           allowToChangeInstallationDirectory: true,

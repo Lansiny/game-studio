@@ -1,11 +1,25 @@
 import { createI18n } from 'vue-i18n'
+const fs = window.require('fs')
+const path = window.require('path')
 
-import zh_CN from '@/language/zh_CN' // 中文
-import zh_TW from '@/language/zh_TW' // 繁體中文
-import en from '@/language/en' // English
-import ja from '@/language/ja' // 日本語
+const isDevelopment = process.env.NODE_ENV !== 'production'
+const languageList = {}
+let dir = ''
 
-const languageList = { zh_CN, zh_TW, en, ja }
+if (isDevelopment) {
+  dir = path.join(process.cwd(), '/language')
+} else {
+  dir = path.join(process.cwd(), '/resources/language')
+}
+const fileList = fs.readdirSync(dir, 'utf-8')
+for (var i = 0; i < fileList.length; i++) {
+  const filePath = path.join(dir.toString(), fileList[i])
+  const stat = fs.lstatSync(filePath)
+  console.log(filePath)
+  if (!stat.isDirectory()) {
+    languageList[fileList[i].split('.')[0]] = JSON.parse(fs.readFileSync(filePath, 'utf-8'))
+  }
+}
 
 const i18n = createI18n({
   fallbackLocale: 'en',
