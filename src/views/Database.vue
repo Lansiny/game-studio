@@ -484,6 +484,7 @@
 </template>
 
 <script>
+const { ipcRenderer } = window.require('electron')
 const { dialog } = window.require('@electron/remote')
 const path = window.require('path')
 import settings from '@/settings'

@@ -9,12 +9,36 @@ module.exports = defineConfig({
     config.devtool = 'source-map'
   },
   chainWebpack(config) {
-    // config.devtool('source-map') 这样写会不生效
-    // 正确写法以下方形式为准，判断一下环境
     config.devtool(process.env.NODE_ENV === 'production' ? false : 'source-map')
-    // 或者
-    // config.devtool(config.mode === 'production' ? false : 'source-map')
-
     config.resolve.alias.set('vue-i18n', 'vue-i18n/dist/vue-i18n.cjs.js')
+  },
+  pluginOptions: {
+    electronBuilder: {
+      externals: ['@electron/remote'],
+      builderOptions: {
+        productName: 'game_studio',
+        asar: false,
+        extraResources: [{ from: './template', to: 'template' }],
+        nsis: {
+          allowElevation: true,
+          allowToChangeInstallationDirectory: true,
+          oneClick: false,
+          createDesktopShortcut: true,
+          menuCategory: false,
+          installerIcon: './icon.ico',
+          installerHeaderIcon: './icon.ico',
+          shortcutName: 'Game Studio',
+        },
+        win: {
+          icon: './icon.ico',
+          target: [
+            {
+              target: 'nsis',
+              arch: ['x64', 'ia32'],
+            },
+          ],
+        },
+      },
+    },
   },
 })

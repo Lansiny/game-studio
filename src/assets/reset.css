@@ -1,22 +1,3 @@
-@font-face {
-  font-family: NotoSansSC;
-  src: url('./font/NotoSansSC-Regular.otf');
-}
-
-@font-face {
-  font-family: NotoSansTC;
-  src: url('./font/NotoSansTC-Regular.otf');
-}
-
-@font-face {
-  font-family: NotoSansJP;
-  src: url('./font/NotoSansJP-Regular.otf');
-}
-
-@font-face {
-  font-family: NotoSans;
-  src: url('./font/NotoSans-Regular.ttf');
-}
 
 html,
 body,

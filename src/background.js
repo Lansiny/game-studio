@@ -2,7 +2,7 @@
 
 const { app, protocol, BrowserWindow, Menu, globalShortcut, ipcMain } = require('electron')
 const { createProtocol } = require('vue-cli-plugin-electron-builder/lib')
-
+const path = require('path')
 const isDevelopment = process.env.NODE_ENV !== 'production'
 
 // Scheme must be registered before the app is ready
@@ -10,7 +10,7 @@ protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { secure: tru
 
 async function createWindow() {
   const win = new BrowserWindow({
-    // icon: './assets/logo.png',
+    icon: path.join(__dirname, '../icon.ico'),
     resizable: true,
     center: true,
     width: 1280 + 16,
@@ -26,7 +26,7 @@ async function createWindow() {
 
   require('@electron/remote/main').initialize()
   require('@electron/remote/main').enable(win.webContents)
-
+  win.webContents.openDevTools({ mode: 'detach' })
   ipcMain.on('open-devtools', (event, arg) => {
     if (win.webContents.isDevToolsOpened() && !process.env.IS_TEST) {
       win.webContents.closeDevTools()
