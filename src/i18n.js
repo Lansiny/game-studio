@@ -15,7 +15,6 @@ const fileList = fs.readdirSync(dir, 'utf-8')
 for (var i = 0; i < fileList.length; i++) {
   const filePath = path.join(dir.toString(), fileList[i])
   const stat = fs.lstatSync(filePath)
-  console.log(filePath)
   if (!stat.isDirectory()) {
     languageList[fileList[i].split('.')[0]] = JSON.parse(fs.readFileSync(filePath, 'utf-8'))
   }

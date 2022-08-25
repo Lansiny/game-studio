@@ -60,6 +60,9 @@ export default createStore({
     reload(state) {
       location.reload()
     },
+    exit(state) {
+      window.close()
+    },
     devTools(state) {
       ipcRenderer.send('open-devtools')
     },

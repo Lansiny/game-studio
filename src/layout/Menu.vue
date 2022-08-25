@@ -57,7 +57,7 @@ export default {
           labelLength = label.length
         }
       }
-      return 100 + 13 * labelLength
+      return 120 + 8 * labelLength
     },
     clickItem(index) {
       if (this.isClick) {

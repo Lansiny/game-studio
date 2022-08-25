@@ -26,7 +26,6 @@ async function createWindow() {
 
   require('@electron/remote/main').initialize()
   require('@electron/remote/main').enable(win.webContents)
-  win.webContents.openDevTools({ mode: 'detach' })
   ipcMain.on('open-devtools', (event, arg) => {
     if (win.webContents.isDevToolsOpened() && !process.env.IS_TEST) {
       win.webContents.closeDevTools()

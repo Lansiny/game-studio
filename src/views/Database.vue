@@ -7,6 +7,7 @@
         v-model="currentClass.label"
         style="left: 52px; top: 8px; width: 228px"
         spellcheck="false"
+        :placeholder="$t('database.emptyPlaceholder')"
         :title="$t('database.labelTips')"
       />
       <SelectionList
@@ -73,7 +74,8 @@
         v-model="currentClass.note"
         :style="{ left: '4px', top: classBoxH + 74 + 'px', width: classBoxW - 12 + 'px', height: '170px' }"
         spellcheck="false"
-        :placeholder="$t('database.classNoteTips')"
+        :placeholder="$t('database.emptyPlaceholder')"
+        :title="$t('database.noteTips')"
       ></textarea>
     </Box>
     <!-- 项列表 -->
@@ -90,6 +92,7 @@
         style="left: 52px; top: 8px; width: 228px"
         spellcheck="false"
         :title="$t('database.labelTips')"
+        :placeholder="$t('database.emptyPlaceholder')"
         :disabled="currentClass.namingMode === 1"
       />
       <SelectionList
@@ -156,7 +159,8 @@
         v-model="currentItem.note"
         :style="{ left: '4px', top: classBoxH + 74 + 'px', width: classBoxW - 12 + 'px', height: '170px' }"
         spellcheck="false"
-        :placeholder="$t('database.itemNoteTips')"
+        :placeholder="$t('database.emptyPlaceholder')"
+        :title="$t('database.noteTips')"
       ></textarea>
     </Box>
     <!-- 属性列表 -->
@@ -172,6 +176,7 @@
         v-model="currentAttr.label"
         style="left: 52px; top: 8px; width: 228px"
         spellcheck="false"
+        :placeholder="$t('database.emptyPlaceholder')"
         :title="$t('database.labelTips')"
       />
       <SelectionList
@@ -238,20 +243,21 @@
         v-model="currentAttr.note"
         :style="{ left: '4px', top: classBoxH + 74 + 'px', width: classBoxW - 12 + 'px', height: '170px' }"
         spellcheck="false"
-        :placeholder="$t('database.attrNoteTips')"
+        :placeholder="$t('database.emptyPlaceholder')"
+        :title="$t('database.noteTips')"
       ></textarea>
     </Box>
     <!-- 工具 -->
-    <Box :x="2 * classBoxW + 10 + 'px'" :w="editBoxW + 'px'" h="56px">
+    <Box :x="2 * classBoxW + 10 + 'px'" :w="editBoxW + 'px'" h="56px" :label="$t('menu.' + currentDB)">
       <button
-        style="left: 4px; top: 4px; width: 48px; height: 48px"
+        style="left: 10px; top: 12px; width: 48px; height: 36px"
         :class="{ active: currentMode === 0 }"
         @click="handleChangeToEditMode"
       >
         {{ $t('database.editMode') }}
       </button>
       <button
-        style="left: 52px; top: 4px; width: 48px; height: 48px"
+        style="left: 58px; top: 12px; width: 48px; height: 36px"
         :class="{ active: currentMode === 1 }"
         @click="handleChangeToDefineMode"
       >
@@ -259,15 +265,15 @@
       </button>
 
       <!-- // TODO 需要自动刷新数据项 -->
-      <label v-show="currentMode === 0" style="left: 130px; top: 12px">{{ $t('database.namingMode') }}</label>
-      <select v-show="currentMode === 0" v-model="currentClass.namingMode" style="left: 210px; top: 6px; width: 90px">
+      <label v-show="currentMode === 0" style="left: 130px; top: 16px">{{ $t('database.namingMode') }}</label>
+      <select v-show="currentMode === 0" v-model="currentClass.namingMode" style="left: 210px; top: 12px; width: 90px">
         <option :value="0">{{ $t('database.namingModeManual') }}</option>
         <option :value="1">{{ $t('database.namingModeCopyClass') }}</option>
       </select>
       <select
         v-show="currentMode === 0 && currentClass.namingMode === 1"
         v-model="currentClass.copyClass"
-        style="left: 300px; top: 6px; width: 154px"
+        style="left: 300px; top: 12px; width: 154px"
       >
         <option v-for="(dataClass, index) in dataList" :value="index" :key="'edit-copy-itemName' + index">
           {{ index + ' ' + getlabel(dataClass.label) }}
@@ -275,14 +281,15 @@
       </select>
       <button
         v-show="currentMode === 0 && currentClass.namingMode === 1"
-        style="left: 460px; top: 7px; width: 70px"
+        style="left: 456px; top: 12px; width: 70px"
         :title="$t('database.refreshItemNameTips')"
         @click="handleRefreshItemName"
       >
         {{ $t('database.refreshItemName') }}
       </button>
+
       <button
-        :style="{ left: editBoxW - 74 + 'px', top: '30px', width: '70px' }"
+        :style="{ left: editBoxW - 72 + 'px', top: '10px', width: '62px', height: '36px' }"
         :title="$t('database.tmpSaveTips')"
         @click="saveData"
       >
@@ -678,20 +685,20 @@ export default {
       }
     },
     loadData() {
-      if (this.currentDB === 'GameDB') {
+      if (this.currentDB === 'gameDB') {
         this.dataList = this.$store.getters.gameDB
-      } else if (this.currentDB === 'StoreDB') {
+      } else if (this.currentDB === 'storeDB') {
         this.dataList = this.$store.getters.storeDB
-      } else if (this.currentDB === 'SystemDB') {
+      } else if (this.currentDB === 'systemDB') {
         this.dataList = this.$store.getters.systemDB
       }
     },
     saveData() {
-      if (this.currentDB === 'GameDB') {
+      if (this.currentDB === 'gameDB') {
         this.$store.commit('writeGameDB', this.dataList)
-      } else if (this.currentDB === 'StoreDB') {
+      } else if (this.currentDB === 'storeDB') {
         this.$store.commit('writeStoreDB', this.dataList)
-      } else if (this.currentDB === 'SystemDB') {
+      } else if (this.currentDB === 'systemDB') {
         this.$store.commit('writeSystemDB', this.dataList)
       }
     },

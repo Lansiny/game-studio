@@ -1,6 +1,6 @@
 <template>
   <div class="tabs">
-    <div title="新建项目" :class="{ 'tabs-pane': true, 'tabs-pane-active': false }">
+    <!-- <div title="新建项目" :class="{ 'tabs-pane': true, 'tabs-pane-active': false }">
       <div class="tabs-pane-ico" style="background-image: url(/icon/file-add-line.png)" />
     </div>
     <div title="打开项目" :class="{ 'tabs-pane': true, 'tabs-pane-active': false }">
@@ -32,9 +32,6 @@
     <div title="游戏基本设置" :class="{ 'tabs-pane': true, 'tabs-pane-active': false }">
       <div class="tabs-pane-ico" style="background-image: url(/icon/gamepad-line.png)" />
     </div>
-    <div title="游戏显示设置" :class="{ 'tabs-pane': true, 'tabs-pane-active': false }">
-      <div class="tabs-pane-ico" style="background-image: url(/icon/computer-line.png)" />
-    </div>
     <div class="tabs-divider" />
     <div title="编辑器选项" :class="{ 'tabs-pane': true, 'tabs-pane-active': false }">
       <div class="tabs-pane-ico" style="background-image: url(/icon/settings-3-line.png)" />
@@ -48,7 +45,7 @@
     <div class="tabs-divider" />
     <div title="游戏测试" :class="{ 'tabs-pane': true, 'tabs-pane-active': false }">
       <div class="tabs-pane-ico" style="background-image: url(/icon/video-line.png)" />
-    </div>
+    </div> -->
   </div>
 </template>
 
