@@ -248,7 +248,7 @@
       ></textarea>
     </Box>
     <!-- 工具 -->
-    <Box :x="2 * classBoxW + 10 + 'px'" :w="editBoxW + 'px'" h="56px" :label="$t('menu.' + currentDB)">
+    <Box :x="2 * classBoxW + 10 + 'px'" :w="editBoxW + 'px'" h="56px" :label="$t('database.' + currentDB)">
       <button
         style="left: 10px; top: 12px; width: 48px; height: 36px"
         :class="{ active: currentMode === 0 }"
@@ -340,9 +340,9 @@
         >
         </textarea>
         <!-- 开关 -->
-        <select v-if="getAttrType(index, 3)" v-model="currentItem.value[index]" style="text-align: left; width: 150px">
-          <option :value="0">{{ $t('database.close') }}</option>
-          <option :value="1">{{ $t('database.open') }}</option>
+        <select v-if="getAttrType(index, 3)" v-model="currentItem.value[index]" style="text-align: left; width: 154px">
+          <option :value="0">{{ $t('database.boolFalse') }}</option>
+          <option :value="1">{{ $t('database.boolTrue') }}</option>
         </select>
         <!-- 资源选择 -->
         <input
@@ -563,7 +563,7 @@ export default {
       return this.dataList[this.currentClassIndex].attr[this.currentAttrIndex].options[this.currentDefineOptIndex]
     },
     classBoxH() {
-      return this.innerH - 313
+      return this.innerH - 288
     },
     classBoxW() {
       return 288
@@ -613,7 +613,7 @@ export default {
       try {
         filePath = dialog.showOpenDialogSync({ title: this.$t('database.file'), defaultPath })[0]
       } catch (err) {
-        this.dataList[this.currentClassIndex].itemList[this.currentItemIndex].value[this.attrEditList[index].id] = ''
+        // this.dataList[this.currentClassIndex].itemList[this.currentItemIndex].value[this.attrEditList[index].id] = ''
         return 0
       }
       const val = filePath.split(path.join(prefix, '/Assets/'))[1]
@@ -627,7 +627,22 @@ export default {
     },
 
     handleChangeAttrType(e) {
-      // TODO 转换值类型
+      const type = e.target.value
+      if (type === '0') {
+        this.dataList[this.currentClassIndex].attr[this.currentAttrIndex].defaultValue = null
+      } else if (type === '1') {
+        this.dataList[this.currentClassIndex].attr[this.currentAttrIndex].defaultValue = 0
+      } else if (type === '2') {
+        this.dataList[this.currentClassIndex].attr[this.currentAttrIndex].defaultValue = ''
+      } else if (type === '3') {
+        this.dataList[this.currentClassIndex].attr[this.currentAttrIndex].defaultValue = 0
+      } else if (type === '4') {
+        this.dataList[this.currentClassIndex].attr[this.currentAttrIndex].defaultValue = ''
+      } else if (type === '5') {
+        this.dataList[this.currentClassIndex].attr[this.currentAttrIndex].defaultValue = 0
+      } else if (type === '6') {
+        this.dataList[this.currentClassIndex].attr[this.currentAttrIndex].defaultValue = 0
+      }
     },
     handleChangeToEditMode() {
       this.currentMode = 0

@@ -2,8 +2,8 @@ import { createApp } from 'vue'
 import App from '@/App.vue'
 import store from '@/store'
 import i18n from '@/i18n'
-import '@/assets/reset.css'
-import '@/assets/style.css'
+import '@/style/reset.css'
+import '@/style/style.css'
 
 const app = createApp(App)
 

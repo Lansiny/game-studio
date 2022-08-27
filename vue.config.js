@@ -18,22 +18,25 @@ module.exports = defineConfig({
       builderOptions: {
         productName: 'game_studio',
         asar: true,
-        extraResources: [
-          { from: './template', to: 'template' },
-          { from: './language', to: 'language' },
-        ],
+        // 打包指定文件到resource目录
+        extraResources: [{ from: './template', to: 'template' }],
+        // 打包指定文件到根目录
+        extraFiles: [{ from: './language', to: 'language' }],
         nsis: {
           allowElevation: true,
           allowToChangeInstallationDirectory: true,
           oneClick: false,
           createDesktopShortcut: true,
-          menuCategory: false,
+          // menuCategory: false,
+          createStartMenuShortcut: false,
           installerIcon: './icon.ico',
           installerHeaderIcon: './icon.ico',
+          uninstallerIcon: './icon.ico',
           shortcutName: 'Game Studio',
         },
         win: {
           icon: './icon.ico',
+          requestedExecutionLevel: 'requireAdministrator',
           target: [
             {
               target: 'nsis',

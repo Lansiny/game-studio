@@ -57,9 +57,6 @@ export default createStore({
     setCurrentPage: (state, path = '') => {
       state.currentPage = path
     },
-    reload(state) {
-      location.reload()
-    },
     exit(state) {
       window.close()
     },
@@ -133,6 +130,7 @@ export default createStore({
       state.isOpened = true
       document.title = JSON.parse(state.data.systemConfig).gameTitle + ' - ' + settings.defaultTitle
     },
+    readProject(state, projectPath = '') {},
     closeProject: state => {
       if (!state.isOpened) {
         return false

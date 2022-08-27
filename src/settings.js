@@ -8,9 +8,9 @@ export default {
   // 属性的数量上限
   MaxDataAttrQuantity: 1000,
   // 自定义选项的数量上限
-  MaxDataAttrOptionQuantity: 50,
-
-  MaxSceneQuantity: 2000,
+  MaxDataAttrOptionQuantity: 100,
+  // 场景编辑器中最大场景数量
+  MaxSceneQuantity: 10000,
 
   // 数据类空模板
   // namingMode 数据项命名方式: 0手动, 1参照,

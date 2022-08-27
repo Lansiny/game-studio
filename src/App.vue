@@ -1,7 +1,6 @@
 <template>
   <div id="app">
     <Menu :menu="menu" @clickMenuItem="handleClickMenuItem"></Menu>
-    <Tabs :menu="menu"></Tabs>
 
     <div class="container">
       <!-- 场景 -->
@@ -19,10 +18,8 @@
 </template>
 
 <script>
-const { ipcRenderer } = window.require('electron')
 import settings from '@/settings'
 import Menu from '@/layout/Menu.vue'
-import Tabs from '@/layout/Tabs.vue'
 
 import Scene from '@/views/Scene.vue'
 import Database from '@/views/Database.vue'
@@ -31,9 +28,10 @@ import Tileset from '@/views/Tileset.vue'
 
 export default {
   name: 'App',
-  components: { Menu, Tabs, Scene, Database, CommonEvent, Tileset },
+  components: { Menu, Scene, Database, CommonEvent, Tileset },
   data() {
     return {
+      isOpened: false,
       innerH: 0,
       innerW: 0,
       currentWindow: 'toScene',
@@ -48,7 +46,6 @@ export default {
             { type: 'divider' },
             { label: this.$t('menu.settings'), handle: 'settings', type: 'openWindow', disabled: false },
             { type: 'divider' },
-            { label: this.$t('menu.reload'), handle: 'reload', type: 'action', disabled: false },
             { label: this.$t('menu.exit'), handle: 'exit', type: 'action', disabled: false },
           ],
         },
@@ -88,7 +85,7 @@ export default {
     this.handleResize()
     document.title = settings.defaultTitle
     window.addEventListener('keydown', e => {
-      if (e.key === 'F5') this.$store.commit('reload')
+      if (e.key === 'F5') location.reload()
       else if (e.key === 'F12') this.$store.commit('devTools')
       else if (e.ctrlKey && e.key === 'o') this.$store.commit('openProject')
       else if (e.ctrlKey && e.key === 's') this.saveAll()
@@ -125,8 +122,7 @@ export default {
               this.changeMenuDisabledStatus('close')
               this.currentWindow = 'toScene'
             }
-          } else if (handle === 'reload') this.$store.commit('reload')
-          else if (handle === 'devTools') this.$store.commit('devTools')
+          } else if (handle === 'devTools') this.$store.commit('devTools')
           else if (handle === 'exit') this.$store.commit('exit')
           else if (handle === 'saveAll') this.saveAll()
         } else if (type === 'openWindow') this.currentWindow = handle

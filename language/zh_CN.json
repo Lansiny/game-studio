@@ -31,6 +31,10 @@
     "about": "关于"
   },
   "database": {
+    "gameDB": "游戏数据库(GameDB)",
+    "storeDB": "储存数据库(StoreDB)",
+    "systemDB": "系统数据库(SystemDB)",
+
     "editMode": "编辑 模式",
     "editModeTips": "",
     "defineMode": "定义 模式",
@@ -44,7 +48,7 @@
     "refreshItemNameTips": "刷新数据\n更改关联类型后,此类型数据项的名称输入框会锁定,需要点击此按钮自动复制名称.\n(注意: 此操作不可逆)",
 
     "tmpSave": "暂存",
-    "tmpSaveTips": "临时保存\n暂时保存正在编辑的数据,但在全局保存之前关闭项目则更改无效.",
+    "tmpSaveTips": "暂存当前编辑的数据库。\n在全局保存之前，关闭项目或退出此数据库的编辑，本次更改无效.",
     "file": "选择",
     "pageUp": " 上一页",
     "pageDown": "下一页",
@@ -92,8 +96,8 @@
     "optionLabelctl": "选项操作",
     "constraintDir": "默认打开目录",
     "constraintDirTips": "必须是Assets下的有效相对路径,否则默认打开资源根目录.\n(例: /Audio/BGM/,必须以‘/’分隔不同层级的目录名称)",
-    "boolTrue": "打开",
-    "boolFalse": "关闭"
+    "boolTrue": "是",
+    "boolFalse": "否"
   },
   "secne": {}
 }

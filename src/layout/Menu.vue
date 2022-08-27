@@ -82,7 +82,7 @@ export default {
 
 <style scoped>
 .menu {
-  height: 18px;
+  height: 22px;
   width: 100%;
   background-color: var(--color-light);
 }
@@ -93,7 +93,7 @@ export default {
   float: left;
   line-height: 1.4;
   padding: 0 6px;
-  height: 17px;
+  height: 21px;
   width: auto;
   user-select: none;
   background-color: var(--color-menu-bg);
