@@ -44,9 +44,8 @@
     "namingModeManual": "手动设置",
     "namingModeCopyClass": "参考类型",
 
-    "refreshItemName": "刷新数据",
-    "refreshItemNameTips": "刷新数据\n更改关联类型后,此类型数据项的名称输入框会锁定,需要点击此按钮自动复制名称.\n(注意: 此操作不可逆)",
-
+    "refresh": "刷新",
+    "refreshTips": "1.刷新数据项名称,更改关联类型后,此类型数据项的名称输入框会锁定,需要点击此按钮自动复制名称.\n2.刷新引用的场景列表\n（注意: 此操作不可逆）",
     "tmpSave": "暂存",
     "tmpSaveTips": "暂存当前编辑的数据库。\n在全局保存之前，关闭项目或退出此数据库的编辑，本次更改无效.",
     "file": "选择",
@@ -83,6 +82,7 @@
     "assets": "资源路径",
     "items": "数据项选择",
     "custom": "自定义选项",
+    "scene": "场景选择",
 
     "attrType": "属性类型",
     "initNumber": "初始数值",

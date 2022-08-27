@@ -280,16 +280,15 @@
         </option>
       </select>
       <button
-        v-show="currentMode === 0 && currentClass.namingMode === 1"
-        style="left: 456px; top: 12px; width: 70px"
-        :title="$t('database.refreshItemNameTips')"
-        @click="handleRefreshItemName"
+        :style="{ left: editBoxW - 156 + 'px', top: '10px', width: '70px', height: '36px' }"
+        :title="$t('database.refreshTips')"
+        @click="handleRefresh"
       >
-        {{ $t('database.refreshItemName') }}
+        {{ $t('database.refresh') }}
       </button>
 
       <button
-        :style="{ left: editBoxW - 72 + 'px', top: '10px', width: '62px', height: '36px' }"
+        :style="{ left: editBoxW - 78 + 'px', top: '10px', width: '70px', height: '36px' }"
         :title="$t('database.tmpSaveTips')"
         @click="saveData"
       >
@@ -298,83 +297,94 @@
     </Box>
     <!-- 数据编辑 -->
     <Box v-if="currentMode === 0" :x="2 * classBoxW + 10 + 'px'" y="60px" :w="editBoxW + 'px'" :h="classBoxH + 192 + 'px'">
-      <label
-        v-for="(attr, index) in attrEditList"
-        :style="{
-          left: getEditInputX(index) + 'px',
-          top: getEditInputY(index) + 'px',
-          width: '200px',
-          'text-align': 'right',
-          'white-space': 'nowrap',
-        }"
-        :title="attr.id + ' ' + attr.label + '\n' + attr.note"
-      >
-        {{ attr.label }}
-      </label>
-
-      <div
-        v-for="(value, index) in valueEditList"
-        :style="{
-          left: getEditInputX(index) + 204 + 'px',
-          top: getEditInputY(index) - 5 + 'px',
-          position: 'absolute',
-        }"
-      >
-        <!-- 数值 -->
-        <input
-          v-if="attrEditList[index].type === 1"
-          v-model="currentItem.value[index]"
-          style="text-align: center; width: 100px"
-          type="number"
-          @mousewheel="handleInputNumberWheel"
-        />
-        <!-- 字符串 -->
-        <textarea
-          v-if="attrEditList[index].type === 2"
-          v-model="currentItem.value[index]"
-          style="text-align: left; width: 284px; height: 20px"
-          rows="1"
-          spellcheck="false"
-          @focus="handelFocusTextarea"
-          @blur="handelBlurEditTextarea"
+      <div :style="{ width: editBoxW + 'px', height: classBoxH + 190 + 'px', overflow: 'auto', margin: '2px 0px' }">
+        <div
+          v-for="(value, index) in valueEditList"
+          :style="{
+            width: 600 + 'px',
+            height: 26 + 'px',
+          }"
         >
-        </textarea>
-        <!-- 开关 -->
-        <input
-          v-if="attrEditList[index].type === 3"
-          :name="attrEditList[index].label"
-          v-model="currentItem.value[index]"
-          style="width: 18px; height: 18px; top: 3px"
-          type="checkbox"
-        />
-        <!-- 资源选择 -->
-        <input
-          v-if="attrEditList[index].type === 4"
-          v-model="currentItem.value[index]"
-          style="text-align: left; width: 284px"
-          type="text"
-          spellcheck="false"
-          :title="currentItem.value[index]"
-        />
-        <button
-          v-if="attrEditList[index].type === 4"
-          style="left: 288px; width: 34px; height: 23px"
-          @click="handleSelectAssets(index)"
-        >
-          {{ $t('database.file') }}
-        </button>
-        <!-- 数据项选择 -->
-        <select v-if="attrEditList[index].type === 5" v-model="currentItem.value[index]" style="text-align: left; width: 160px">
-          <option v-for="(item, index2) in getQuoteItemList(index)" :key="'edit-quote-item' + index2" :value="index2">
-            {{ index2 + ' ' + item.label }}
-          </option>
-        </select>
-        <!-- 自定义选项 -->
-        <select v-if="attrEditList[index].type === 6" v-model="currentItem.value[index]" style="text-align: left; width: 160px">
-          <option v-for="(option, index2) in getCustomOptionList(index)" :key="'edit-custom-option' + index2" :value="index2">
-            {{ index2 + ' ' + option }}
-          </option>
-        </select>
+          <label
+            style="position: relative; margin: 0 8px; width: 240px; text-align: right; white-space: nowrap"
+            :title="attrEditList[index].id + ' ' + attrEditList[index].label + '\n' + attrEditList[index].note"
+          >
+            {{ attrEditList[index].label }}
+          </label>
+          <!-- 数值 -->
+          <input
+            v-if="attrEditList[index].type === 1"
+            v-model="currentItem.value[index]"
+            style="position: relative; text-align: center; width: 100px"
+            type="number"
+            @mousewheel="handleInputNumberWheel"
+          />
+          <!-- 字符串 -->
+          <textarea
+            v-if="attrEditList[index].type === 2"
+            v-model="currentItem.value[index]"
+            style="position: relative; text-align: left; width: 284px; height: 20px"
+            rows="1"
+            spellcheck="false"
+            @focus="handelFocusTextarea"
+            @blur="handelBlurEditTextarea"
+          >
+          </textarea>
+          <!-- 开关 -->
+          <input
+            v-if="attrEditList[index].type === 3"
+            :name="attrEditList[index].label"
+            v-model="currentItem.value[index]"
+            style="position: relative; width: 18px; height: 18px; top: 3px"
+            type="checkbox"
+          />
+          <!-- 资源选择 -->
+          <input
+            v-if="attrEditList[index].type === 4"
+            v-model="currentItem.value[index]"
+            style="position: relative; text-align: left; width: 284px"
+            type="text"
+            spellcheck="false"
+            :title="currentItem.value[index]"
+          />
+          <button
+            v-if="attrEditList[index].type === 4"
+            style="position: relative; width: 34px; height: 23px; top: -2px"
+            @click="handleSelectAssets(index)"
+          >
+            {{ $t('database.file') }}
+          </button>
+          <!-- 数据项选择 -->
+          <select
+            v-if="attrEditList[index].type === 5"
+            v-model="currentItem.value[index]"
+            style="position: relative; text-align: left; width: 160px"
+          >
+            <option v-for="(item, index2) in getQuoteItemList(index)" :key="'edit-quote-item' + index2" :value="index2">
+              {{ index2 + ' ' + item.label }}
+            </option>
+          </select>
+          <!-- 场景选择 -->
+          <select
+            v-if="attrEditList[index].type === 7"
+            v-model="currentItem.value[index]"
+            style="position: relative; text-align: left; width: 160px"
+          >
+            <option v-for="(item, index2) in sceneList" :key="'edit-scene' + index2" :value="index2">
+              {{ index2 + ' ' + item.name }}
+            </option>
+          </select>
+          <!-- 自定义选项 -->
+          <select
+            v-if="attrEditList[index].type === 6"
+            v-model="currentItem.value[index]"
+            style="position: relative; text-align: left; width: 160px"
+          >
+            <option v-for="(option, index2) in getCustomOptionList(index)" :key="'edit-custom-option' + index2" :value="index2">
+              {{ index2 + ' ' + option }}
+            </option>
+          </select>
+        </div>
       </div>
     </Box>
     <!-- 属性定义 -->
@@ -388,6 +398,7 @@
         <option :value="4">{{ $t('database.assets') }}</option>
         <option :value="5">{{ $t('database.items') }}</option>
         <option :value="6">{{ $t('database.custom') }}</option>
+        <option :value="7">{{ $t('database.scene') }}</option>
       </select>
       <!-- 数值 -->
       <label v-show="currentAttr.type === 1" style="left: 10px; top: 46px; width: 160px; text-align: right">
@@ -544,7 +555,7 @@ export default {
       tmpAttr: null,
       tmpOpt: null,
       dataList: null,
-      editAttrPage: 0,
+      sceneList: null,
     }
   },
   computed: {
@@ -582,51 +593,27 @@ export default {
     },
   },
   mounted() {
-    // const { locale } = useI18n()
-    // locale.value = 'en_US'
     this.loadData()
     this.maxClass = settings.MaxDataClassQuantity
     this.maxItem = settings.MaxDataItemQuantity
     this.maxAttr = settings.MaxDataAttrQuantity
     this.maxAttrOption = settings.MaxDataAttrOptionQuantity
     this.dataClassTemplate = settings.dataClassTemplate
+    this.sceneList = this.$store.getters.scene
   },
   beforeDestroy() {},
   methods: {
-    // XXX 属性数量暂时最多23个
-    getEditInputX(index) {
-      //  editAttrPage
-      if (index >= 23) {
-        return 334
-      } else {
-        return 4
-      }
-    },
-    getEditInputY(index) {
-      if (index < 23) {
-        return 10 + index * 26
-      } else {
-        return 10 + (index - 23) * 26
-      }
-    },
-    handlePageUp() {
-      if (this.editAttrPage > 0) this.editAttrPage -= 1
-    },
-    handlePageDown() {
-      this.editAttrPage += 1
-    },
     handleSelectAssets(index) {
-      const prefix = this.$store.state.prefixPath
-      const defaultPath = path.join(prefix, '/Assets/', this.attrEditList[index].constraintDir)
-      let filePath = ''
       try {
+        const prefix = this.$store.state.prefixPath
+        const defaultPath = path.join(prefix, '/Assets/', this.attrEditList[index].constraintDir)
+        let filePath = ''
         filePath = dialog.showOpenDialogSync({ title: this.$t('database.file'), defaultPath })[0]
+        const val = filePath.split(path.join(prefix, '/Assets/'))[1]
+        this.dataList[this.currentClassIndex].itemList[this.currentItemIndex].value[this.attrEditList[index].id] = val
       } catch (err) {
-        // this.dataList[this.currentClassIndex].itemList[this.currentItemIndex].value[this.attrEditList[index].id] = ''
         return 0
       }
-      const val = filePath.split(path.join(prefix, '/Assets/'))[1]
-      this.dataList[this.currentClassIndex].itemList[this.currentItemIndex].value[this.attrEditList[index].id] = val
     },
     handleInputNumberWheel(e) {
       // INFO 这里什么也不用做, 只是为了让数值输入框的滚轮事件能够触发
@@ -634,7 +621,6 @@ export default {
     handleInputNumberChange(e, min = -Infinity, max = Infinity) {
       // TODO 判断数值限制
     },
-
     handleChangeAttrType(e) {
       const type = e.target.value
       if (type === '0') {
@@ -682,13 +668,12 @@ export default {
       e.target.style.zIndex = 'auto'
     },
     getCustomOptionList(index) {
-      return this.currentClass.attr[index].options
+      return this.currentClass.attr[index] ? this.currentClass.attr[index].options : []
     },
     getQuoteItemList(index) {
       return this.dataList[this.attrEditList[index].quoteClass] ? this.dataList[this.attrEditList[index].quoteClass].itemList : []
     },
     getDefineQuoteItemList(index) {
-      this.dataList[index].itemList
       return this.dataList[index] ? this.dataList[index].itemList : []
     },
     loadData() {

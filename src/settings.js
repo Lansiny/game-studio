@@ -15,7 +15,7 @@ export default {
   // 数据类空模板
   // namingMode 数据项命名方式: 0手动, 1参照,
   // copyClass 如果namingMode值为1,那么这里选择参考的数据类型
-  // attr.type 属性类型 0-禁用 1-数值, 2-字符串, 3-开关, 4-资源路径, 5-数据项, 6-自定义选项
+  // attr.type 属性类型 0-禁用 1-数值, 2-字符串, 3-开关, 4-资源路径, 5-数据项, 6-自定义选项, 7场景选择
   // attr.defaultValue 属性默认值,有些类型需要设置默认值.(attr.type为4时默认值为空字符串,attr.type为6时默认值为0)
   // attr.constraintDir 指定目录,如果attr.type为4,那么这里选择的目录用于限制可选的资源类型
   // attr.quoteClass 引用类型,如果attr.type为5,那么这里指定的类型用于限制可选的数据项
@@ -28,5 +28,11 @@ export default {
     attr: [{ id: 0, label: '', note: '', type: 0, defaultValue: null, constraintDir: '', quoteClass: 0, options: [''] }],
     itemList: [{ id: 0, label: '', note: '', value: [null] }],
   },
-  sceneTemplate: { id: 0, label: '' },
+  sceneTemplate: {
+    id: 0,
+    name: '新建地图',
+    width: 20,
+    height: 15,
+    layer: [{ mapImgPath: '', depth: -1, tile: null, event: [[]] }],
+  },
 }
