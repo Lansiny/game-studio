@@ -11,9 +11,9 @@
       <Database v-if="currentWindow === 'toStoreDB'" ref="StoreDB" currentDB="storeDB" :innerH="innerH" :innerW="innerW" />
       <Database v-if="currentWindow === 'toSystemDB'" ref="SystemDB" currentDB="systemDB" :innerH="innerH" :innerW="innerW" />
       <!-- 公共事件 -->
-      <CommonEvent v-show="currentWindow === 'toCommonEvent'" ref="CommonEvent" />
+      <CommonEvent v-if="currentWindow === 'toCommonEvent'" ref="CommonEvent" />
       <!-- 地图元件 -->
-      <Tileset v-show="currentWindow === 'toTileset'" ref="Tileset" />
+      <Tileset v-if="currentWindow === 'toTileset'" ref="Tileset" />
     </div>
   </div>
 </template>
