@@ -318,6 +318,7 @@
             style="position: relative; text-align: center; width: 100px"
             type="number"
             @mousewheel="handleInputNumberWheel"
+            @change="handleChangeInputNumber"
           />
           <!-- 字符串 -->
           <textarea
@@ -407,9 +408,10 @@
       <input
         v-show="currentAttr.type === 1"
         v-model="currentAttr.defaultValue"
-        style="left: 180px; top: 40px; width: 146px"
+        style="left: 180px; top: 40px; width: 100px"
         type="number"
         @mousewheel="handleInputNumberWheel"
+        @change="handleChangeInputNumber"
       />
       <!-- 字符串 -->
       <label v-show="currentAttr.type === 2" style="left: 10px; top: 46px; width: 160px; text-align: right">
@@ -418,7 +420,7 @@
       <textarea
         v-show="currentAttr.type === 2"
         v-model="currentAttr.defaultValue"
-        style="left: 180px; top: 40px; width: 292px; height: 150px"
+        style="left: 180px; top: 40px; width: 284px; height: 150px"
         spellcheck="false"
         @focus="handelFocusTextarea"
         @blur="handelBlurDefineTextarea"
@@ -435,7 +437,7 @@
         type="checkbox"
       />
       <!-- 资源路径 -->
-      <label v-show="currentAttr.type === 4" style="left: 10px; top: 46px; width: 160px; text-align: right">
+      <label v-show="currentAttr.type === 4" style="left: 10px; top: 46px; width: 284px; text-align: right">
         {{ $t('database.constraintDir') }}
       </label>
       <input
@@ -446,6 +448,9 @@
         spellcheck="false"
         :title="$t('database.constraintDirTips')"
       />
+      <button v-show="currentAttr.type === 4" style="left: 468px; width: 34px; height: 23px; top: 40px" @click="handleSelectDir">
+        {{ $t('database.file') }}
+      </button>
       <!-- 选择数据项 -->
       <label v-show="currentAttr.type === 5" style="left: 10px; top: 46px; width: 160px; text-align: right">
         {{ $t('database.quoteClass') }}
@@ -615,11 +620,39 @@ export default {
         return 0
       }
     },
-    handleInputNumberWheel(e) {
-      // INFO 这里什么也不用做, 只是为了让数值输入框的滚轮事件能够触发
+    handleSelectDir() {
+      try {
+        const prefix = this.$store.state.prefixPath
+        const defaultPath = path.join(prefix, '/Assets')
+        let filePath = ''
+        filePath = dialog.showOpenDialogSync({ title: this.$t('database.file'), defaultPath, properties: ['openDirectory'] })[0]
+        const val = filePath.split(path.join(prefix, '/Assets/'))[1]
+        this.dataList[this.currentClassIndex].attr[this.currentAttrIndex].constraintDir = val
+      } catch (err) {
+        return 0
+      }
     },
-    handleInputNumberChange(e, min = -Infinity, max = Infinity) {
-      // TODO 判断数值限制
+    handleInputNumberWheel(e, min = -Infinity, max = Infinity, step = 1) {
+      e.preventDefault()
+      const _step = e.target.step || step
+      const _min = e.target.min || min
+      const _max = e.target.max || max
+      if (e.target.value > _min && e.deltaY > 0) {
+        e.target.value = parseInt(e.target.value) - _step
+      }
+      if (e.target.value < _max && e.deltaY < 0) {
+        e.target.value = parseInt(e.target.value) + _step
+      }
+    },
+    handleChangeInputNumber(e, min = -Infinity, max = Infinity) {
+      const _min = e.target.min || min
+      const _max = e.target.max || max
+      if (e.target.value < _min) {
+        e.target.value = _min
+      }
+      if (e.target.value > _max) {
+        e.target.value = _max
+      }
     },
     handleChangeAttrType(e) {
       const type = e.target.value
@@ -645,11 +678,14 @@ export default {
     handleChangeToDefineMode() {
       this.currentMode = 1
     },
-    handleRefreshItemName() {
-      const itemList = this.dataList[this.currentClass.copyClass].itemList
-      for (let i = 0; i < this.currentClass.itemList.length; i++) {
-        this.currentClass.itemList[i].label = itemList[i] ? itemList[i].label : ''
+    handleRefresh() {
+      if (this.currentClass.namingMode) {
+        const itemList = this.dataList[this.currentClass.copyClass].itemList
+        for (let i = 0; i < this.currentClass.itemList.length; i++) {
+          this.currentClass.itemList[i].label = itemList[i] ? itemList[i].label : ''
+        }
       }
+      this.sceneList = this.$store.getters.scene
     },
     handelFocusTextarea(e) {
       e.target.style.resize = 'both'
@@ -657,13 +693,13 @@ export default {
     },
     handelBlurEditTextarea(e) {
       e.target.style.resize = 'none'
-      e.target.style.width = '300px'
+      e.target.style.width = '284px'
       e.target.style.height = '20px'
       e.target.style.zIndex = 'auto'
     },
     handelBlurDefineTextarea(e) {
       e.target.style.resize = 'none'
-      e.target.style.width = '300px'
+      e.target.style.width = '284px'
       e.target.style.height = '150px'
       e.target.style.zIndex = 'auto'
     },
