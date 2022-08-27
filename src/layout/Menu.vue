@@ -126,7 +126,7 @@ export default {
 .submenu {
   position: absolute;
   left: -1px;
-  top: 18px;
+  top: 22px;
   /* font-size: 13px; */
   line-height: 1.4;
   padding: 2px;

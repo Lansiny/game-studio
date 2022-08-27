@@ -86,7 +86,7 @@
       :h="classBoxH + 252 + 'px'"
       :label="$t('database.dataItem')"
     >
-      <label :style="{ left: '8px', top: '14px' }">{{ $t('database.label') }}</label>
+      <label style="left: 8px; top: 14px">{{ $t('database.label') }}</label>
       <input
         v-model="currentItem.label"
         style="left: 52px; top: 8px; width: 228px"
@@ -276,7 +276,7 @@
         style="left: 300px; top: 12px; width: 154px"
       >
         <option v-for="(dataClass, index) in dataList" :value="index" :key="'edit-copy-itemName' + index">
-          {{ index + ' ' + getlabel(dataClass.label) }}
+          {{ index + ' ' + dataClass.label }}
         </option>
       </select>
       <button
@@ -303,36 +303,36 @@
         :style="{
           left: getEditInputX(index) + 'px',
           top: getEditInputY(index) + 'px',
-          width: '160px',
-          'text-align': 'left',
+          width: '200px',
+          'text-align': 'right',
           'white-space': 'nowrap',
         }"
         :title="attr.id + ' ' + attr.label + '\n' + attr.note"
       >
-        {{ getlabel(attr.label, 12) }}
+        {{ attr.label }}
       </label>
 
       <div
         v-for="(value, index) in valueEditList"
         :style="{
-          left: getEditInputX(index) + 162 + 'px',
-          top: getEditInputY(index) - 6 + 'px',
+          left: getEditInputX(index) + 204 + 'px',
+          top: getEditInputY(index) - 5 + 'px',
           position: 'absolute',
         }"
       >
         <!-- 数值 -->
         <input
-          v-if="getAttrType(index, 1)"
+          v-if="attrEditList[index].type === 1"
           v-model="currentItem.value[index]"
-          style="text-align: center; width: 150px"
+          style="text-align: center; width: 100px"
           type="number"
           @mousewheel="handleInputNumberWheel"
         />
         <!-- 字符串 -->
         <textarea
-          v-if="getAttrType(index, 2)"
+          v-if="attrEditList[index].type === 2"
           v-model="currentItem.value[index]"
-          style="text-align: left; width: 150px; height: 20px"
+          style="text-align: left; width: 284px; height: 20px"
           rows="1"
           spellcheck="false"
           @focus="handelFocusTextarea"
@@ -340,32 +340,39 @@
         >
         </textarea>
         <!-- 开关 -->
-        <select v-if="getAttrType(index, 3)" v-model="currentItem.value[index]" style="text-align: left; width: 154px">
-          <option :value="0">{{ $t('database.boolFalse') }}</option>
-          <option :value="1">{{ $t('database.boolTrue') }}</option>
-        </select>
+        <input
+          v-if="attrEditList[index].type === 3"
+          :name="attrEditList[index].label"
+          v-model="currentItem.value[index]"
+          style="width: 18px; height: 18px; top: 3px"
+          type="checkbox"
+        />
         <!-- 资源选择 -->
         <input
-          v-if="getAttrType(index, 4)"
+          v-if="attrEditList[index].type === 4"
           v-model="currentItem.value[index]"
-          style="text-align: left; width: 116px"
+          style="text-align: left; width: 284px"
           type="text"
           spellcheck="false"
           :title="currentItem.value[index]"
         />
-        <button v-if="getAttrType(index, 4)" style="left: 120px; width: 34px; height: 23px" @click="handleSelectAssets(index)">
+        <button
+          v-if="attrEditList[index].type === 4"
+          style="left: 288px; width: 34px; height: 23px"
+          @click="handleSelectAssets(index)"
+        >
           {{ $t('database.file') }}
         </button>
         <!-- 数据项选择 -->
-        <select v-if="getAttrType(index, 5)" v-model="currentItem.value[index]" style="text-align: left; width: 154px">
+        <select v-if="attrEditList[index].type === 5" v-model="currentItem.value[index]" style="text-align: left; width: 160px">
           <option v-for="(item, index2) in getQuoteItemList(index)" :key="'edit-quote-item' + index2" :value="index2">
-            {{ index2 + ' ' + getlabel(item.label) }}
+            {{ index2 + ' ' + item.label }}
           </option>
         </select>
         <!-- 自定义选项 -->
-        <select v-if="getAttrType(index, 6)" v-model="currentItem.value[index]" style="text-align: left; width: 154px">
+        <select v-if="attrEditList[index].type === 6" v-model="currentItem.value[index]" style="text-align: left; width: 160px">
           <option v-for="(option, index2) in getCustomOptionList(index)" :key="'edit-custom-option' + index2" :value="index2">
-            {{ index2 + ' ' + getlabel(option) }}
+            {{ index2 + ' ' + option }}
           </option>
         </select>
       </div>
@@ -400,7 +407,7 @@
       <textarea
         v-show="currentAttr.type === 2"
         v-model="currentAttr.defaultValue"
-        style="left: 180px; top: 40px; width: 300px; height: 150px"
+        style="left: 180px; top: 40px; width: 292px; height: 150px"
         spellcheck="false"
         @focus="handelFocusTextarea"
         @blur="handelBlurDefineTextarea"
@@ -409,10 +416,13 @@
       <label v-show="currentAttr.type === 3" style="left: 10px; top: 46px; width: 160px; text-align: right">
         {{ $t('database.initBool') }}
       </label>
-      <select v-show="currentAttr.type === 3" v-model="currentAttr.defaultValue" style="left: 180px; top: 40px; width: 150px">
-        <option :value="0">{{ $t('database.boolFalse') }}</option>
-        <option :value="1">{{ $t('database.boolTrue') }}</option>
-      </select>
+      <input
+        v-show="currentAttr.type === 3"
+        :name="currentAttr.label"
+        v-model="currentAttr.defaultValue"
+        style="left: 180px; top: 44px; width: 18px; height: 18px"
+        type="checkbox"
+      />
       <!-- 资源路径 -->
       <label v-show="currentAttr.type === 4" style="left: 10px; top: 46px; width: 160px; text-align: right">
         {{ $t('database.constraintDir') }}
@@ -420,7 +430,7 @@
       <input
         v-show="currentAttr.type === 4"
         v-model="currentAttr.constraintDir"
-        style="left: 180px; top: 40px; width: 300px; text-align: left"
+        style="left: 180px; top: 40px; width: 284px; text-align: left"
         type="text"
         spellcheck="false"
         :title="$t('database.constraintDirTips')"
@@ -431,7 +441,7 @@
       </label>
       <select v-show="currentAttr.type === 5" v-model="currentAttr.quoteClass" style="left: 180px; top: 40px; width: 150px">
         <option v-for="item in dataList" :key="'define-quote-class' + item.id" :value="item.id">
-          {{ item.id + ' ' + getlabel(item.label) }}
+          {{ item.id + ' ' + item.label }}
         </option>
       </select>
       <!-- 自定义选项 -->
@@ -491,7 +501,6 @@
 </template>
 
 <script>
-const { ipcRenderer } = window.require('electron')
 const { dialog } = window.require('@electron/remote')
 const path = window.require('path')
 import settings from '@/settings'
@@ -547,7 +556,7 @@ export default {
     valueEditList() {
       return this.currentItem.value.filter((val, index) => {
         const attr = this.currentClass.attr[index]
-        return attr.type !== 0 && attr.label.replace(/(^\s*)|(\s*$)/g, '') !== ''
+        return attr.label.replace(/(^\s*)|(\s*$)/g, '') !== ''
       })
     },
     currentClass() {
@@ -584,7 +593,7 @@ export default {
   },
   beforeDestroy() {},
   methods: {
-    // XXX 属性数量暂时最多46个
+    // XXX 属性数量暂时最多23个
     getEditInputX(index) {
       //  editAttrPage
       if (index >= 23) {
@@ -662,7 +671,7 @@ export default {
     },
     handelBlurEditTextarea(e) {
       e.target.style.resize = 'none'
-      e.target.style.width = '150px'
+      e.target.style.width = '300px'
       e.target.style.height = '20px'
       e.target.style.zIndex = 'auto'
     },
@@ -681,23 +690,6 @@ export default {
     getDefineQuoteItemList(index) {
       this.dataList[index].itemList
       return this.dataList[index] ? this.dataList[index].itemList : []
-    },
-    getAttrType(index, type) {
-      return this.attrEditList[index].type === type
-    },
-    getlabel(label, lenght = 16) {
-      let str = label
-      let canvas = document.createElement('canvas')
-      let context = canvas.getContext('2d')
-      context.font = '14px 宋体'
-      let strWidth = context.measureText(str).width
-      canvas = null
-      context = null
-      if (strWidth > 14 * (lenght - 1)) {
-        return str.slice(0, lenght - 2) + '...'
-      } else {
-        return str
-      }
     },
     loadData() {
       if (this.currentDB === 'gameDB') {
@@ -770,9 +762,12 @@ export default {
         this.dataList[this.currentClassIndex].id = id
       } else if (name === 'data-item') {
         const id = this.currentItem.id
-        this.dataList[this.currentClassIndex].itemList[this.currentItemIndex] = JSON.parse(
-          JSON.stringify(this.dataClassTemplate.itemList[0])
-        )
+        const tmp = this.dataClassTemplate.itemList[0]
+        tmp.value[0] = this.currentClass.attr[0].defaultValue
+        for (let i = 1; i < this.currentClass.attr.length; i++) {
+          tmp.value.push(this.currentClass.attr[i].defaultValue)
+        }
+        this.dataList[this.currentClassIndex].itemList[this.currentItemIndex] = JSON.parse(JSON.stringify(tmp))
         this.dataList[this.currentClassIndex].itemList[this.currentItemIndex].id = id
       } else if (name === 'data-attr') {
         const id = this.currentAttr.id
@@ -828,7 +823,7 @@ export default {
         }
       } else if (name === 'data-item') {
         if (this.currentClass.itemList.length < this.maxItem) {
-          const tmp = JSON.parse(JSON.stringify(this.dataClassTemplate.itemList[0]))
+          let tmp = JSON.parse(JSON.stringify(this.dataClassTemplate.itemList[0]))
           tmp.value[0] = this.currentClass.attr[0].defaultValue
           for (let i = 1; i < this.currentClass.attr.length; i++) {
             tmp.value.push(this.currentClass.attr[i].defaultValue)

@@ -67,7 +67,7 @@
     "delTips": "出栈（Delete）\n会删除列表最底端的列表项.",
 
     "label": "名称",
-    "labelTips": "建议少于15个全角字符.",
+    "labelTips": "建议不要超过14个全角字符.",
     "note": "注释",
     "noteTips": "",
     "emptyPlaceholder": "<空>",
@@ -94,10 +94,8 @@
     "optionList": "选项列表",
     "optionLabelTips": "默认为选项0",
     "optionLabelctl": "选项操作",
-    "constraintDir": "默认打开目录",
-    "constraintDirTips": "必须是Assets下的有效相对路径,否则默认打开资源根目录.\n(例: /Audio/BGM/,必须以‘/’分隔不同层级的目录名称)",
-    "boolTrue": "是",
-    "boolFalse": "否"
+    "constraintDir": "默认选择目录",
+    "constraintDirTips": "必须是Assets下的有效相对路径,否则打开Assets目录.\n(例: /Audio/BGM/,以‘/’分隔不同层级的目录)"
   },
   "secne": {}
 }
