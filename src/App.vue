@@ -4,7 +4,7 @@
 
     <div class="container">
       <!-- 场景 -->
-      <!-- <Scene v-if="currentWindow === 'toScene'" :innerH="innerH" :innerW="innerW" /> -->
+      <Scene v-if="currentWindow === 'toScene'" ref="Scene" :innerH="innerH" :innerW="innerW" />
       <!--数据库 -->
       <Database v-if="currentWindow === 'toGameDB'" ref="GameDB" currentDB="gameDB" :innerH="innerH" :innerW="innerW" />
       <Database v-if="currentWindow === 'toStoreDB'" ref="StoreDB" currentDB="storeDB" :innerH="innerH" :innerW="innerW" />
@@ -13,6 +13,8 @@
       <CommonEvent v-if="currentWindow === 'toCommonEvent'" ref="CommonEvent" />
       <!-- 地图元件 -->
       <Tileset v-if="currentWindow === 'toTileset'" ref="Tileset" />
+
+      <About v-if="currentWindow === 'toAbout'" ref="About" />
     </div>
   </div>
 </template>
@@ -25,16 +27,16 @@ import Scene from '@/views/Scene.vue'
 import Database from '@/views/Database.vue'
 import CommonEvent from '@/views/CommonEvent.vue'
 import Tileset from '@/views/Tileset.vue'
-
+import About from '@/views/About.vue'
 export default {
   name: 'App',
-  components: { Menu, Scene, Database, CommonEvent, Tileset },
+  components: { Menu, Scene, Database, CommonEvent, Tileset, About },
   data() {
     return {
       isOpened: false,
       innerH: 0,
       innerW: 0,
-      currentWindow: 'toScene',
+      currentWindow: 'toAbout',
       menu: [
         {
           label: this.$t('menu.project'),
@@ -73,7 +75,7 @@ export default {
           label: this.$t('menu.help'),
           submenu: [
             { label: this.$t('menu.guide'), handle: 'guide', type: 'action', disabled: false },
-            { label: this.$t('menu.about'), handle: 'about', type: 'openWindow', disabled: false },
+            { label: this.$t('menu.about'), handle: 'toAbout', type: 'openWindow', disabled: false },
             { type: 'divider' },
             { label: this.$t('menu.devTools'), handle: 'devTools', type: 'action', disabled: false },
           ],
@@ -96,6 +98,7 @@ export default {
   methods: {
     saveAll() {
       if (this.$store.state.isOpened) {
+        if (this.$refs.Scene) this.$refs.Scene.saveData()
         if (this.$refs.GameDB) this.$refs.GameDB.saveData()
         if (this.$refs.StoreDB) this.$refs.StoreDB.saveData()
         if (this.$refs.SystemDB) this.$refs.SystemDB.saveData()
@@ -115,12 +118,13 @@ export default {
             this.$store.commit('openProject')
             if (this.$store.state.isOpened) {
               this.changeMenuDisabledStatus('open')
+              this.currentWindow = 'toScene'
             }
           } else if (handle === 'closeProject') {
             this.$store.commit('closeProject')
             if (!this.$store.state.isOpened) {
               this.changeMenuDisabledStatus('close')
-              this.currentWindow = 'toScene'
+              this.currentWindow = 'toAbout'
             }
           } else if (handle === 'devTools') this.$store.commit('devTools')
           else if (handle === 'exit') this.$store.commit('exit')
@@ -136,8 +140,8 @@ export default {
         devTools: true,
         exit: true,
         settings: true,
-        manual: true,
-        about: true,
+        guide: true,
+        toAbout: true,
       }
       if (type === 'open') {
         for (let i = 0; i < this.menu.length; i++) {

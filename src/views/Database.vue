@@ -263,8 +263,6 @@
       >
         {{ $t('database.defineMode') }}
       </button>
-
-      <!-- // TODO 需要自动刷新数据项 -->
       <label v-show="currentMode === 0" style="left: 130px; top: 16px">{{ $t('database.namingMode') }}</label>
       <select v-show="currentMode === 0" v-model="currentClass.namingMode" style="left: 210px; top: 12px; width: 90px">
         <option :value="0">{{ $t('database.namingModeManual') }}</option>
@@ -281,10 +279,10 @@
       </select>
       <button
         :style="{ left: editBoxW - 156 + 'px', top: '10px', width: '70px', height: '36px' }"
-        :title="$t('database.refreshTips')"
+        :title="$t('database.updateTips')"
         @click="handleRefresh"
       >
-        {{ $t('database.refresh') }}
+        {{ $t('database.update') }}
       </button>
 
       <button
@@ -632,26 +630,26 @@ export default {
         return 0
       }
     },
-    handleInputNumberWheel(e, min = -Infinity, max = Infinity, step = 1) {
+    handleInputNumberWheel(e) {
       e.preventDefault()
-      const _step = e.target.step || step
-      const _min = e.target.min || min
-      const _max = e.target.max || max
-      if (e.target.value > _min && e.deltaY > 0) {
-        e.target.value = parseInt(e.target.value) - _step
+      const step = Number(e.target.step) || 1
+      const min = Number(e.target.min) || -Infinity
+      const max = Number(e.target.max) || Infinity
+      if (e.target.value > min && e.deltaY > 0) {
+        e.target.value = parseInt(e.target.value) - step
       }
-      if (e.target.value < _max && e.deltaY < 0) {
-        e.target.value = parseInt(e.target.value) + _step
+      if (e.target.value < max && e.deltaY < 0) {
+        e.target.value = parseInt(e.target.value) + step
       }
     },
-    handleChangeInputNumber(e, min = -Infinity, max = Infinity) {
-      const _min = e.target.min || min
-      const _max = e.target.max || max
-      if (e.target.value < _min) {
-        e.target.value = _min
+    handleChangeInputNumber(e) {
+      const min = Number(e.target.min) || -Infinity
+      const max = Number(e.target.max) || Infinity
+      if (e.target.value < min) {
+        e.target.value = min
       }
-      if (e.target.value > _max) {
-        e.target.value = _max
+      if (e.target.value > max) {
+        e.target.value = max
       }
     },
     handleChangeAttrType(e) {
@@ -750,11 +748,11 @@ export default {
     },
     onCopy(index, name) {
       if (name === 'data-class') {
-        this.tmpClass = this.currentClass
+        this.tmpClass = JSON.stringify(this.currentClass)
       } else if (name === 'data-item') {
-        this.tmpItem = this.currentItem
+        this.tmpItem = JSON.stringify(this.currentItem)
       } else if (name === 'data-attr') {
-        this.tmpAttr = this.currentAttr
+        this.tmpAttr = JSON.stringify(this.currentAttr)
       } else if (name === 'data-attr-option') {
         this.tmpOpt = this.currentDefineOpt
       }
@@ -762,15 +760,15 @@ export default {
     onPaste(index, name) {
       if (name === 'data-class') {
         const id = this.currentClass.id
-        this.dataList[this.currentClassIndex] = JSON.parse(JSON.stringify(this.tmpClass))
+        this.dataList[this.currentClassIndex] = JSON.parse(this.tmpClass)
         this.dataList[this.currentClassIndex].id = id
       } else if (name === 'data-item') {
         const id = this.currentItem.id
-        this.dataList[this.currentClassIndex].itemList[this.currentItemIndex] = JSON.parse(JSON.stringify(this.tmpItem))
+        this.dataList[this.currentClassIndex].itemList[this.currentItemIndex] = JSON.parse(this.tmpItem)
         this.dataList[this.currentClassIndex].itemList[this.currentItemIndex].id = id
       } else if (name === 'data-attr') {
         const id = this.currentAttr.id
-        this.dataList[this.currentClassIndex].attr[this.currentAttrIndex] = JSON.parse(JSON.stringify(this.tmpAttr))
+        this.dataList[this.currentClassIndex].attr[this.currentAttrIndex] = JSON.parse(this.tmpAttr)
         this.dataList[this.currentClassIndex].attr[this.currentAttrIndex].id = id
       } else if (name === 'data-attr-option') {
         this.dataList[this.currentClassIndex].attr[this.currentAttrIndex].options[this.currentDefineOptIndex] = this.tmpDefineOpt

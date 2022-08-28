@@ -44,8 +44,8 @@
     "namingModeManual": "手动设置",
     "namingModeCopyClass": "参考类型",
 
-    "refresh": "刷新",
-    "refreshTips": "1.刷新数据项名称,更改关联类型后,此类型数据项的名称输入框会锁定,需要点击此按钮自动复制名称.\n2.刷新引用的场景列表",
+    "update": "更新数据",
+    "updateTips": "1.更新数据项名称,更改关联类型后,此类型数据项的名称输入框会锁定,需要点击此按钮重新创建名称.\n2.刷新引用的场景列表",
     "tmpSave": "暂存",
     "tmpSaveTips": "暂存当前编辑的数据库。\n在全局保存之前，关闭项目或退出此数据库的编辑，本次更改无效.",
     "file": "选择",
@@ -97,5 +97,13 @@
     "constraintDir": "默认选择目录",
     "constraintDirTips": "必须是Assets下的有效相对路径,否则打开Assets目录.\n(例: /Audio/BGM/,以‘/’分隔不同层级的目录)"
   },
-  "secne": {}
+  "scene": {
+    "list": "场景目录",
+    "design": "场景设计",
+    "name": "名称",
+    "nameTips": "建议不要超过14个全角字符.",
+    "emptyPlaceholder": "<请输入地图名称>",
+    "width": "宽（格）",
+    "height": "高（格）"
+  }
 }

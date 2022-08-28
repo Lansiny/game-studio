@@ -25,7 +25,7 @@
         {{ item.id }}
       </span>
       <span :class="{ 'item-label': true, 'item-label-active': active === index }">
-        {{ item.label ? item.label : item.label === '' ? item.label : item }}
+        {{ item[label] ? item[label] : item[label] === '' ? item[label] : item }}
       </span>
     </li>
   </ul>
@@ -35,6 +35,12 @@
 export default {
   name: 'SelectionList',
   props: {
+    label: {
+      type: String,
+      default() {
+        return 'label'
+      },
+    },
     styleList: {
       type: [Object, String],
       default() {

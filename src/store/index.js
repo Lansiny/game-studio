@@ -106,14 +106,12 @@ export default createStore({
         'CommonEvent.json': files.Data['CommonEvent.json'],
       }
       const scene = []
-      // TODO 场景ID需要调整
       for (let key in files.Scene) {
         if (key) {
           const stat = fs.lstatSync(files.Scene[key])
           if (!stat.isDirectory()) {
             const index = parseInt(key.split('_')[1].split('.')[0])
             scene[index] = JSON.parse(fs.readFileSync(files.Scene[key], 'utf-8'))
-            scene[index].id = index
           }
         }
       }

@@ -14,7 +14,7 @@ async function createWindow() {
     resizable: true,
     center: true,
     width: 1280 + 16,
-    height: 720 + 59,
+    height: 720 + 39,
     minWidth: 1280 + 16,
     minHeight: 720 + 59,
     webPreferences: {

@@ -33,6 +33,8 @@ export default {
     name: '新建地图',
     width: 20,
     height: 15,
-    layer: [{ mapImgPath: '', depth: -1, tile: null, event: [[]] }],
+    isTileMap: false,
+    layer: [{ mapImgPath: null, depth: -1, tile: null, flag: null }],
+    event: null,
   },
 }
