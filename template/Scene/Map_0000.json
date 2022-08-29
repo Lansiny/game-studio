@@ -1,1 +1,16 @@
-{"id":0,"name":"新建地图","width":20,"height":15}
+{
+  "id": 0,
+  "name": "新建地图",
+  "isTileMap": 1,
+  "tilesetId": 0,
+  "width": 3,
+  "height": 3,
+  "layer": [
+    { "mapImgPath": null, "tileList": [0, 0, 0, 0, 0, 0, 0, 0, 0] },
+    { "mapImgPath": null, "tileList": [0, 0, 0, 0, 0, 0, 0, 0, 0] },
+    { "mapImgPath": null, "tileList": [0, 0, 0, 0, 0, 0, 0, 0, 0] },
+    { "mapImgPath": null, "tileList": [0, 0, 0, 0, 0, 0, 0, 0, 0] },
+    { "mapImgPath": null, "tileList": [0, 0, 0, 0, 0, 0, 0, 0, 0] }
+  ],
+  "event": [{ "id": 0 }, { "id": 1 }, { "id": 2 }, { "id": 3 }, { "id": 4 }, { "id": 5 }, { "id": 6 }, { "id": 7 }, { "id": 8 }]
+}

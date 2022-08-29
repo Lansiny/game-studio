@@ -11,7 +11,8 @@ export default {
   MaxDataAttrOptionQuantity: 100,
   // 场景编辑器中最大场景数量
   MaxSceneQuantity: 10000,
-
+  // 网格地图最大尺寸,这里以格子数计量
+  MaxTileMapSize: 200,
   // 数据类空模板
   // namingMode 数据项命名方式: 0手动, 1参照,
   // copyClass 如果namingMode值为1,那么这里选择参考的数据类型
@@ -33,8 +34,13 @@ export default {
     name: '新建地图',
     width: 20,
     height: 15,
-    isTileMap: false,
-    layer: [{ mapImgPath: null, depth: -1, tile: null, flag: null }],
-    event: null,
+    isTileMap: true,
+    tilesetId: 0,
+    layer: [
+      { mapImgPath: null, tileList: null },
+      { mapImgPath: null, tileList: null },
+      { mapImgPath: null, tileList: null },
+    ],
+    event: [],
   },
 }

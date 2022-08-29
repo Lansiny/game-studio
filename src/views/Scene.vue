@@ -23,14 +23,13 @@
         :placeholder="$t('scene.emptyPlaceholder')"
         :title="$t('scene.nameTips')"
       />
-      <!-- <label :style="{ left: '2px', top: listHeight + 46 + 'px' }">{{ $t('scene.size') }}</label> -->
       <label :style="{ left: '18px', top: listHeight + 46 + 'px' }">{{ $t('scene.width') }}</label>
       <input
         v-model="currentScene.width"
         :style="{ left: '74px', top: listHeight + 40 + 'px', width: '50px' }"
         type="number"
         :min="1"
-        :max="200"
+        :max="maxSize"
         @mousewheel="handleInputNumberWheel"
         @change="handleChangeInputNumber"
       />
@@ -40,12 +39,51 @@
         :style="{ left: '190px', top: listHeight + 40 + 'px', width: '50px' }"
         type="number"
         :min="1"
-        :max="200"
+        :max="maxSize"
         @mousewheel="handleInputNumberWheel"
         @change="handleChangeInputNumber"
       />
     </Box>
-    <Box x="256px" :w="designerW + 'px'" :h="this.innerH - 36 + 'px'" :label="$t('scene.design')"> </Box>
+    <Box x="256px" :w="designerW + 'px'" :h="this.innerH - 36 + 'px'" :label="$t('scene.design')">
+      <!-- 工具栏 -->
+      <!-- 地图编辑 -->
+      <div class="boundary" :style="{ width: designerW + 'px', height: this.innerH - 70 + 'px' }">
+        <!-- 瓦片地图画布 -->
+        <canvas
+          class="map"
+          :ref="'canvas'"
+          :style="{
+            width: currentScene.width * cellSize + 'px',
+            height: currentScene.height * cellSize + 'px',
+            'background-size': cellSize + 'px' + ' ' + cellSize + 'px',
+          }"
+        ></canvas>
+        <!-- 选择框网格 -->
+        <div
+          v-if="currentLayer.tileList !== null"
+          :style="{ position: 'absolute', display: 'inline-grid', 'grid-template-columns': getMapWidthCell(), margin: '2px' }"
+        >
+          <div
+            v-for="(tile, index) in currentLayer.tileList"
+            :key="'cell' + index"
+            :class="{
+              grid: true,
+              'grid-active': getIsCellActive(index),
+              'grid-hover': getIsCellHover(index),
+            }"
+            :style="{
+              width: cellSize + 'px',
+              height: cellSize + 'px',
+              'background-size': cellSize + 'px' + ' ' + cellSize + 'px',
+            }"
+            @click="handleClickCell(index)"
+          ></div>
+        </div>
+
+        <!-- 遮罩 -->
+        <!-- 远景 -->
+      </div>
+    </Box>
   </div>
 </template>
 
@@ -68,40 +106,76 @@ export default {
   },
   data() {
     return {
+      boundaryColor: '#000',
       maxScene: 0,
+      maxSize: 0,
       currentSceneIndex: 0,
-      currentCellX: 0,
-      currentCellY: 0,
+      currentLayerIndex: 0,
+      currentCellIndex: 0,
+      editMode: 'layer', // event事件,preview预览,layer图层
+      cellSize: 32,
       scene: null,
       sceneTemplate: null,
       tmpScene: null,
+      ctx: null,
+      canvas: null,
+    }
+  },
+  mounted() {
+    this.cellSize = 48 // 暂时这么定
+    this.maxSize = settings.MaxTileMapSize
+    this.maxScene = settings.MaxSceneQuantity
+    this.sceneTemplate = settings.sceneTemplate
+    this.loadData()
+    if (this.scene !== null) {
+      let that = this
+      that.$nextTick(function () {
+        that.canvas = that.$refs.canvas
+        that.ctx = that.canvas.getContext('2d')
+      })
     }
   },
   computed: {
-    currentScene() {
-      return this.scene[this.currentSceneIndex]
-    },
-    currentCell() {
-      return {}
-    },
     listHeight() {
       return this.innerH - 480
     },
     designerW() {
       return this.innerW - 260
     },
-  },
-  mounted() {
-    this.maxScene = settings.MaxSceneQuantity
-    this.sceneTemplate = settings.sceneTemplate
-    this.loadData()
+    currentScene() {
+      return this.scene[this.currentSceneIndex]
+    },
+    currentLayer() {
+      return this.currentScene.layer[this.currentLayerIndex]
+    },
+    currentCell() {
+      return this.currentLayer.tileList[this.currentCellIndex]
+    },
+    currentX() {},
+    currentY() {},
   },
   methods: {
-    loadData() {
-      this.scene = this.$store.getters.scene
+    drawCell() {},
+    handleClickCell(index) {
+      this.currentCellIndex = index
+      if (this.editMode === 'layer') {
+        this.drawCell()
+      } else if (this.editMode === 'event') {
+
+      }
     },
-    saveData() {
-      this.$store.commit('writeScene', this.scene)
+    getIsCellActive(index) {
+      return this.currentCellIndex === index && this.editMode === 'event'
+    },
+    getIsCellHover(index) {
+      return this.editMode === 'layer'
+    },
+    getMapWidthCell() {
+      let str = ''
+      for (let i = 0; i < this.currentScene.width; i++) {
+        str += 'auto '
+      }
+      return str
     },
     onClickScene(index, name) {
       this.currentSceneIndex = index
@@ -154,8 +228,47 @@ export default {
         e.target.value = max
       }
     },
+    loadData() {
+      this.scene = this.$store.getters.scene
+    },
+    saveData() {
+      this.$store.commit('writeScene', this.scene)
+    },
   },
 }
 </script>
 
-<style scoped></style>
+<style scoped>
+.boundary {
+  position: absolute;
+  overflow: auto;
+  padding: 0;
+  margin: 0;
+  top: 33px;
+  border-top: 1px solid var(--color-box-border);
+  background-color: var(--color-grey-dark4);
+}
+
+.grid {
+  border: 2px solid rgba(255, 255, 255, 0);
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+  user-select: none;
+}
+
+.grid-active {
+  border: 2px dashed var(--color-light);
+}
+
+.grid-hover:hover {
+  border: 2px dashed rgba(0, 0, 0, 0.5);
+}
+
+.map {
+  margin: 2px;
+  position: absolute;
+  background-color: var(--color-grey-light2);
+  background-image: repeating-conic-gradient(var(--color-grey-light3) 0 25%, transparent 0 50%);
+}
+</style>
