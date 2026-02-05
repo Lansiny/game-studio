@@ -39,6 +39,7 @@ async function createWindow() {
   // 加载网页，如果是开发模式则加载服务器的url
   if (process.env.WEBPACK_DEV_SERVER_URL) {
     await win.loadURL(process.env.WEBPACK_DEV_SERVER_URL)
+    // await win.loadURL('https://webglreport.com/?v=1')
     win.webContents.openDevTools({ mode: 'detach' })
   } else {
     createProtocol('app')

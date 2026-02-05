@@ -106,7 +106,6 @@ export default {
   },
   data() {
     return {
-      boundaryColor: '#000',
       maxScene: 0,
       maxSize: 0,
       currentSceneIndex: 0,
@@ -156,6 +155,12 @@ export default {
   },
   methods: {
     drawCell() {},
+    drawOtherLayer(){
+
+    },
+    drawCurrentLayer(){
+
+    },
     handleClickCell(index) {
       this.currentCellIndex = index
       if (this.editMode === 'layer') {
