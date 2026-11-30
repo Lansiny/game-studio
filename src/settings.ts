@@ -1,4 +1,4 @@
-import type { DataClass, Scene, Tileset } from '@/types'
+import type { DataClass, Scene, SystemConfig, Tileset } from '@/types'
 
 export default {
   // 编辑器默认名称
@@ -49,7 +49,23 @@ export default {
     ],
     event: [],
   } satisfies Scene,
-  // 地图元件集空模板；块尺寸暂固定 48×48，尺寸可选等「游戏基本设置」再做
+  // 游戏基本设置空模板；新项目复制 template/ 后缺的字段按这里补
+  systemConfigTemplate: {
+    gameTitle: '',
+    width: 768,
+    height: 576,
+    maxFPS: 60,
+    minFPS: 12,
+    tileWidth: 48,
+    tileHeight: 48,
+    startSceneId: 0,
+    startX: 0,
+    startY: 0,
+    playerClass: 0,
+    playerItem: 0,
+    moveSpeed: 4,
+  } satisfies SystemConfig,
+  // 地图元件集空模板；块尺寸默认跟随游戏基本设置
   tilesetTemplate: {
     id: 0,
     name: '新建元件集',

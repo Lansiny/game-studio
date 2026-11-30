@@ -60,10 +60,23 @@ export interface Scene {
 
 export interface SystemConfig {
   gameTitle: string
+  /** 游戏画面尺寸（像素） */
   width: number
   height: number
   maxFPS: number
   minFPS: number
+  /** 图块像素尺寸，编辑器渲染与运行时共用 */
+  tileWidth: number
+  tileHeight: number
+  /** 运行时起始位置：场景下标 + 格坐标 */
+  startSceneId: number
+  startX: number
+  startY: number
+  /** 玩家角色：GameDB 的数据类下标与数据项下标 */
+  playerClass: number
+  playerItem: number
+  /** 角色移动速度（格/秒） */
+  moveSpeed: number
 }
 
 export interface Tileset {

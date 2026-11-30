@@ -44,13 +44,14 @@ src/
     Scene.vue            场景编辑器（布局、面板、场景数据）
     CommonEvent.vue      公共事件编辑器（占位）
     Tileset.vue          地图元件编辑器（最小版）
+    Settings.vue         游戏基本设置（SystemConfig 表单）
     About.vue            关于（占位）
   components/
     Icon.vue             内联 SVG 图标（工具栏 / 按钮用）
     SceneCanvas.vue      场景画布：图层绘制、网格、缩放、hover / click
+    SelectionList.vue    列表控件（选择 / 剪贴板 / 键盘导航）
   tileset/
     autotile.js          自动图块：邻居掩码、A2/A3/A4 分组与图案表、四角拼图
-    SelectionList.vue    列表控件（选择 / 剪贴板 / 键盘导航）
   store/index.ts         打开 / 新建 / 保存 / 关闭项目与全部文件读写（TypeScript）
   style/                 reset.css + style.css（CSS 变量）
 ```

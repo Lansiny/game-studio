@@ -146,11 +146,28 @@
 
 ## SystemConfig（游戏基本设置）
 
-```json
-{ "gameTitle": "新建项目", "width": 768, "height": 576, "maxFPS": 60, "minFPS": 12 }
+```jsonc
+{
+  "gameTitle": "新建项目",
+  "width": 768,
+  "height": 576,
+  "maxFPS": 60,
+  "minFPS": 12,
+  "tileWidth": 48,      // 只支持 32 / 48
+  "tileHeight": 48,
+  "startSceneId": 0,    // 运行时出生场景下标
+  "startX": 0,
+  "startY": 0,
+  "playerClass": 0,     // 玩家角色所在数据类（GameDB 下标）
+  "playerItem": 0,
+  "moveSpeed": 4        // 格/秒
+}
 ```
 
-`gameTitle` 会拼到窗口标题里（`<gameTitle> - Game Studio`）。
+- `gameTitle` 会拼到窗口标题里（`<gameTitle> - Game Studio`）。
+- 图块尺寸同时决定场景编辑器画布格子、新建元件集的默认块尺寸和运行时的图块大小。
+- 老项目缺字段时按 `src/settings.ts` 的 `systemConfigTemplate` 补默认值；`tileWidth / tileHeight` 不是 32 / 48 时按 48 处理。
+- 字段与编辑器行为的完整说明见 `game-settings.md`。
 
 ## 模板项目里的数据
 

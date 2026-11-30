@@ -48,6 +48,7 @@
             :tool="tool"
             :currentTile="currentTile"
             :visibleLayers="visibleLayers"
+            :cellSize="cellSize"
             @hover-cell="onHoverCell"
             @click-cell="onClickCell"
             @zoom-change="onZoomStep"
@@ -114,7 +115,7 @@
         </div>
         <div class="field-row">
           <label>格子</label>
-          <span class="readonly">48 × 48（跟随游戏基本设置，暂固定）</span>
+          <span class="readonly">{{ cellSize }} × {{ cellSize }}（跟随游戏基本设置）</span>
         </div>
         <div class="layer-block">
           <div class="layer-block-head">
@@ -325,6 +326,11 @@ export default {
     currentTileset() {
       if (!this.currentScene) return null
       return this.tilesetList[this.currentScene.tilesetId] || null
+    },
+    cellSize() {
+      const config = this.$store.getters.systemConfig || {}
+      const size = Number(config.tileWidth) || 48
+      return size === 32 ? 32 : 48
     },
     layerCount() {
       return this.currentScene ? this.currentScene.layer.length : 0
@@ -762,8 +768,8 @@ export default {
       const scene = this.currentScene
       const viewport = this.$refs.viewport
       if (!scene || !viewport) return
-      const width = Math.max(1, scene.width * 48)
-      const height = Math.max(1, scene.height * 48)
+      const width = Math.max(1, scene.width * this.cellSize)
+      const height = Math.max(1, scene.height * this.cellSize)
       const availableWidth = viewport.clientWidth - 32
       const availableHeight = viewport.clientHeight - 32
       if (availableWidth <= 0 || availableHeight <= 0) return

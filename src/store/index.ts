@@ -1,6 +1,7 @@
 import { createStore } from 'vuex'
 import type { ActionContext } from 'vuex'
 import type { DataClass, Scene, SystemConfig, Tileset } from '@/types'
+import settings from '@/settings'
 
 const fs: typeof import('fs') = window.require('fs')
 const path: typeof import('path') = window.require('path')
@@ -61,8 +62,16 @@ function createEmptyData(): ProjectData {
     systemDB: [],
     commonEvent: [],
     tileset: [],
-    systemConfig: {} as SystemConfig,
+    systemConfig: JSON.parse(JSON.stringify(settings.systemConfigTemplate)) as SystemConfig,
   }
+}
+
+/** 老项目的 SystemConfig 缺字段时按模板补齐；图块尺寸只接受 32 / 48 */
+function normalizeSystemConfig(raw: Partial<SystemConfig> | null | undefined): SystemConfig {
+  const config: SystemConfig = { ...JSON.parse(JSON.stringify(settings.systemConfigTemplate)), ...(raw || {}) }
+  if (config.tileWidth !== 32 && config.tileWidth !== 48) config.tileWidth = 48
+  if (config.tileHeight !== 32 && config.tileHeight !== 48) config.tileHeight = 48
+  return config
 }
 
 /** 先写临时文件再改名，避免中途失败留下半个文件 */
@@ -117,7 +126,7 @@ function readProject(prefixPath: string): LoadProjectPayload {
       systemDB: readJSON('SystemDB.json') as DataClass[],
       commonEvent: readJSON('CommonEvent.json') as unknown[],
       tileset: readJSON('Tileset.json') as Tileset[],
-      systemConfig: readJSON('SystemConfig.json') as SystemConfig,
+      systemConfig: normalizeSystemConfig(readJSON('SystemConfig.json') as Partial<SystemConfig>),
     },
   }
 }
@@ -179,7 +188,7 @@ export default createStore<RootState>({
       state.dirty = true
     },
     writeSystemConfig: (state: RootState, systemConfig: SystemConfig) => {
-      state.data.systemConfig = clone(systemConfig)
+      state.data.systemConfig = normalizeSystemConfig(systemConfig)
       state.dirty = true
     },
     loadProject(state: RootState, { prefixPath, assetsPath, dataPath, projectStatus, data }: LoadProjectPayload) {
@@ -188,6 +197,7 @@ export default createStore<RootState>({
       state.dataPath = dataPath
       state.projectStatus = projectStatus
       state.data = clone(data)
+      state.data.systemConfig = normalizeSystemConfig(state.data.systemConfig)
       state.isOpened = true
       state.dirty = false
     },
@@ -278,7 +288,7 @@ export default createStore<RootState>({
         fs.cpSync(template, target, { recursive: true })
         // 项目名取目录名，写回 SystemConfig
         const configPath = path.join(target, 'Data', 'SystemConfig.json')
-        const config = JSON.parse(fs.readFileSync(configPath, 'utf-8')) as SystemConfig
+        const config = normalizeSystemConfig(JSON.parse(fs.readFileSync(configPath, 'utf-8')) as Partial<SystemConfig>)
         config.gameTitle = path.basename(target)
         fs.writeFileSync(configPath, JSON.stringify(config))
         commit('loadProject', readProject(target + path.sep))

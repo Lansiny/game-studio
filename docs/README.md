@@ -11,3 +11,4 @@
 | `tileset-editor.md`  | 地图元件编辑器：Tileset 数据结构、界面与交互、已实现与未实现 |
 | `components.md`      | 通用组件（Icon / SceneCanvas / SelectionList）与全局样式约定 |
 | `settings.md`        | 文案约定、`src/settings.ts` 常量与模板                   |
+| `game-settings.md`   | 游戏基本设置：SystemConfig 字段、运行时约定、编辑器约束  |

@@ -24,8 +24,6 @@
 <script>
 import { drawAutotile, isAutotileTileset } from '@/tileset/autotile'
 
-const CELL_SIZE = 48
-
 function fileUrl(prefixPath, relativePath) {
   const sep = relativePath.indexOf('/') >= 0 && relativePath.indexOf('\\') < 0 ? '/' : '\\'
   const abs = prefixPath + (prefixPath.endsWith('\\') || prefixPath.endsWith('/') ? '' : sep) + 'Assets' + sep + relativePath
@@ -79,13 +77,16 @@ export default {
       type: Array,
       default: () => [],
     },
+    cellSize: {
+      type: Number,
+      default: 48,
+    },
   },
   data() {
     return {
       images: {},
       failed: {},
       hoverIndex: -1,
-      cellSize: CELL_SIZE,
       drawing: null,
       drawTimer: 0,
       panning: false,
@@ -153,6 +154,9 @@ export default {
       handler() {
         this.scheduleDraw()
       },
+    },
+    cellSize() {
+      this.scheduleDraw()
     },
   },
   mounted() {

@@ -44,6 +44,7 @@ export function buildMenuTemplate({ isOpened, sendAction, toggleDevTools, reload
         viewItem('系统数据库', 'toSystemDB'),
         viewItem('公共事件编辑器', 'toCommonEvent'),
         viewItem('地图元件编辑器', 'toTileset'),
+        viewItem('游戏基本设置', 'toSettings'),
       ],
     },
     {
@@ -51,7 +52,7 @@ export function buildMenuTemplate({ isOpened, sendAction, toggleDevTools, reload
       submenu: [
         { label: '游戏测试', enabled: false },
         { type: 'separator' },
-        { label: '游戏基本设置', enabled: false },
+        { label: '游戏基本设置', enabled: isOpened, click: () => sendAction('toSettings') },
         { label: '游戏部署', enabled: false },
       ],
     },

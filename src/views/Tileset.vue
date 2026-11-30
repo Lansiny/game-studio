@@ -466,6 +466,9 @@ export default {
       if (!this.tilesetList || this.tilesetList.length >= this.maxTileset) return
       const at = this.tilesetList.length ? this.currentIndex + 1 : 0
       const created = JSON.parse(JSON.stringify(this.tilesetTemplate))
+      const tileSize = Number(this.$store.getters.systemConfig.tileWidth) || 48
+      created.tileWidth = tileSize === 32 ? 32 : 48
+      created.tileHeight = created.tileWidth
       created.id = at
       this.tilesetList.splice(at, 0, created)
       this.renumber()

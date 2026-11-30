@@ -47,6 +47,8 @@
       <CommonEvent v-if="currentWindow === 'toCommonEvent'" ref="CommonEvent" />
       <!-- 地图元件 -->
       <Tileset v-if="currentWindow === 'toTileset'" ref="Tileset" />
+      <!-- 游戏基本设置 -->
+      <Settings v-if="currentWindow === 'toSettings'" ref="Settings" />
 
       <About v-if="currentWindow === 'toAbout'" ref="About" />
     </div>
@@ -60,6 +62,7 @@ import Scene from '@/views/Scene.vue'
 import Database from '@/views/Database.vue'
 import CommonEvent from '@/views/CommonEvent.vue'
 import Tileset from '@/views/Tileset.vue'
+import Settings from '@/views/Settings.vue'
 import About from '@/views/About.vue'
 import Icon from '@/components/Icon.vue'
 
@@ -69,7 +72,7 @@ const TOOLBAR_HEIGHT = 38
 
 export default {
   name: 'App',
-  components: { Scene, Database, CommonEvent, Tileset, About, Icon },
+  components: { Scene, Database, CommonEvent, Tileset, Settings, About, Icon },
   data() {
     return {
       innerH: 0,
@@ -82,6 +85,7 @@ export default {
         { handle: 'toSystemDB', label: '系统数据库', icon: 'list' },
         { handle: 'toCommonEvent', label: '公共事件编辑器', icon: 'zap' },
         { handle: 'toTileset', label: '地图元件编辑器', icon: 'grid' },
+        { handle: 'toSettings', label: '游戏基本设置', icon: 'gear' },
       ],
     }
   },
@@ -199,6 +203,7 @@ export default {
         if (this.$refs.SystemDB) this.$refs.SystemDB.saveData()
         if (this.$refs.CommonEvent) this.$refs.CommonEvent.saveData()
         if (this.$refs.Tileset) this.$refs.Tileset.saveData()
+        if (this.$refs.Settings) this.$refs.Settings.saveData()
         this.$store.commit('saveProject')
       } catch (err) {
         this.showMessage('保存失败：' + err)
