@@ -212,6 +212,109 @@ async function run() {
     return { away, back: document.querySelectorAll('#editor-tools .tool-button').length }
   })()`)
 
+  result.paint = await win.webContents.executeJavaScript(`(async () => {
+    const proxy = document.querySelector('.app-shell').__vueParentComponent.proxy
+    const view = proxy.$refs.Scene
+    view.zoom = 1
+    view.layerIndex = 0
+    view.currentScene.layer[0].tileList.fill(0)
+    view.clearHistory()
+    view.tool = 'brush'
+    view.currentTile = 5
+    view.rightTab = 'tile'
+    const tick = () => new Promise(resolve => proxy.$nextTick(resolve))
+    await tick()
+    const paletteCount = document.querySelectorAll('.palette-tile').length
+    const wrap = document.querySelector('.canvas-wrap')
+    const rect = wrap.getBoundingClientRect()
+    const size = 48
+    const fire = (type, x, y, button = 0, buttons = 1) =>
+      wrap.dispatchEvent(
+        new MouseEvent(type, {
+          bubbles: true,
+          cancelable: true,
+          button,
+          buttons,
+          clientX: rect.left + x * size + 8,
+          clientY: rect.top + y * size + 8,
+        })
+      )
+    fire('mousedown', 0, 0)
+    fire('mouseup', 0, 0, 0, 0)
+    await tick()
+    const afterClick = view.currentScene.layer[0].tileList[0]
+    fire('mousedown', 1, 0)
+    fire('mousemove', 2, 0, 0, 1)
+    fire('mouseup', 2, 0, 0, 0)
+    await tick()
+    const afterDrag = view.currentScene.layer[0].tileList.slice(0, 3)
+    view.tool = 'bucket'
+    await tick()
+    const predictedFill = view.$refs.canvas.collectFill(8).length
+    const beforeBucket = view.currentScene.layer[0].tileList.slice()
+    fire('mousedown', 2, 2)
+    await tick()
+    const afterBucket = view.currentScene.layer[0].tileList.slice()
+    fire('mouseup', 2, 2, 0, 0)
+    await tick()
+    const filled = view.currentScene.layer[0].tileList.filter(value => value === 5).length
+    const undoBefore = view.undoStack.length
+    const historyCounts = view.undoStack.map(entry => entry.tileList.filter(value => value === 5).length)
+    view.undo()
+    view.undo()
+    await tick()
+    const afterUndo = view.currentScene.layer[0].tileList.filter(value => value === 5).length
+    view.redo()
+    await tick()
+    const afterRedo = view.currentScene.layer[0].tileList.filter(value => value === 5).length
+    view.tool = 'eraser'
+    await tick()
+    fire('mousedown', 0, 0)
+    fire('mouseup', 0, 0, 0, 0)
+    await tick()
+    const afterErase = view.currentScene.layer[0].tileList[0]
+    view.undo()
+    await tick()
+    view.tool = 'brush'
+    view.currentTile = 9
+    fire('mousedown', 1, 1)
+    fire('mouseup', 1, 1, 0, 0)
+    await tick()
+    view.tool = 'pipette'
+    await tick()
+    fire('mousedown', 1, 1)
+    fire('mouseup', 1, 1, 0, 0)
+    await tick()
+    const picked = view.currentTile
+    view.mode = 'event'
+    await tick()
+    const beforeBlocked = view.currentScene.layer[0].tileList[7]
+    fire('mousedown', 1, 2)
+    fire('mouseup', 1, 2, 0, 0)
+    await tick()
+    const afterBlocked = view.currentScene.layer[0].tileList[7]
+    view.mode = 'map'
+    await tick()
+    return {
+      paletteCount,
+      afterClick,
+      afterDrag,
+      predictedFill,
+      beforeBucket,
+      afterBucket,
+      historyCounts,
+      filled,
+      undoBefore,
+      afterUndo,
+      afterRedo,
+      afterErase,
+      picked,
+      eventBlocked: beforeBlocked === afterBlocked,
+      undoButtons: document.querySelectorAll('#editor-tools .tool-button').length,
+    }
+  })()`)
+  log('paint', JSON.stringify(result.paint))
+
   result.sceneOps = await win.webContents.executeJavaScript(`(async () => {
     const proxy = document.querySelector('.app-shell').__vueParentComponent.proxy
     const view = proxy.$refs.Scene
@@ -230,12 +333,23 @@ async function run() {
 
   const statusText = result.layout.status
   const checks = {
-    layout: result.layout.toolButtons === 17 && result.layout.layerButtons === 5 && result.layout.tabsLast,
+    layout: result.layout.toolButtons === 19 && result.layout.layerButtons === 5 && result.layout.tabsLast,
     canvas: result.layout.canvasSize === '144x144' && result.layout.grid && result.layout.selected === '0px',
     status: statusText.includes('坐标 (0, 0)') && statusText.includes('图层 1 / 5'),
     mode: result.mode.eventDim && !result.mode.mapDim,
     zoom: result.zoom.zoomIn === '180px' && result.zoom.reset === '144px',
-    switched: result.switched.away === 0 && result.switched.back === 17,
+    switched: result.switched.away === 0 && result.switched.back === 19,
+    paint:
+      result.paint.paletteCount === 256 &&
+      result.paint.afterClick === 5 &&
+      result.paint.afterDrag.join(',') === '5,5,5' &&
+      result.paint.filled === 9 &&
+      result.paint.undoBefore === 3 &&
+      result.paint.afterUndo === 1 &&
+      result.paint.afterRedo === 3 &&
+      result.paint.afterErase === 0 &&
+      result.paint.picked === 9 &&
+      result.paint.eventBlocked,
     sceneOps: result.sceneOps.sceneCount === 1 && result.sceneOps.ids.join(',') === '0' && result.sceneOps.refValue === 0,
   }
   if (typeof result.layout.opaque === 'number') {

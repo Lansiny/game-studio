@@ -3,10 +3,13 @@
     class="canvas-wrap"
     :class="{ 'mode-event': mode === 'event' }"
     :style="{ width: styleWidth, height: styleHeight }"
+    @mousedown="onMouseDown"
+    @mouseup="onMouseUp"
     @mousemove="onMouseMove"
     @mouseleave="onMouseLeave"
     @click="onClick"
     @wheel="onWheel"
+    @contextmenu.prevent
   >
     <canvas ref="canvas" class="map-canvas" :style="{ width: styleWidth, height: styleHeight }"></canvas>
     <div v-if="showGrid && !preview" class="grid-layer" :style="gridStyle"></div>
@@ -61,6 +64,14 @@ export default {
       type: Number,
       default: -1,
     },
+    tool: {
+      type: String,
+      default: 'brush',
+    },
+    currentTile: {
+      type: Number,
+      default: 1,
+    },
   },
   data() {
     return {
@@ -68,6 +79,8 @@ export default {
       failed: {},
       hoverIndex: -1,
       cellSize: CELL_SIZE,
+      drawing: null,
+      drawTimer: 0,
     }
   },
   computed: {
@@ -114,22 +127,41 @@ export default {
       deep: true,
       handler() {
         this.loadImages()
-        this.$nextTick(this.draw)
+        this.scheduleDraw()
       },
     },
     tileset: {
       deep: true,
       handler() {
         this.loadImages()
-        this.$nextTick(this.draw)
+        this.scheduleDraw()
       },
     },
   },
   mounted() {
     this.loadImages()
-    this.$nextTick(this.draw)
+    this.scheduleDraw()
   },
   methods: {
+    scheduleDraw() {
+      if (this.drawTimer) return
+      this.drawTimer = requestAnimationFrame(() => {
+        this.drawTimer = 0
+        this.draw()
+      })
+    },
+    layerTileList() {
+      const layer = (this.scene.layer || [])[this.activeLayerIndex]
+      if (!layer || !Array.isArray(layer.tileList)) return null
+      return layer.tileList
+    },
+    tileValueAt(index) {
+      const list = this.layerTileList()
+      return list ? list[index] || 0 : 0
+    },
+    canPaint() {
+      return !this.preview && this.mode === 'map' && !!this.layerTileList()
+    },
     cellStyle(index) {
       const width = Math.max(1, this.scene.width || 1)
       const x = (index % width) * this.cellSize * this.zoom
@@ -147,10 +179,10 @@ export default {
       for (const relativePath of this.imagePaths) {
         if (this.images[relativePath] || this.failed[relativePath]) continue
         const image = new Image()
-        image.onload = () => this.draw()
+        image.onload = () => this.scheduleDraw()
         image.onerror = () => {
           this.failed[relativePath] = true
-          this.draw()
+          this.scheduleDraw()
         }
         this.images[relativePath] = image
         image.src = fileUrl(prefix, relativePath)
@@ -223,17 +255,93 @@ export default {
     onMouseMove(event) {
       const cell = this.cellFromEvent(event)
       const next = cell ? cell.index : -1
-      if (next === this.hoverIndex) return
-      this.hoverIndex = next
-      if (cell) {
-        this.$emit('hover-cell', { x: cell.x, y: cell.y, index: cell.index, tile: this.tileAt(cell.index) })
-      } else {
-        this.$emit('hover-cell', null)
+      if (next !== this.hoverIndex) {
+        this.hoverIndex = next
+        if (cell) {
+          this.$emit('hover-cell', { x: cell.x, y: cell.y, index: cell.index, tile: this.tileAt(cell.index) })
+        } else {
+          this.$emit('hover-cell', null)
+        }
       }
+      if (!this.drawing || !cell) return
+      if (cell.index === this.drawing.index) return
+      this.drawing.index = cell.index
+      if (this.drawing.erase || event.buttons & 2) {
+        this.paintCell(cell.index, 0)
+      } else if (event.buttons & 1) {
+        this.paintCell(cell.index, this.tool === 'eraser' ? 0 : this.currentTile)
+      }
+    },
+    onMouseDown(event) {
+      const cell = this.cellFromEvent(event)
+      if (!cell || !this.canPaint()) return
+      if (event.button === 2) {
+        event.preventDefault()
+        this.$emit('stroke-start')
+        this.drawing = { erase: true, index: cell.index }
+        this.paintCell(cell.index, 0)
+        return
+      }
+      if (event.button !== 0) return
+      if (this.tool === 'pipette') {
+        const tile = this.tileValueAt(cell.index)
+        if (tile > 0) this.$emit('pick-tile', tile)
+        return
+      }
+      this.$emit('stroke-start')
+      if (this.tool === 'bucket') {
+        const indices = this.collectFill(cell.index)
+        if (indices.length) this.$emit('fill-region', { indices, tile: this.currentTile })
+        this.$emit('stroke-end')
+        return
+      }
+      this.drawing = { erase: this.tool === 'eraser', index: cell.index }
+      this.paintCell(cell.index, this.tool === 'eraser' ? 0 : this.currentTile)
+    },
+    onMouseUp() {
+      this.finishStroke()
+    },
+    finishStroke() {
+      if (!this.drawing) return
+      this.drawing = null
+      this.$emit('stroke-end')
+    },
+    paintCell(index, tile) {
+      this.$emit('paint-cell', { index, tile })
+    },
+    collectFill(startIndex) {
+      const list = this.layerTileList()
+      if (!list) return []
+      const width = Math.max(1, this.scene.width)
+      const height = Math.max(1, this.scene.height)
+      const target = list[startIndex] || 0
+      const value = this.tool === 'eraser' ? 0 : this.currentTile
+      if (target === value) return []
+      const seen = new Set([startIndex])
+      const stack = [startIndex]
+      const result = []
+      while (stack.length) {
+        const index = stack.pop()
+        result.push(index)
+        const x = index % width
+        const y = Math.floor(index / width)
+        const neighbors = []
+        if (x > 0) neighbors.push(index - 1)
+        if (x < width - 1) neighbors.push(index + 1)
+        if (y > 0) neighbors.push(index - width)
+        if (y < height - 1) neighbors.push(index + width)
+        for (const neighbor of neighbors) {
+          if (seen.has(neighbor)) continue
+          seen.add(neighbor)
+          if ((list[neighbor] || 0) === target) stack.push(neighbor)
+        }
+      }
+      return result
     },
     onMouseLeave() {
       this.hoverIndex = -1
       this.$emit('hover-cell', null)
+      this.finishStroke()
     },
     onClick(event) {
       const cell = this.cellFromEvent(event)

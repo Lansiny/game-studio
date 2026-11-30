@@ -45,9 +45,16 @@
             :mode="mode"
             :activeLayerIndex="layerIndex"
             :selectedIndex="currentCellIndex"
+            :tool="tool"
+            :currentTile="currentTile"
             @hover-cell="onHoverCell"
             @click-cell="onClickCell"
             @zoom-change="onZoomStep"
+            @paint-cell="onPaintCell"
+            @fill-region="onFillRegion"
+            @pick-tile="onPickTile"
+            @stroke-start="onStrokeStart"
+            @stroke-end="onStrokeEnd"
           />
         </div>
       </div>
@@ -64,6 +71,7 @@
     <section class="panel side-panel">
       <div class="tabs">
         <button class="tab" :class="{ active: rightTab === 'scene' }" @click="rightTab = 'scene'">场景</button>
+        <button class="tab" :class="{ active: rightTab === 'tile' }" @click="rightTab = 'tile'">块</button>
         <button class="tab" :class="{ active: rightTab === 'event' }" @click="rightTab = 'event'">事件</button>
       </div>
       <template v-if="rightTab === 'scene'">
@@ -102,6 +110,26 @@
           <label>格子</label>
           <span class="readonly">48 × 48（跟随游戏基本设置，暂固定）</span>
         </div>
+      </template>
+      <template v-else-if="rightTab === 'tile'">
+        <div class="palette-head">
+          <span>当前块 {{ currentTile > 0 ? '#' + currentTile : '—' }}</span>
+          <span v-if="currentTileset">{{ currentTileset.columns }} × {{ currentTileset.rows }}</span>
+        </div>
+        <div v-if="paletteTiles.length" class="palette-wrap">
+          <div class="palette-grid">
+            <button
+              v-for="tile in paletteTiles"
+              :key="'tile-' + tile.number"
+              class="palette-tile"
+              :class="{ active: currentTile === tile.number }"
+              :style="tile.style"
+              :title="'块 #' + tile.number"
+              @click="selectTile(tile.number)"
+            ></button>
+          </div>
+        </div>
+        <span v-else class="readonly">先在「场景」页签选择元件集，并确认图集图片能读取。</span>
       </template>
       <template v-else>
         <div class="field-row">
@@ -158,9 +186,18 @@
           :class="{ active: tool === item.id }"
           :title="item.label"
           :disabled="preview"
-          @click="tool = item.id"
+          @click="selectTool(item.id)"
         >
           <Icon :name="item.icon" />
+        </button>
+      </div>
+      <span class="divider"></span>
+      <div class="tool-group">
+        <button class="tool-button" title="撤销（Ctrl+Z）" :disabled="!undoStack.length" @click="undo">
+          <Icon name="undo" />
+        </button>
+        <button class="tool-button" title="重做（Ctrl+Y）" :disabled="!redoStack.length" @click="redo">
+          <Icon name="redo" />
         </button>
       </div>
       <span class="divider"></span>
@@ -195,6 +232,15 @@ import Icon from '@/components/Icon.vue'
 
 const ZOOM_MIN = 0.25
 const ZOOM_MAX = 4
+const PALETTE_CELL = 40
+const HISTORY_LIMIT = 100
+
+function assetUrl(prefixPath, relativePath) {
+  if (!relativePath) return ''
+  const separator = prefixPath.endsWith('\\') || prefixPath.endsWith('/') ? '' : '\\'
+  const abs = prefixPath + separator + 'Assets' + '\\' + relativePath
+  return 'file:///' + encodeURI(abs.replace(/\\/g, '/')).replace(/#/g, '%23')
+}
 
 export default {
   name: 'Scene',
@@ -211,11 +257,15 @@ export default {
       layerIndex: 0,
       mode: 'map',
       tool: 'brush',
+      currentTile: 1,
       showGrid: true,
       preview: false,
       zoom: 1,
       rightTab: 'scene',
       hover: null,
+      undoStack: [],
+      redoStack: [],
+      strokeSnapshot: null,
       lastWidth: 0,
       lastHeight: 0,
       dataChanged: false,
@@ -246,6 +296,42 @@ export default {
     },
     zoomPercent() {
       return Math.round(this.zoom * 100) + '%'
+    },
+    tilesetSrc() {
+      if (!this.currentTileset || !this.currentTileset.image) return ''
+      return assetUrl(this.$store.state.prefixPath, this.currentTileset.image)
+    },
+    paletteTiles() {
+      const tileset = this.currentTileset
+      if (!tileset || !tileset.image || !tileset.columns || !tileset.rows) return []
+      const tileWidth = Math.max(1, tileset.tileWidth || 48)
+      const tileHeight = Math.max(1, tileset.tileHeight || 48)
+      const margin = Math.max(0, tileset.margin || 0)
+      const spacing = Math.max(0, tileset.spacing || 0)
+      const scale = PALETTE_CELL / tileWidth
+      const sheetWidth = margin * 2 + tileset.columns * tileWidth + Math.max(0, tileset.columns - 1) * spacing
+      const sheetHeight = margin * 2 + tileset.rows * tileHeight + Math.max(0, tileset.rows - 1) * spacing
+      const backgroundSize = sheetWidth * scale + 'px ' + sheetHeight * scale + 'px'
+      const list = []
+      for (let row = 0; row < tileset.rows; row++) {
+        for (let column = 0; column < tileset.columns; column++) {
+          list.push({
+            number: row * tileset.columns + column + 1,
+            style: {
+              width: PALETTE_CELL + 'px',
+              height: PALETTE_CELL + 'px',
+              backgroundImage: 'url("' + this.tilesetSrc + '")',
+              backgroundSize,
+              backgroundPosition:
+                -(margin + column * (tileWidth + spacing)) * scale +
+                'px ' +
+                -(margin + row * (tileHeight + spacing)) * scale +
+                'px',
+            },
+          })
+        }
+      }
+      return list
     },
     hoverText() {
       return this.hover ? `(${this.hover.x}, ${this.hover.y})` : '—'
@@ -297,6 +383,12 @@ export default {
       this.lastHeight = scene.height
       this.layerIndex = Math.min(this.layerIndex, Math.max(0, scene.layer.length - 1))
       this.currentCellIndex = Math.min(this.currentCellIndex, Math.max(0, scene.width * scene.height - 1))
+      this.clearHistory()
+    },
+    clearHistory() {
+      this.undoStack = []
+      this.redoStack = []
+      this.strokeSnapshot = null
     },
     saveData() {
       clearTimeout(this.commitTimer)
@@ -417,6 +509,81 @@ export default {
     onClickCell(cell) {
       this.currentCellIndex = cell.index
     },
+    selectTool(id) {
+      this.tool = id
+      if (id === 'brush') this.rightTab = 'tile'
+    },
+    selectTile(number) {
+      this.currentTile = number
+      this.tool = 'brush'
+    },
+    onPaintCell({ index, tile }) {
+      const layer = this.currentLayer
+      if (!layer || !Array.isArray(layer.tileList)) return
+      if (index < 0 || index >= layer.tileList.length) return
+      if (layer.tileList[index] === tile) return
+      layer.tileList[index] = tile
+    },
+    onFillRegion({ indices, tile }) {
+      const layer = this.currentLayer
+      if (!layer || !Array.isArray(layer.tileList)) return
+      for (const index of indices) {
+        if (index >= 0 && index < layer.tileList.length) layer.tileList[index] = tile
+      }
+    },
+    onPickTile(tile) {
+      if (!tile) return
+      this.currentTile = tile
+      this.tool = 'brush'
+    },
+    onStrokeStart() {
+      const layer = this.currentLayer
+      if (!layer || !Array.isArray(layer.tileList)) return
+      this.strokeSnapshot = {
+        sceneIndex: this.currentSceneIndex,
+        layerIndex: this.layerIndex,
+        tileList: layer.tileList.slice(),
+      }
+    },
+    onStrokeEnd() {
+      const snapshot = this.strokeSnapshot
+      this.strokeSnapshot = null
+      if (!snapshot) return
+      const scene = this.scene[snapshot.sceneIndex]
+      const layer = scene && scene.layer[snapshot.layerIndex]
+      if (!layer || !Array.isArray(layer.tileList)) return
+      if (this.sameTiles(snapshot.tileList, layer.tileList)) return
+      this.undoStack.push(snapshot)
+      if (this.undoStack.length > HISTORY_LIMIT) this.undoStack.shift()
+      this.redoStack = []
+    },
+    sameTiles(a, b) {
+      if (a.length !== b.length) return false
+      for (let i = 0; i < a.length; i++) {
+        if (a[i] !== b[i]) return false
+      }
+      return true
+    },
+    undo() {
+      const entry = this.undoStack.pop()
+      if (!entry) return
+      const scene = this.scene[entry.sceneIndex]
+      const layer = scene && scene.layer[entry.layerIndex]
+      if (!layer || !Array.isArray(layer.tileList)) return
+      this.redoStack.push({ ...entry, tileList: layer.tileList.slice() })
+      layer.tileList = entry.tileList.slice()
+      this.layerIndex = entry.layerIndex
+    },
+    redo() {
+      const entry = this.redoStack.pop()
+      if (!entry) return
+      const scene = this.scene[entry.sceneIndex]
+      const layer = scene && scene.layer[entry.layerIndex]
+      if (!layer || !Array.isArray(layer.tileList)) return
+      this.undoStack.push({ ...entry, tileList: layer.tileList.slice() })
+      layer.tileList = entry.tileList.slice()
+      this.layerIndex = entry.layerIndex
+    },
     zoomStep(direction) {
       this.zoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, Math.round((this.zoom + direction * 0.25) * 100) / 100))
     },
@@ -439,6 +606,16 @@ export default {
       const tag = (document.activeElement && document.activeElement.tagName) || ''
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return
       const key = (event.key || '').toLowerCase()
+      if (event.ctrlKey && key === 'z' && !event.shiftKey) {
+        event.preventDefault()
+        this.undo()
+        return
+      }
+      if (event.ctrlKey && (key === 'y' || (event.shiftKey && key === 'z'))) {
+        event.preventDefault()
+        this.redo()
+        return
+      }
       const toolKeys = { b: 'brush', e: 'eraser', g: 'bucket', i: 'pipette' }
       if (toolKeys[key]) {
         this.tool = toolKeys[key]
@@ -614,6 +791,47 @@ export default {
   position: static;
   height: 26px;
   font-size: 13px;
+}
+
+.palette-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--text-dim);
+  font-size: 12px;
+}
+
+.palette-wrap {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+.palette-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 40px);
+  gap: 6px;
+}
+
+.palette-tile {
+  position: static;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+
+.palette-tile:hover {
+  border-color: var(--text-muted);
+}
+
+.palette-tile.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
 }
 
 .empty-state {

@@ -123,5 +123,7 @@ toAbout（初始） | toScene | toGameDB | toStoreDB | toSystemDB | toCommonEven
 | 列表控件 | ↑ / ↓                    | 上下移动选中项                           |
 | 场景编辑 | B / E / G / I            | 切换画笔 / 橡皮 / 油漆桶 / 吸管          |
 | 场景编辑 | 1 – 5                    | 切换当前图层（不超过场景层数）           |
+| 场景编辑 | Ctrl+Z                   | 撤销当前场景的上一笔                     |
+| 场景编辑 | Ctrl+Y / Ctrl+Shift+Z    | 重做                                     |
 
 菜单快捷键由 Electron 的 `accelerator` 提供；列表快捷键绑在 `SelectionList` 的 `li` 上；场景编辑器的工具与图层键由 `Scene.vue` 在挂载期间监听 `window` 的 keydown，输入框聚焦时不拦截。
