@@ -1,19 +1,10 @@
 # 通用组件
 
-所有组件的定位都依赖 `src/style/style.css` 里的全局规则：`label` / `input` / `select` / `textarea` / `button` 一律 `position: absolute`。因此业务视图里的控件都用 `style="left: ...; top: ..."` 定位，坐标相对最近的定位祖先。
+全局样式（`src/style/style.css`）里 `label` / `input` / `select` / `textarea` / `button` 默认是 `position: absolute`，为旧的坐标式布局保留；新的卡片布局（Database / Scene）在各自的 `<style scoped>` 里把控件改回 `static`，用 flex / grid 排列。
 
-## Box
+## Icon
 
-带标题的绝对定位面板，是页面分区的基本单位。深色卡片：`--bg-1` 底、1px 边框、10px 圆角、轻阴影；标题是浮在边框上的胶囊标签（`--text-muted`、12px）。
-
-| prop    | 类型   | 默认     | 说明                 |
-| ------- | ------ | -------- | -------------------- |
-| `label` | string | `''`     | 标题，浮在边框上     |
-| `x`/`y` | string | `'0px'`  | 定位偏移             |
-| `w`     | string | `'300px'`| 宽                   |
-| `h`     | string | `'200px'`| 高                   |
-
-结构：`.box`（相对定位基准）→ `.box-label` + `.box-body.clearfix` → 插槽。`margin-top: 10px` 用来给标题留位。
+内联 SVG 图标，`name` 取 `file-plus` / `folder` / `save` / `map` / `database` / `archive` / `list` / `zap` / `grid`。24×24 viewBox、`stroke: currentColor`、默认 17px，颜色跟随父级。
 
 ## SelectionList
 
@@ -33,6 +24,7 @@
 
 - 快捷键绑定在 `li[tabindex="-1"]` 上：Ctrl+X/C/V/D、Insert、Delete、↑、↓。
 - 行高 26px、字号 14px；hover 用 `--bg-3`，选中用 `--accent-soft` + 左侧 2px 强调条；id 列用 `--text-disabled` 和等宽数字。
+- 放进卡片时用 `styleList="{ position: 'static', flex: '1 1 0', minHeight: '0' }"` 让它撑满剩余高度。
 - id 列宽：`max` 的位数 × 7 + 4；`max` 是 10 的整数次幂时少算一位（如 10000 → 4 位）。
 - 显示文本：对象取 `item[label]`，字符串直接用；都是空的则显示 `<空>`。`title` 悬停显示全名。
 - `ondblclick` 目前没有调用方。

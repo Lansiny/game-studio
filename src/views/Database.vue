@@ -1,19 +1,22 @@
 <template>
-  <div v-if="dataList !== null">
-    <!-- 类列表 -->
-    <Box x="2px" :w="classBoxW + 'px'" :h="classBoxH + 252 + 'px'" label="数据类">
-      <label style="left: 8px; top: 14px">{{ '名称' }}</label>
-      <input
-        v-model="currentClass.label"
-        style="left: 52px; top: 8px; width: 228px"
-        spellcheck="false"
-        placeholder="&lt;空&gt;"
-        title="建议不要超过14个全角字符."
-      />
+  <div v-if="dataList !== null" class="db-layout">
+    <!-- 数据类 -->
+    <section class="panel">
+      <div class="panel-head">{{ '数据类' }}</div>
+      <div class="field-row">
+        <label>{{ '名称' }}</label>
+        <input
+          v-model="currentClass.label"
+          class="field-input"
+          spellcheck="false"
+          placeholder="&lt;空&gt;"
+          title="建议不要超过14个全角字符."
+        />
+      </div>
       <SelectionList
         v-if="dataClassTemplate !== null && dataList !== null"
         name="data-class"
-        :styleList="{ left: '4px', top: '36px', width: classBoxW - 12 + 'px', height: classBoxH - 36 + 'px' }"
+        :styleList="{ position: 'static', flex: '1 1 0', minHeight: '0' }"
         :list="dataList"
         :max="maxClass"
         :active="currentClassIndex"
@@ -27,78 +30,59 @@
         @selectUp="onSelectUp"
         @selectDown="onSelectDown"
       />
-      <button
-        :style="{ left: '4px', top: classBoxH + 6 + 'px', width: '70px' }"
-        title="剪切（Ctrl + X）&#10;复制选中条目到剪贴板,同时清空选中条目."
-        @click="onCut(0, 'data-class')"
-      >
-        {{ '剪切' }}
-      </button>
-      <button
-        :style="{ left: '74px', top: classBoxH + 6 + 'px', width: '70px' }"
-        title="复制（Ctrl + C）&#10;复制选中条目到剪贴板."
-        @click="onCopy(0, 'data-class')"
-      >
-        {{ '复制' }}
-      </button>
-      <button
-        :style="{ left: '144px', top: classBoxH + 6 + 'px', width: '70px' }"
-        title="粘贴（Ctrl + V）&#10;在当前位置粘贴上一次复制或剪切的条目."
-        @click="onPaste(0, 'data-class')"
-      >
-        {{ '粘贴' }}
-      </button>
-      <button
-        :style="{ left: '214px', top: classBoxH + 6 + 'px', width: '70px' }"
-        title="清空（Ctrl + D）&#10;清空选中条目的内容."
-        @click="onClear(0, 'data-class')"
-      >
-        {{ '清空' }}
-      </button>
-      <button
-        :style="{ left: '144px', top: classBoxH + 28 + 'px', width: '70px' }"
-        title="插入（Insert）&#10;在选中项之后插入新的空项."
-        @click="onInsert(0, 'data-class')"
-      >
-        {{ '插入' }}
-      </button>
-      <button
-        :style="{ left: '214px', top: classBoxH + 28 + 'px', width: '70px' }"
-        title="删除（Delete）&#10;删除当前选中的项."
-        @click="onDel(0, 'data-class')"
-      >
-        {{ '删除' }}
-      </button>
-      <label :style="{ left: '8px', top: classBoxH + 52 + 'px' }">{{ '注释' }}</label>
-      <textarea
-        v-model="currentClass.note"
-        :style="{ left: '4px', top: classBoxH + 74 + 'px', width: classBoxW - 12 + 'px', height: '170px' }"
-        spellcheck="false"
-        placeholder="&lt;空&gt;"
-        title=""
-      ></textarea>
-    </Box>
-    <!-- 项列表 -->
-    <Box
-      v-if="currentMode === 0"
-      :x="classBoxW + 6 + 'px'"
-      :w="classBoxW + 'px'"
-      :h="classBoxH + 252 + 'px'"
-      label="数据项"
-    >
-      <label style="left: 8px; top: 14px">{{ '名称' }}</label>
-      <input
-        v-model="currentItem.label"
-        style="left: 52px; top: 8px; width: 228px"
-        spellcheck="false"
-        title="建议不要超过14个全角字符."
-        placeholder="&lt;空&gt;"
-        :disabled="currentClass.namingMode === 1"
-      />
+      <div class="actions">
+        <button title="剪切（Ctrl + X）&#10;复制选中条目到剪贴板,同时清空选中条目." @click="onCut(0, 'data-class')">
+          {{ '剪切' }}
+        </button>
+        <button title="复制（Ctrl + C）&#10;复制选中条目到剪贴板." @click="onCopy(0, 'data-class')">
+          {{ '复制' }}
+        </button>
+        <button title="粘贴（Ctrl + V）&#10;在当前位置粘贴上一次复制或剪切的条目." @click="onPaste(0, 'data-class')">
+          {{ '粘贴' }}
+        </button>
+        <button title="清空（Ctrl + D）&#10;清空选中条目的内容." @click="onClear(0, 'data-class')">
+          {{ '清空' }}
+        </button>
+        <button title="插入（Insert）&#10;在选中项之后插入新的空项." @click="onInsert(0, 'data-class')">
+          {{ '插入' }}
+        </button>
+        <button title="删除（Delete）&#10;删除当前选中的项." @click="onDel(0, 'data-class')">
+          {{ '删除' }}
+        </button>
+      </div>
+      <div class="note-block">
+        <label>{{ '注释' }}</label>
+        <textarea v-model="currentClass.note" spellcheck="false" placeholder="&lt;空&gt;" title=""></textarea>
+      </div>
+    </section>
+
+    <!-- 数据项 / 数据属性 -->
+    <section class="panel">
+      <div class="panel-head">{{ currentMode === 0 ? '数据项' : '数据属性' }}</div>
+      <div class="field-row">
+        <label>{{ '名称' }}</label>
+        <input
+          v-if="currentMode === 0"
+          v-model="currentItem.label"
+          class="field-input"
+          spellcheck="false"
+          placeholder="&lt;空&gt;"
+          title="建议不要超过14个全角字符."
+          :disabled="currentClass.namingMode === 1"
+        />
+        <input
+          v-else
+          v-model="currentAttr.label"
+          class="field-input"
+          spellcheck="false"
+          placeholder="&lt;空&gt;"
+          title="建议不要超过14个全角字符."
+        />
+      </div>
       <SelectionList
-        v-if="dataClassTemplate !== null && dataList !== null"
+        v-if="currentMode === 0"
         name="data-item"
-        :styleList="{ left: '4px', top: '36px', width: classBoxW - 12 + 'px', height: classBoxH - 36 + 'px' }"
+        :styleList="{ position: 'static', flex: '1 1 0', minHeight: '0' }"
         :list="currentClass.itemList"
         :max="maxItem"
         :active="currentItemIndex"
@@ -112,77 +96,10 @@
         @selectUp="onSelectUp"
         @selectDown="onSelectDown"
       />
-      <button
-        :style="{ left: '4px', top: classBoxH + 6 + 'px', width: '70px' }"
-        title="剪切（Ctrl + X）&#10;复制选中条目到剪贴板,同时清空选中条目."
-        @click="onCut(0, 'data-item')"
-      >
-        {{ '剪切' }}
-      </button>
-      <button
-        :style="{ left: '74px', top: classBoxH + 6 + 'px', width: '70px' }"
-        title="复制（Ctrl + C）&#10;复制选中条目到剪贴板."
-        @click="onCopy(0, 'data-item')"
-      >
-        {{ '复制' }}
-      </button>
-      <button
-        :style="{ left: '144px', top: classBoxH + 6 + 'px', width: '70px' }"
-        title="粘贴（Ctrl + V）&#10;在当前位置粘贴上一次复制或剪切的条目."
-        @click="onPaste(0, 'data-item')"
-      >
-        {{ '粘贴' }}
-      </button>
-      <button
-        :style="{ left: '214px', top: classBoxH + 6 + 'px', width: '70px' }"
-        title="清空（Ctrl + D）&#10;清空选中条目的内容."
-        @click="onClear(0, 'data-item')"
-      >
-        {{ '清空' }}
-      </button>
-      <button
-        :style="{ left: '144px', top: classBoxH + 28 + 'px', width: '70px' }"
-        title="插入（Insert）&#10;在选中项之后插入新的空项."
-        @click="onInsert(0, 'data-item')"
-      >
-        {{ '插入' }}
-      </button>
-      <button
-        :style="{ left: '214px', top: classBoxH + 28 + 'px', width: '70px' }"
-        title="删除（Delete）&#10;删除当前选中的项."
-        @click="onDel(0, 'data-item')"
-      >
-        {{ '删除' }}
-      </button>
-      <label :style="{ left: '8px', top: classBoxH + 52 + 'px' }">{{ '注释' }}</label>
-      <textarea
-        v-model="currentItem.note"
-        :style="{ left: '4px', top: classBoxH + 74 + 'px', width: classBoxW - 12 + 'px', height: '170px' }"
-        spellcheck="false"
-        placeholder="&lt;空&gt;"
-        title=""
-      ></textarea>
-    </Box>
-    <!-- 属性列表 -->
-    <Box
-      v-if="currentMode === 1"
-      :x="classBoxW + 6 + 'px'"
-      :w="classBoxW + 'px'"
-      :h="classBoxH + 252 + 'px'"
-      label="数据属性"
-    >
-      <label style="left: 8px; top: 14px">{{ '名称' }}</label>
-      <input
-        v-model="currentAttr.label"
-        style="left: 52px; top: 8px; width: 228px"
-        spellcheck="false"
-        placeholder="&lt;空&gt;"
-        title="建议不要超过14个全角字符."
-      />
       <SelectionList
-        v-if="dataClassTemplate !== null && dataList !== null"
+        v-else
         name="data-attr"
-        :styleList="{ left: '4px', top: '36px', width: classBoxW - 12 + 'px', height: classBoxH - 36 + 'px' }"
+        :styleList="{ position: 'static', flex: '1 1 0', minHeight: '0' }"
         :list="currentClass.attr"
         :max="maxAttr"
         :active="currentAttrIndex"
@@ -196,327 +113,287 @@
         @selectUp="onSelectUp"
         @selectDown="onSelectDown"
       />
-      <button
-        :style="{ left: '4px', top: classBoxH + 6 + 'px', width: '70px' }"
-        title="剪切（Ctrl + X）&#10;复制选中条目到剪贴板,同时清空选中条目."
-        @click="onCut(0, 'data-attr')"
-      >
-        {{ '剪切' }}
-      </button>
-      <button
-        :style="{ left: '74px', top: classBoxH + 6 + 'px', width: '70px' }"
-        title="复制（Ctrl + C）&#10;复制选中条目到剪贴板."
-        @click="onCopy(0, 'data-attr')"
-      >
-        {{ '复制' }}
-      </button>
-      <button
-        :style="{ left: '144px', top: classBoxH + 6 + 'px', width: '70px' }"
-        title="粘贴（Ctrl + V）&#10;在当前位置粘贴上一次复制或剪切的条目."
-        @click="onPaste(0, 'data-attr')"
-      >
-        {{ '粘贴' }}
-      </button>
-      <button
-        :style="{ left: '214px', top: classBoxH + 6 + 'px', width: '70px' }"
-        title="清空（Ctrl + D）&#10;清空选中条目的内容."
-        @click="onClear(0, 'data-attr')"
-      >
-        {{ '清空' }}
-      </button>
-      <button
-        :style="{ left: '144px', top: classBoxH + 28 + 'px', width: '70px' }"
-        title="插入（Insert）&#10;在选中项之后插入新的空项."
-        @click="onInsert(0, 'data-attr')"
-      >
-        {{ '插入' }}
-      </button>
-      <button
-        :style="{ left: '214px', top: classBoxH + 28 + 'px', width: '70px' }"
-        title="删除（Delete）&#10;删除当前选中的项."
-        @click="onDel(0, 'data-attr')"
-      >
-        {{ '删除' }}
-      </button>
-      <label :style="{ left: '8px', top: classBoxH + 52 + 'px' }">{{ '注释' }}</label>
-      <textarea
-        v-model="currentAttr.note"
-        :style="{ left: '4px', top: classBoxH + 74 + 'px', width: classBoxW - 12 + 'px', height: '170px' }"
-        spellcheck="false"
-        placeholder="&lt;空&gt;"
-        title=""
-      ></textarea>
-    </Box>
-    <!-- 工具 -->
-    <Box :x="2 * classBoxW + 10 + 'px'" :w="editBoxW + 'px'" h="56px" :label="dbLabel">
-      <div class="db-toolbar">
-        <div class="seg">
-          <button :class="{ active: currentMode === 0 }" @click="handleChangeToEditMode">{{ '编辑' }}</button>
-          <button :class="{ active: currentMode === 1 }" @click="handleChangeToDefineMode">{{ '定义' }}</button>
-        </div>
-        <template v-if="currentMode === 0">
-          <span class="toolbar-text">{{ '数据项命名' }}</span>
-          <select v-model="currentClass.namingMode" class="select-naming">
-            <option :value="0">{{ '手动设置' }}</option>
-            <option :value="1">{{ '参考类型' }}</option>
-          </select>
-          <select v-if="currentClass.namingMode === 1" v-model="currentClass.copyClass" class="select-copy">
-            <option v-for="(dataClass, index) in dataList" :value="index" :key="'edit-copy-itemName' + index">
-              {{ index + ' ' + dataClass.label }}
-            </option>
-          </select>
-        </template>
-        <span class="spacer"></span>
-        <button
-          class="ghost"
-          title="1.更新数据项名称,更改关联类型后,此类型数据项的名称输入框会锁定,需要点击此按钮重新创建名称.&#10;2.刷新引用的场景列表"
-          @click="handleRefresh"
-        >
-          {{ '更新数据' }}
+      <div class="actions">
+        <button title="剪切（Ctrl + X）&#10;复制选中条目到剪贴板,同时清空选中条目." @click="onCut(0, listName)">
+          {{ '剪切' }}
         </button>
-        <button
-          class="primary"
-          title="暂存当前编辑的数据库。&#10;在全局保存之前，关闭项目或退出此数据库的编辑，本次更改无效."
-          @click="saveData"
-        >
-          {{ '暂存' }}
+        <button title="复制（Ctrl + C）&#10;复制选中条目到剪贴板." @click="onCopy(0, listName)">
+          {{ '复制' }}
+        </button>
+        <button title="粘贴（Ctrl + V）&#10;在当前位置粘贴上一次复制或剪切的条目." @click="onPaste(0, listName)">
+          {{ '粘贴' }}
+        </button>
+        <button title="清空（Ctrl + D）&#10;清空选中条目的内容." @click="onClear(0, listName)">
+          {{ '清空' }}
+        </button>
+        <button title="插入（Insert）&#10;在选中项之后插入新的空项." @click="onInsert(0, listName)">
+          {{ '插入' }}
+        </button>
+        <button title="删除（Delete）&#10;删除当前选中的项." @click="onDel(0, listName)">
+          {{ '删除' }}
         </button>
       </div>
-    </Box>
-    <!-- 数据编辑 -->
-    <Box v-if="currentMode === 0" :x="2 * classBoxW + 10 + 'px'" y="60px" :w="editBoxW + 'px'" :h="classBoxH + 192 + 'px'">
-      <div :style="{ width: editBoxW + 'px', height: classBoxH + 190 + 'px', overflow: 'auto', margin: '2px 0px' }">
-        <div
-          v-for="attr in visibleAttrs"
-          :key="'edit-attr-' + attr.id"
-          :style="{
-            width: 600 + 'px',
-            height: 32 + 'px',
-            display: 'flex',
-            alignItems: 'center',
-          }"
-        >
-          <label
-            style="position: relative; margin: 0 8px; width: 240px; text-align: right; white-space: nowrap"
-            :title="attr.id + ' ' + attr.label + '\n' + attr.note"
-          >
-            {{ attr.label }}
-          </label>
-          <!-- 数值 -->
-          <input
-            v-if="attr.type === 1"
-            v-model="currentItem.value[attr.id]"
-            style="position: relative; text-align: center; width: 100px"
-            type="number"
-            @mousewheel="handleInputNumberWheel"
-            @change="handleChangeInputNumber"
-          />
-          <!-- 字符串 -->
-          <textarea
-            v-if="attr.type === 2"
-            v-model="currentItem.value[attr.id]"
-            style="position: relative; text-align: left; width: 284px; height: 30px; padding: 0 8px; line-height: 28px"
-            rows="1"
-            spellcheck="false"
-            @focus="handelFocusTextarea"
-            @blur="handelBlurEditTextarea"
-          >
-          </textarea>
-          <!-- 开关 -->
-          <input
-            v-if="attr.type === 3"
-            :name="attr.label"
-            v-model="currentItem.value[attr.id]"
-            style="position: relative; width: 18px; height: 18px; top: 3px"
-            type="checkbox"
-          />
-          <!-- 资源选择 -->
-          <input
-            v-if="attr.type === 4"
-            v-model="currentItem.value[attr.id]"
-            style="position: relative; text-align: left; width: 284px"
-            type="text"
-            spellcheck="false"
-            :title="currentItem.value[attr.id]"
-          />
+      <div class="note-block">
+        <label>{{ '注释' }}</label>
+        <textarea
+          v-if="currentMode === 0"
+          v-model="currentItem.note"
+          spellcheck="false"
+          placeholder="&lt;空&gt;"
+          title=""
+        ></textarea>
+        <textarea
+          v-else
+          v-model="currentAttr.note"
+          spellcheck="false"
+          placeholder="&lt;空&gt;"
+          title=""
+        ></textarea>
+      </div>
+    </section>
+
+    <div class="editor-col">
+      <!-- 工具 -->
+      <section class="panel toolbar-panel">
+        <div class="db-toolbar">
+          <div class="seg">
+            <button :class="{ active: currentMode === 0 }" @click="handleChangeToEditMode">{{ '编辑' }}</button>
+            <button :class="{ active: currentMode === 1 }" @click="handleChangeToDefineMode">{{ '定义' }}</button>
+          </div>
+          <template v-if="currentMode === 0">
+            <span class="toolbar-text">{{ '数据项命名' }}</span>
+            <select v-model="currentClass.namingMode" class="select-naming">
+              <option :value="0">{{ '手动设置' }}</option>
+              <option :value="1">{{ '参考类型' }}</option>
+            </select>
+            <select v-if="currentClass.namingMode === 1" v-model="currentClass.copyClass" class="select-copy">
+              <option v-for="(dataClass, index) in dataList" :value="index" :key="'edit-copy-itemName' + index">
+                {{ index + ' ' + dataClass.label }}
+              </option>
+            </select>
+          </template>
+          <span class="spacer"></span>
           <button
-            v-if="attr.type === 4"
-            style="position: relative; width: 34px; height: 23px; top: -2px"
-            @click="handleSelectAssets(attr)"
+            class="ghost"
+            title="1.更新数据项名称,更改关联类型后,此类型数据项的名称输入框会锁定,需要点击此按钮重新创建名称.&#10;2.刷新引用的场景列表"
+            @click="handleRefresh"
           >
-            {{ '选择' }}
+            {{ '更新数据' }}
           </button>
-          <!-- 数据项选择 -->
-          <select
-            v-if="attr.type === 5"
-            v-model="currentItem.value[attr.id]"
-            style="position: relative; text-align: left; width: 160px"
+          <button
+            class="primary"
+            title="暂存当前编辑的数据库。&#10;在全局保存之前，关闭项目或退出此数据库的编辑，本次更改无效."
+            @click="saveData"
           >
-            <option v-for="(item, index2) in getQuoteItemList(attr)" :key="'edit-quote-item' + index2" :value="index2">
-              {{ index2 + ' ' + item.label }}
-            </option>
-          </select>
-          <!-- 场景选择 -->
-          <select
-            v-if="attr.type === 7"
-            v-model="currentItem.value[attr.id]"
-            style="position: relative; text-align: left; width: 160px"
-          >
-            <option v-for="(item, index2) in sceneList" :key="'edit-scene' + index2" :value="index2">
-              {{ index2 + ' ' + item.name }}
-            </option>
-          </select>
-          <!-- 自定义选项 -->
-          <select
-            v-if="attr.type === 6"
-            v-model="currentItem.value[attr.id]"
-            style="position: relative; text-align: left; width: 160px"
-          >
-            <option v-for="(option, index2) in attr.options" :key="'edit-custom-option' + index2" :value="index2">
-              {{ index2 + ' ' + option }}
-            </option>
-          </select>
+            {{ '暂存' }}
+          </button>
         </div>
-      </div>
-    </Box>
-    <!-- 属性定义 -->
-    <Box v-if="currentMode === 1" :x="2 * classBoxW + 10 + 'px'" y="60px" :w="editBoxW + 'px'" :h="classBoxH + 192 + 'px'">
-      <label style="left: 10px; top: 16px; width: 160px; text-align: right">{{ '属性类型' }}</label>
-      <select v-model="currentAttr.type" style="left: 180px; top: 10px; width: 150px" @change="handleChangeAttrType">
-        <option :value="0">{{ 'N/A' }}</option>
-        <option :value="1">{{ '数值' }}</option>
-        <option :value="2">{{ '字符串' }}</option>
-        <option :value="3">{{ '开关' }}</option>
-        <option :value="4">{{ '资源路径' }}</option>
-        <option :value="5">{{ '数据项选择' }}</option>
-        <option :value="6">{{ '自定义选项' }}</option>
-        <option :value="7">{{ '场景选择' }}</option>
-      </select>
-      <!-- 数值 -->
-      <label v-show="currentAttr.type === 1" style="left: 10px; top: 46px; width: 160px; text-align: right">
-        {{ '初始数值' }}
-      </label>
-      <input
-        v-show="currentAttr.type === 1"
-        v-model="currentAttr.defaultValue"
-        style="left: 180px; top: 40px; width: 100px"
-        type="number"
-        @mousewheel="handleInputNumberWheel"
-        @change="handleChangeInputNumber"
-      />
-      <!-- 字符串 -->
-      <label v-show="currentAttr.type === 2" style="left: 10px; top: 46px; width: 160px; text-align: right">
-        {{ '初始内容' }}
-      </label>
-      <textarea
-        v-show="currentAttr.type === 2"
-        v-model="currentAttr.defaultValue"
-        style="left: 180px; top: 40px; width: 284px; height: 150px"
-        spellcheck="false"
-        @focus="handelFocusTextarea"
-        @blur="handelBlurDefineTextarea"
-      ></textarea>
-      <!-- 开关 -->
-      <label v-show="currentAttr.type === 3" style="left: 10px; top: 46px; width: 160px; text-align: right">
-        {{ '初始状态' }}
-      </label>
-      <input
-        v-show="currentAttr.type === 3"
-        :name="currentAttr.label"
-        v-model="currentAttr.defaultValue"
-        style="left: 180px; top: 44px; width: 18px; height: 18px"
-        type="checkbox"
-      />
-      <!-- 资源路径 -->
-      <label v-show="currentAttr.type === 4" style="left: 10px; top: 46px; width: 284px; text-align: right">
-        {{ '默认选择目录' }}
-      </label>
-      <input
-        v-show="currentAttr.type === 4"
-        v-model="currentAttr.constraintDir"
-        style="left: 180px; top: 40px; width: 284px; text-align: left"
-        type="text"
-        spellcheck="false"
-        title="必须是Assets下的有效相对路径,否则打开Assets目录.&#10;(例: /Audio/BGM/,以‘/’分隔不同层级的目录)"
-      />
-      <button v-show="currentAttr.type === 4" style="left: 468px; width: 34px; height: 23px; top: 40px" @click="handleSelectDir">
-        {{ '选择' }}
-      </button>
-      <!-- 选择数据项 -->
-      <label v-show="currentAttr.type === 5" style="left: 10px; top: 46px; width: 160px; text-align: right">
-        {{ '指定数据类' }}
-      </label>
-      <select v-show="currentAttr.type === 5" v-model="currentAttr.quoteClass" style="left: 180px; top: 40px; width: 150px">
-        <option v-for="item in dataList" :key="'define-quote-class' + item.id" :value="item.id">
-          {{ item.id + ' ' + item.label }}
-        </option>
-      </select>
-      <!-- 自定义选项 -->
-      <label v-show="currentAttr.type === 6" style="left: 10px; top: 46px; width: 160px; text-align: right">
-        {{ '选项名称' }}
-      </label>
-      <input
-        v-show="currentAttr.type === 6"
-        v-model="currentDefineOpt"
-        style="left: 180px; top: 40px; width: 146px"
-        spellcheck="false"
-        placeholder="默认为选项0"
-      />
-      <label v-show="currentAttr.type === 6" style="left: 10px; top: 76px; width: 160px; text-align: right">
-        {{ '选项列表' }}
-      </label>
-      <SelectionList
-        v-show="currentAttr.type === 6"
-        name="data-attr-option"
-        :styleList="{ left: '180px', top: '70px', width: '146px', height: '132px' }"
-        :list="currentAttr.options"
-        :active="currentDefineOptIndex"
-        :max="maxAttrOption"
-        @onclick="onClick"
-        @cut="onCut"
-        @copy="onCopy"
-        @paste="onPaste"
-        @clear="onClear"
-        @del="onDel"
-        @insert="onInsert"
-        @selectUp="onSelectUp"
-        @selectDown="onSelectDown"
-      />
-      <label v-show="currentAttr.type === 6" style="left: 10px; top: 218px; width: 160px; text-align: right">
-        {{ '选项操作' }}
-      </label>
-      <button
-        v-show="currentAttr.type === 6"
-        style="left: 182px; top: 214px; width: 70px"
-        :disabled="currentAttr.options.length === maxAttrOption"
-        title="插入（Insert）&#10;在选中项之后插入新的空项."
-        @click="onInsert(0, 'data-attr-option')"
-      >
-        {{ '插入' }}
-      </button>
-      <button
-        v-show="currentAttr.type === 6"
-        style="left: 258px; top: 214px; width: 70px"
-        :disabled="currentAttr.options.length === 0"
-        title="删除（Delete）&#10;删除当前选中的项."
-        @click="onDel(0, 'data-attr-option')"
-      >
-        {{ '删除' }}
-      </button>
-    </Box>
+      </section>
+
+      <!-- 数据编辑 -->
+      <section v-if="currentMode === 0" class="panel editor-panel">
+        <div class="panel-head">{{ dbLabel }}</div>
+        <div class="editor-body">
+          <div v-for="attr in visibleAttrs" :key="'edit-attr-' + attr.id" class="attr-row">
+            <label :title="attr.id + ' ' + attr.label + '\n' + attr.note">{{ attr.label }}</label>
+            <div class="attr-value">
+              <!-- 数值 -->
+              <input
+                v-if="attr.type === 1"
+                v-model="currentItem.value[attr.id]"
+                class="w-160"
+                type="number"
+                @mousewheel="handleInputNumberWheel"
+                @change="handleChangeInputNumber"
+              />
+              <!-- 字符串 -->
+              <textarea
+                v-if="attr.type === 2"
+                v-model="currentItem.value[attr.id]"
+                class="w-460 h-30 single-line"
+                spellcheck="false"
+                @focus="handelFocusTextarea"
+                @blur="handelBlurEditTextarea"
+              ></textarea>
+              <!-- 开关 -->
+              <input
+                v-if="attr.type === 3"
+                :name="attr.label"
+                v-model="currentItem.value[attr.id]"
+                class="checkbox"
+                type="checkbox"
+              />
+              <!-- 资源选择 -->
+              <template v-if="attr.type === 4">
+                <input
+                  v-model="currentItem.value[attr.id]"
+                  class="grow"
+                  type="text"
+                  spellcheck="false"
+                  :title="currentItem.value[attr.id]"
+                />
+                <button class="compact" @click="handleSelectAssets(attr)">{{ '选择' }}</button>
+              </template>
+              <!-- 数据项选择 -->
+              <select v-if="attr.type === 5" v-model="currentItem.value[attr.id]" class="w-260">
+                <option v-for="(item, index2) in getQuoteItemList(attr)" :key="'edit-quote-item' + index2" :value="index2">
+                  {{ index2 + ' ' + item.label }}
+                </option>
+              </select>
+              <!-- 自定义选项 -->
+              <select v-if="attr.type === 6" v-model="currentItem.value[attr.id]" class="w-260">
+                <option v-for="(option, index2) in attr.options" :key="'edit-custom-option' + index2" :value="index2">
+                  {{ index2 + ' ' + option }}
+                </option>
+              </select>
+              <!-- 场景选择 -->
+              <select v-if="attr.type === 7" v-model="currentItem.value[attr.id]" class="w-260">
+                <option v-for="(item, index2) in sceneList" :key="'edit-scene' + index2" :value="index2">
+                  {{ index2 + ' ' + item.name }}
+                </option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 属性定义 -->
+      <section v-else class="panel editor-panel">
+        <div class="panel-head">{{ dbLabel }}</div>
+        <div class="editor-body">
+          <div class="attr-row">
+            <label>{{ '属性类型' }}</label>
+            <div class="attr-value">
+              <select v-model="currentAttr.type" class="w-260" @change="handleChangeAttrType">
+                <option :value="0">{{ 'N/A' }}</option>
+                <option :value="1">{{ '数值' }}</option>
+                <option :value="2">{{ '字符串' }}</option>
+                <option :value="3">{{ '开关' }}</option>
+                <option :value="4">{{ '资源路径' }}</option>
+                <option :value="5">{{ '数据项选择' }}</option>
+                <option :value="6">{{ '自定义选项' }}</option>
+                <option :value="7">{{ '场景选择' }}</option>
+              </select>
+            </div>
+          </div>
+          <!-- 数值 -->
+          <div v-show="currentAttr.type === 1" class="attr-row">
+            <label>{{ '初始数值' }}</label>
+            <div class="attr-value">
+              <input
+                v-model="currentAttr.defaultValue"
+                class="w-160"
+                type="number"
+                @mousewheel="handleInputNumberWheel"
+                @change="handleChangeInputNumber"
+              />
+            </div>
+          </div>
+          <!-- 字符串 -->
+          <div v-show="currentAttr.type === 2" class="attr-row">
+            <label>{{ '初始内容' }}</label>
+            <div class="attr-value">
+              <textarea
+                v-model="currentAttr.defaultValue"
+                class="w-460 h-150"
+                spellcheck="false"
+                @focus="handelFocusTextarea"
+                @blur="handelBlurDefineTextarea"
+              ></textarea>
+            </div>
+          </div>
+          <!-- 开关 -->
+          <div v-show="currentAttr.type === 3" class="attr-row">
+            <label>{{ '初始状态' }}</label>
+            <div class="attr-value">
+              <input :name="currentAttr.label" v-model="currentAttr.defaultValue" class="checkbox" type="checkbox" />
+            </div>
+          </div>
+          <!-- 资源路径 -->
+          <div v-show="currentAttr.type === 4" class="attr-row">
+            <label>{{ '默认选择目录' }}</label>
+            <div class="attr-value">
+              <input
+                v-model="currentAttr.constraintDir"
+                class="grow"
+                type="text"
+                spellcheck="false"
+                title="必须是Assets下的有效相对路径,否则打开Assets目录.&#10;(例: /Audio/BGM/,以‘/’分隔不同层级的目录)"
+              />
+              <button class="compact" @click="handleSelectDir">{{ '选择' }}</button>
+            </div>
+          </div>
+          <!-- 选择数据项 -->
+          <div v-show="currentAttr.type === 5" class="attr-row">
+            <label>{{ '指定数据类' }}</label>
+            <div class="attr-value">
+              <select v-model="currentAttr.quoteClass" class="w-260">
+                <option v-for="item in dataList" :key="'define-quote-class' + item.id" :value="item.id">
+                  {{ item.id + ' ' + item.label }}
+                </option>
+              </select>
+            </div>
+          </div>
+          <!-- 自定义选项 -->
+          <div v-show="currentAttr.type === 6" class="attr-row">
+            <label>{{ '选项名称' }}</label>
+            <div class="attr-value">
+              <input v-model="currentDefineOpt" class="w-260" spellcheck="false" placeholder="默认为选项0" />
+            </div>
+          </div>
+          <div v-show="currentAttr.type === 6" class="attr-row option-row">
+            <label>{{ '选项列表' }}</label>
+            <div class="attr-value option-block">
+              <SelectionList
+                name="data-attr-option"
+                :styleList="{ position: 'static', width: '260px', height: '150px' }"
+                :list="currentAttr.options"
+                :active="currentDefineOptIndex"
+                :max="maxAttrOption"
+                @onclick="onClick"
+                @cut="onCut"
+                @copy="onCopy"
+                @paste="onPaste"
+                @clear="onClear"
+                @del="onDel"
+                @insert="onInsert"
+                @selectUp="onSelectUp"
+                @selectDown="onSelectDown"
+              />
+              <div class="actions inline-2">
+                <button
+                  :disabled="currentAttr.options.length === maxAttrOption"
+                  title="插入（Insert）&#10;在选中项之后插入新的空项."
+                  @click="onInsert(0, 'data-attr-option')"
+                >
+                  {{ '插入' }}
+                </button>
+                <button
+                  :disabled="currentAttr.options.length === 0"
+                  title="删除（Delete）&#10;删除当前选中的项."
+                  @click="onDel(0, 'data-attr-option')"
+                >
+                  {{ '删除' }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
   </div>
 </template>
+
 
 <script>
 const { ipcRenderer } = window.require('electron')
 const path = window.require('path')
 import settings from '@/settings'
-import Box from '@/components/Box.vue'
 import SelectionList from '@/components/SelectionList.vue'
 
 export default {
   name: 'Database',
-  components: { Box, SelectionList },
+  components: { SelectionList },
   props: {
     currentDB: {
       type: String,
@@ -586,14 +463,8 @@ export default {
     currentDefineOpt() {
       return this.dataList[this.currentClassIndex].attr[this.currentAttrIndex].options[this.currentDefineOptIndex]
     },
-    classBoxH() {
-      return this.innerH - 288
-    },
-    classBoxW() {
-      return 288
-    },
-    editBoxW() {
-      return this.innerW - 590
+    listName() {
+      return this.currentMode === 0 ? 'data-item' : 'data-attr'
     },
   },
   mounted() {
@@ -1060,18 +931,212 @@ export default {
 </script>
 
 <style scoped>
+.db-layout {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 288px 288px minmax(440px, 1fr);
+  gap: 10px;
+  padding: 10px;
+  min-height: 0;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  padding: 12px;
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
+  overflow: hidden;
+}
+
+.panel-head {
+  flex: 0 0 auto;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.field-row {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.field-row label {
+  position: static;
+  width: 36px;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.field-input {
+  position: static;
+  flex: 1;
+  min-width: 0;
+}
+
+.actions {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.actions button {
+  position: static;
+  height: 26px;
+  padding: 0;
+  font-size: 13px;
+}
+
+.inline-2 {
+  grid-template-columns: repeat(2, 100px);
+}
+
+.note-block {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.note-block label {
+  position: static;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.note-block textarea {
+  position: static;
+  width: 100%;
+  height: 110px;
+}
+
+.editor-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+
+.toolbar-panel {
+  flex: 0 0 auto;
+  padding: 8px 12px;
+}
+
+.editor-panel {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.editor-body {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-right: 4px;
+}
+
+.attr-row {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  min-height: 30px;
+}
+
+.attr-row > label {
+  position: static;
+  padding-top: 6px;
+  text-align: right;
+  color: var(--text-muted);
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.attr-value {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.attr-value input,
+.attr-value select,
+.attr-value textarea,
+.attr-value button {
+  position: static;
+}
+
+.w-160 {
+  width: 160px;
+}
+
+.w-260 {
+  width: 260px;
+}
+
+.w-460 {
+  width: 460px;
+  max-width: 100%;
+}
+
+.grow {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.h-30 {
+  height: 30px;
+}
+
+.h-150 {
+  height: 150px;
+}
+
+.single-line {
+  padding: 0 8px;
+  line-height: 28px;
+}
+
+.checkbox {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+
+.compact {
+  width: 64px;
+  height: 26px;
+}
+
+.option-block {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
 .db-toolbar {
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 100%;
-  padding: 0 12px;
+  min-height: 32px;
 }
 
 .db-toolbar button {
   position: static;
-  height: 30px;
-  padding: 0 16px;
+  height: 28px;
+  padding: 0 14px;
 }
 
 .seg {
@@ -1084,8 +1149,8 @@ export default {
 }
 
 .seg button {
-  height: 24px;
-  padding: 0 14px;
+  height: 22px;
+  padding: 0 12px;
   border: 0;
   background: transparent;
   color: var(--text-muted);

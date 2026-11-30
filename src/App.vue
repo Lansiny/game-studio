@@ -1,7 +1,24 @@
 <template>
   <div id="app" class="app-shell">
     <header class="app-toolbar">
-      <div class="brand">Game Studio</div>
+      <div class="group">
+        <button class="icon-btn" title="新建项目" @click="newProject">
+          <Icon name="file-plus" />
+        </button>
+        <button class="icon-btn" title="打开项目（Ctrl+O）" @click="openProject">
+          <Icon name="folder" />
+        </button>
+        <button
+          class="icon-btn"
+          :class="{ accent: isDirty }"
+          title="全部保存（Ctrl+S）"
+          :disabled="!isOpened"
+          @click="saveAll"
+        >
+          <Icon name="save" />
+        </button>
+      </div>
+      <span class="divider"></span>
       <nav class="tabs">
         <button
           v-for="tab in tabs"
@@ -9,9 +26,10 @@
           class="tab"
           :class="{ active: currentWindow === tab.handle }"
           :disabled="!isOpened"
+          :title="tab.label"
           @click="go(tab.handle)"
         >
-          {{ tab.label }}
+          <Icon :name="tab.icon" />
         </button>
       </nav>
       <span v-if="isOpened && isDirty" class="dirty-badge">未保存</span>
@@ -41,26 +59,27 @@ import Database from '@/views/Database.vue'
 import CommonEvent from '@/views/CommonEvent.vue'
 import Tileset from '@/views/Tileset.vue'
 import About from '@/views/About.vue'
+import Icon from '@/components/Icon.vue'
 
 const { ipcRenderer } = window.require('electron')
 
-const TOOLBAR_HEIGHT = 48
+const TOOLBAR_HEIGHT = 38
 
 export default {
   name: 'App',
-  components: { Scene, Database, CommonEvent, Tileset, About },
+  components: { Scene, Database, CommonEvent, Tileset, About, Icon },
   data() {
     return {
       innerH: 0,
       innerW: 0,
       currentWindow: 'toAbout',
       tabs: [
-        { handle: 'toScene', label: '场景编辑器' },
-        { handle: 'toGameDB', label: '游戏数据库' },
-        { handle: 'toStoreDB', label: '储存数据库' },
-        { handle: 'toSystemDB', label: '系统数据库' },
-        { handle: 'toCommonEvent', label: '公共事件编辑器' },
-        { handle: 'toTileset', label: '地图元件编辑器' },
+        { handle: 'toScene', label: '场景编辑器', icon: 'map' },
+        { handle: 'toGameDB', label: '游戏数据库', icon: 'database' },
+        { handle: 'toStoreDB', label: '储存数据库', icon: 'archive' },
+        { handle: 'toSystemDB', label: '系统数据库', icon: 'list' },
+        { handle: 'toCommonEvent', label: '公共事件编辑器', icon: 'zap' },
+        { handle: 'toTileset', label: '地图元件编辑器', icon: 'grid' },
       ],
     }
   },
@@ -133,6 +152,40 @@ export default {
         noLink: true,
       })
     },
+    async openProject() {
+      if (!(await this.confirmDiscard())) {
+        return
+      }
+      if (await this.$store.dispatch('openProject')) {
+        this.enterEditor()
+      }
+    },
+    async newProject() {
+      if (!(await this.confirmDiscard())) {
+        return
+      }
+      const picked = await ipcRenderer.invoke('dialog:open', {
+        title: '新建项目：选择一个空目录',
+        properties: ['openDirectory', 'createDirectory'],
+      })
+      if (!picked || !picked.length) {
+        return
+      }
+      const result = await this.$store.dispatch('createProject', picked[0])
+      if (!result.ok) {
+        this.showMessage(result.message)
+        return
+      }
+      this.enterEditor()
+    },
+    async closeProject() {
+      if (!(await this.confirmDiscard())) {
+        return
+      }
+      this.$store.commit('closeProject')
+      this.currentWindow = 'toAbout'
+      ipcRenderer.send('menu-state', false)
+    },
     saveAll() {
       if (!this.isOpened) {
         return
@@ -149,35 +202,13 @@ export default {
         this.showMessage('保存失败：' + err)
       }
     },
-    async newProject() {
-      const picked = await ipcRenderer.invoke('dialog:open', {
-        title: '新建项目：选择一个空目录',
-        properties: ['openDirectory', 'createDirectory'],
-      })
-      if (!picked || !picked.length) {
-        return
-      }
-      const result = await this.$store.dispatch('createProject', picked[0])
-      if (!result.ok) {
-        this.showMessage(result.message)
-        return
-      }
-      this.enterEditor()
-    },
     async onMenuAction(event, handle) {
       if (handle === 'openProject') {
-        if (!(await this.confirmDiscard())) return
-        if (await this.$store.dispatch('openProject')) {
-          this.enterEditor()
-        }
+        await this.openProject()
       } else if (handle === 'newProject') {
-        if (!(await this.confirmDiscard())) return
         await this.newProject()
       } else if (handle === 'closeProject') {
-        if (!(await this.confirmDiscard())) return
-        this.$store.commit('closeProject')
-        this.currentWindow = 'toAbout'
-        ipcRenderer.send('menu-state', false)
+        await this.closeProject()
       } else if (handle === 'saveAll') {
         this.saveAll()
       } else if (handle.startsWith('to')) {
@@ -201,56 +232,72 @@ export default {
 }
 
 .app-toolbar {
-  flex: 0 0 48px;
-  height: 48px;
+  flex: 0 0 38px;
+  height: 38px;
   display: flex;
   align-items: center;
-  gap: 22px;
-  padding: 0 16px;
+  gap: 6px;
+  padding: 0 8px;
   border-bottom: 1px solid var(--border);
   background: var(--bg-1);
   user-select: none;
 }
 
-.brand {
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: var(--text-muted);
-}
-
+.group,
 .tabs {
   display: flex;
-  gap: 4px;
+  gap: 2px;
 }
 
+.divider {
+  width: 1px;
+  height: 18px;
+  margin: 0 4px;
+  background: var(--border);
+}
+
+.icon-btn,
 .tab {
   position: static;
-  height: 32px;
-  padding: 0 14px;
-  font-size: 15px;
+  width: 30px;
+  height: 26px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background: transparent;
   border: 1px solid transparent;
-  border-radius: var(--radius-md);
+  border-radius: 6px;
   color: var(--text-muted);
 }
 
+.icon-btn:hover:not(:disabled),
 .tab:hover:not(:disabled) {
   background: var(--bg-3);
   border-color: transparent;
   color: var(--text);
 }
 
+.icon-btn:active,
+.tab:active {
+  background: var(--bg-4);
+  border-color: transparent;
+}
+
+.icon-btn.accent {
+  color: var(--accent-hover);
+}
+
 .tab.active {
   background: var(--accent-soft);
   border-color: rgba(79, 140, 255, 0.35);
-  color: var(--text);
+  color: var(--accent-hover);
 }
 
+.icon-btn:disabled,
 .tab:disabled {
+  opacity: 0.35;
   background: transparent;
-  border-color: transparent;
-  opacity: 0.45;
 }
 
 .dirty-badge {

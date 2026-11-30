@@ -44,7 +44,7 @@ src/
     Tileset.vue          地图元件编辑器（占位）
     About.vue            关于（占位）
   components/
-    Box.vue              带标题的绝对定位面板
+    Icon.vue             内联 SVG 图标（工具栏 / 按钮用）
     SelectionList.vue    列表控件（选择 / 剪贴板 / 键盘导航）
   store/index.ts         打开 / 新建 / 保存 / 关闭项目与全部文件读写（TypeScript）
   style/                 reset.css + style.css（CSS 变量）
@@ -74,9 +74,12 @@ state.data = { scene, gameDB, storeDB, systemDB, commonEvent, tileset, systemCon
 
 ## 界面外壳
 
-- 顶部工具栏在 `App.vue`（`.app-toolbar`，高 48px），与原生菜单并存：6 个互斥按钮直接改 `currentWindow`，项目没打开时整组禁用；效果和菜单「窗口」里的对应项一样。
-- 视图可用高度 = `window.innerHeight - 48`（`App.vue.handleResize`），各视图的 `innerH` 都用这个值。
+- 顶部工具栏在 `App.vue`（`.app-toolbar`，高 38px），与原生菜单并存：
+  - 左侧图标按钮：新建项目 / 打开项目 / 全部保存（保存按钮在项目未打开时禁用，有未保存改动时图标高亮）；
+  - 分隔线右侧是 6 个互斥的编辑器图标按钮，直接改 `currentWindow`，项目没打开时整组禁用；效果和菜单「窗口」里的对应项一样。
+- 视图可用高度 = `window.innerHeight - 38`（`App.vue.handleResize`），各视图的 `innerH` 都用这个值。
 - 深色主题：`src/style/style.css` 的 `:root` 定义 `--bg-*` / `--text-*` / `--accent` 等 token，控件、面板、列表统一引用；`background.ts` 里的 `nativeTheme.themeSource = 'dark'` 让原生菜单、系统对话框、滚动条一起变深。
+- 编辑器页的布局是 CSS grid 三栏卡片（`.db-layout` / `.scene-layout`），面板叫 `.panel`，不再用绝对定位拼坐标。
 
 ## 视图切换
 

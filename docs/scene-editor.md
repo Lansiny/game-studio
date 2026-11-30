@@ -5,13 +5,16 @@
 ## 结构
 
 ```
-Box「场景目录」(宽 250px)
-  ├─ SelectionList      场景列表（label 取 name）
-  ├─ 名称 input
-  └─ 宽 / 高 input（number，1~200，滚轮步进 + 失焦 clamp）
-Box「场景设计」(宽 innerW - 260)
-  ├─ canvas.map         只设了尺寸和棋盘格背景图，未 drawImage
-  └─ div 网格覆盖层     每个 tileList 元素一个 div，点击记录 currentCellIndex
+.scene-layout（grid：280px + 自适应）
+  ├─ 场景目录面板
+  │    ├─ SelectionList      场景列表（flex 撑满）
+  │    ├─ 名称 input
+  │    ├─ 宽（格）input
+  │    └─ 高（格）input
+  └─ 场景设计面板
+       └─ .boundary 滚动容器
+            ├─ canvas.map         只设了尺寸和棋盘格背景图，未 drawImage
+            └─ div 网格覆盖层     每个 tileList 元素一个 div，点击记录 currentCellIndex
 ```
 
 - `cellSize` 在 `data` 里声明为 32，`mounted` 里改成 48（目前只有 48 这一路生效）。

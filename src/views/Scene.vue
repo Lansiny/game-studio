@@ -1,9 +1,10 @@
 <template>
-  <div v-if="scene !== null">
-    <Box x="2px" w="250px" :h="this.innerH - 36 + 'px'" label="场景目录">
+  <div v-if="scene !== null" class="scene-layout">
+    <section class="panel">
+      <div class="panel-head">{{ '场景目录' }}</div>
       <SelectionList
         name="data-class"
-        :styleList="{ left: '3px', top: '8px', width: '242px', height: listHeight + 'px' }"
+        :styleList="{ position: 'static', flex: '1 1 0', minHeight: '0' }"
         :list="scene"
         label="name"
         :max="maxScene"
@@ -15,39 +16,46 @@
         @selectUp="onSelectUpScene"
         @selectDown="onSelectDownScene"
       />
-      <label :style="{ left: '4px', top: listHeight + 20 + 'px' }">{{ '名称' }}</label>
-      <input
-        v-model="currentScene.name"
-        :style="{ left: '36px', top: listHeight + 14 + 'px', width: 204 + 'px' }"
-        spellcheck="false"
-        placeholder="&lt;请输入地图名称&gt;"
-        title="建议不要超过14个全角字符."
-      />
-      <label :style="{ left: '18px', top: listHeight + 46 + 'px' }">{{ '宽（格）' }}</label>
-      <input
-        v-model="currentScene.width"
-        :style="{ left: '74px', top: listHeight + 40 + 'px', width: '50px' }"
-        type="number"
-        :min="1"
-        :max="maxSize"
-        @mousewheel="handleInputNumberWheel"
-        @change="handleChangeInputNumber"
-      />
-      <label :style="{ left: '134px', top: listHeight + 46 + 'px' }">{{ '高（格）' }}</label>
-      <input
-        v-model="currentScene.height"
-        :style="{ left: '190px', top: listHeight + 40 + 'px', width: '50px' }"
-        type="number"
-        :min="1"
-        :max="maxSize"
-        @mousewheel="handleInputNumberWheel"
-        @change="handleChangeInputNumber"
-      />
-    </Box>
-    <Box x="256px" :w="designerW + 'px'" :h="this.innerH - 36 + 'px'" label="场景设计">
-      <!-- 工具栏 -->
+      <div class="field-row">
+        <label>{{ '名称' }}</label>
+        <input
+          v-model="currentScene.name"
+          class="field-input"
+          spellcheck="false"
+          placeholder="&lt;请输入地图名称&gt;"
+          title="建议不要超过14个全角字符."
+        />
+      </div>
+      <div class="field-row">
+        <label class="w-70">{{ '宽（格）' }}</label>
+        <input
+          v-model="currentScene.width"
+          class="num-input"
+          type="number"
+          :min="1"
+          :max="maxSize"
+          @mousewheel="handleInputNumberWheel"
+          @change="handleChangeInputNumber"
+        />
+      </div>
+      <div class="field-row">
+        <label class="w-70">{{ '高（格）' }}</label>
+        <input
+          v-model="currentScene.height"
+          class="num-input"
+          type="number"
+          :min="1"
+          :max="maxSize"
+          @mousewheel="handleInputNumberWheel"
+          @change="handleChangeInputNumber"
+        />
+      </div>
+    </section>
+
+    <section class="panel scene-panel">
+      <div class="panel-head">{{ '场景设计' }}</div>
       <!-- 地图编辑 -->
-      <div class="boundary" :style="{ width: designerW + 'px', height: this.innerH - 70 + 'px' }">
+      <div class="boundary">
         <!-- 瓦片地图画布 -->
         <canvas
           class="map"
@@ -83,17 +91,16 @@
         <!-- 遮罩 -->
         <!-- 远景 -->
       </div>
-    </Box>
+    </section>
   </div>
 </template>
 
 <script>
 import settings from '@/settings'
 import SelectionList from '@/components/SelectionList.vue'
-import Box from '@/components/Box.vue'
 export default {
   name: 'Scene',
-  components: { SelectionList, Box },
+  components: { SelectionList },
   props: {
     innerH: {
       type: Number,
@@ -142,12 +149,6 @@ export default {
     if (this.dataChanged) this.saveData()
   },
   computed: {
-    listHeight() {
-      return this.innerH - 480
-    },
-    designerW() {
-      return this.innerW - 260
-    },
     currentScene() {
       return this.scene[this.currentSceneIndex]
     },
@@ -260,14 +261,76 @@ export default {
 </script>
 
 <style scoped>
-.boundary {
+.scene-layout {
   position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 10px;
+  padding: 10px;
+  min-height: 0;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  padding: 12px;
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
+  overflow: hidden;
+}
+
+.panel-head {
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.field-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.field-row label {
+  position: static;
+  width: 44px;
+  color: var(--text-muted);
+  font-size: 14px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.field-row label.w-70 {
+  width: 70px;
+}
+
+.field-input {
+  position: static;
+  flex: 1;
+  min-width: 0;
+}
+
+.num-input {
+  position: static;
+  width: 60px;
+}
+
+.boundary {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
   overflow: auto;
   padding: 0;
   margin: 0;
-  top: 33px;
-  border-top: 1px solid var(--color-box-border);
-  background-color: var(--color-grey-dark4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-2);
 }
 
 .grid {
@@ -279,17 +342,17 @@ export default {
 }
 
 .grid-active {
-  border: 2px dashed var(--color-light);
+  border: 2px dashed var(--accent);
 }
 
 .grid-hover:hover {
-  border: 2px dashed rgba(0, 0, 0, 0.5);
+  border: 2px dashed rgba(255, 255, 255, 0.22);
 }
 
 .map {
-  margin: 2px;
   position: absolute;
-  background-color: var(--color-grey-light2);
-  background-image: repeating-conic-gradient(var(--color-grey-light3) 0 25%, transparent 0 50%);
+  margin: 2px;
+  background-color: var(--bg-2);
+  background-image: repeating-conic-gradient(var(--bg-3) 0 25%, transparent 0 50%);
 }
 </style>
