@@ -12,7 +12,7 @@
 {
   "id": 0,
   "name": "野外",
-  "image": "Graphic/Tileset/rmmv_tilesets/Outside_B.png", // Assets 下相对路径，用 / 分隔
+  "image": "Graphic\\Tilesets\\rmmv_tilesets\\Outside_B.png", // Assets 下相对路径，用 \ 分隔
   "tileWidth": 48,                      // 单块像素宽
   "tileHeight": 48,                     // 单块像素高
   "margin": 0,                          // 图片四周留白
@@ -28,7 +28,7 @@
 | ------------------------- | -------------------------------------------------------------------- |
 | `id`                      | 数组下标，增删后重排                                                 |
 | `name`                    | 元件集名称                                                           |
-| `image`                   | 图集路径，相对 `Assets/`，推荐放在 `Graphic/Tileset/`；不存在时预览报错 |
+| `image`                   | 图集路径，相对 `Assets/`，用 `\` 分隔，推荐放在 `Graphic\Tilesets\`；不存在时预览报错 |
 | `tileWidth` / `tileHeight`| 单块像素尺寸，默认 48×48（当前示例素材的规格）                        |
 | `margin`                  | 图片四周留白（像素）                                                 |
 | `spacing`                 | 块间距（像素）                                                       |
@@ -78,7 +78,7 @@ index = row * columns + column
 - 通行度：点选块切换可通行 / 不可通行，再往后扩成上下左右四位掩码。
 - 动画帧组编辑。
 - 自动图块（水、路这种按邻接自动拼的块）。
-- 图片导入：把外部图片复制进 `Assets/Graphic/Tileset/`，现在只支持选项目内已有文件。
+- 图片导入：把外部图片复制进 `Assets/Graphic/Tilesets/`，现在只支持选项目内已有文件。
 
 ## 待拍板
 
@@ -87,4 +87,4 @@ index = row * columns + column
 3. **图片导入方式**：推荐最小版只选 `Assets` 下已有文件，不负责复制外部图片。
 4. **默认块尺寸**：推荐 48×48（当前素材规格），可逐套修改。
 5. **场景格子尺寸**：推荐跟随所用元件的 `tileWidth` / `tileHeight`，场景不再单独存格尺寸。
-6. **自动图块**：`template/Assets/Graphic/Tileset/rmmv_tilesets/` 是 RPG Maker MV 的 48×48 图集。`B` / `C` 是标准 16×16 均匀格（768×768），可以直接切；`A1` / `A2` / `A3` / `A4` 是自动图块、墙体、地板的特殊排布（如 A2 768×576、A4 768×720、A3 768×384），按均匀网格切会切碎。推荐最小版只做均匀切分、先接 `B` / `C`，自动图块留二期。
+6. **自动图块**：`template/Assets/Graphic/Tilesets/rmmv_tilesets/` 是 RPG Maker MV 的 48×48 图集。`B` / `C` 是标准 16×16 均匀格（768×768），可以直接切；`A1` / `A2` / `A3` / `A4` 是自动图块、墙体、地板的特殊排布（如 A2 768×576、A4 768×720、A3 768×384），按均匀网格切会切碎。推荐最小版只做均匀切分、先接 `B` / `C`，自动图块留二期。

@@ -424,7 +424,7 @@
         "note": "",
         "type": 4,
         "defaultValue": null,
-        "constraintDir": "Graphic\\Background",
+        "constraintDir": "Graphic\\Parallaxes",
         "quoteClass": 0,
         "options": [
           ""
@@ -445,7 +445,7 @@
         "label": "云层",
         "note": "",
         "value": {
-          "0": "Graphic\\Background\\SeaofClouds.png"
+          "0": "Graphic\\Parallaxes\\SeaofClouds.png"
         }
       },
       {
@@ -453,7 +453,7 @@
         "label": "星空",
         "note": "",
         "value": {
-          "0": "Graphic\\Background\\StarlitSky.png"
+          "0": "Graphic\\Parallaxes\\StarlitSky.png"
         }
       }
     ]

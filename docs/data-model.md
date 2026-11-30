@@ -19,7 +19,7 @@
     Map_0001.json
   Assets/                 资源根目录，所有资源路径都相对它
     Audio/{BGM,BGS,ME,SE}
-    Graphic/{Animation,Background,Character,Cover,Tileset}
+    Graphic/{Animations,Characters,Parallaxes,Cover,Tilesets}
     Video/
   Font/                   游戏用字体
 ```
@@ -62,7 +62,7 @@
 | `note`          | 注释                                                             |
 | `type`          | 0 禁用 / 1 数值 / 2 字符串 / 3 开关 / 4 资源路径 / 5 数据项选择 / 6 自定义选项 / 7 场景选择 |
 | `defaultValue`  | 新建数据项时的初值，类型切换时重置（见下表）                     |
-| `constraintDir` | 仅 `type === 4`：`Assets` 下的相对目录，用 `/` 分隔，用于限制可选资源 |
+| `constraintDir` | 仅 `type === 4`：`Assets` 下的相对目录，用 `\` 分隔（如 `Graphic\Parallaxes`），用于限制可选资源 |
 | `quoteClass`    | 仅 `type === 5`：被引用的数据类下标（不是类 id）；类增删时自动位移，被删时归 0 |
 | `options`       | 仅 `type === 6`：选项名称数组，数据项里存的是选项下标            |
 
@@ -122,7 +122,7 @@
 {
   "id": 0,
   "name": "野外",
-  "image": "Graphic/Tileset/field.png",
+  "image": "Graphic\\Tilesets\\rmmv_tilesets\\Outside_B.png",
   "tileWidth": 32,
   "tileHeight": 32,
   "margin": 0,
@@ -135,10 +135,10 @@
 ```
 
 - 块编号行优先：`index = row * columns + column`；场景 `tileList` 存 `index + 1`（0 留给空）。
-- `image` 相对 `Assets/`，推荐放在 `Graphic/Tileset/`。
+- `image` 相对 `Assets/`，用 `\` 分隔，推荐放在 `Graphic\Tilesets\`。
 - `rows` 由图片高度与切分参数推算；`passability` 长度 = `rows * columns`，`0` 可通行 / `1` 不可通行；`animation` 是预留字段。
 - 模板项目的 `Tileset.json` 是空数组。
-- 模板里的示例素材在 `Assets/Graphic/Tileset/rmmv_tilesets/`，是 RPG Maker MV 的 48×48 图集；`B` / `C` 是均匀格，`A1`–`A4` 的特殊排布见 `tileset-editor.md`。
+- 模板里的示例素材在 `Assets/Graphic/Tilesets/rmmv_tilesets/`，是 RPG Maker MV 的 48×48 图集；`B` / `C` 是均匀格，`A1`–`A4` 的特殊排布见 `tileset-editor.md`。
 
 编辑器的完整说明见 `tileset-editor.md`。
 
@@ -165,7 +165,7 @@
 | 4   | BGS列表      | 资源路径(type4, `Audio\BGS`)                                             |
 | 5   | ME列表       | 资源路径(type4, `Audio\ME`)                                              |
 | 6   | SE列表       | 资源路径(type4, `Audio\SE`)                                              |
-| 8   | 远景列表     | 资源路径(type4, `Graphic\Background`)                                    |
+| 8   | 远景列表     | 资源路径(type4, `Graphic\Parallaxes`)                                    |
 | 9   | 遮罩列表     | 图像路径(type4, `Graphic\Cover`)                                         |
 | 10  | 字体颜色列表 | R/G/B(0~255)、A(0~1)，均为数值                                          |
 | 12  | 位置列表     | 地图ID(type7)、X(type1)、Y(type1)                                        |
