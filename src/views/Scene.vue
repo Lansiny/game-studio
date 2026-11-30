@@ -207,7 +207,7 @@ export default {
       }
     },
     onSelectDownScene(index, name) {
-      if (this.currentSceneIndex <= this.maxScene - 1) {
+      if (this.currentSceneIndex < this.scene.length - 1) {
         this.currentSceneIndex += 1
       }
     },

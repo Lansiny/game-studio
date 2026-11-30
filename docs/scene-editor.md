@@ -33,6 +33,7 @@ Box「场景设计」(宽 innerW - 260)
 ## 已实现
 
 - 场景列表增删改：选中、上下键、复制（`onCopyScene`）、粘贴（`onPasteScene`，保留目标 id）、删除（`onDelScene`，只删末尾）、改名、改宽高。
+- 删除仍只删末尾：type 7 引用与场景文件名都按场景下标走，删中间项需要同时重映射所有引用，留到 M2 和场景事件一起做。
 - 网格覆盖层与 `tileList` 长度同步显示，点击格子会记下 `currentCellIndex`。
 
 ## 未实现
@@ -50,4 +51,4 @@ Box「场景设计」(宽 innerW - 260)
 - `layer[i].tileList` 是长度 `width * height` 的扁平数组，下标 = `y * width + x`，元素是瓦片编号。
 - `layer[i].tileList === null` 时该层是“单图模式”，整层用 `layer[i].mapImgPath`。
 - `isTileMap` 为 1 时走网格，为 0 时每层一张整图（两种模式互斥，编辑器还没做切换 UI）。
-- 保存时由 `store.commit('saveProject')` 按 `scene[i].id` 写成 `Scene/Map_<4 位补零>.json`。
+- 保存时由 `store.commit('saveProject')` 按数组顺序重排 `id` 并重写成 `Scene/Map_<4 位补零>.json`，同时清掉多出来的旧文件。

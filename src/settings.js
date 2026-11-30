@@ -27,7 +27,7 @@ export default {
     namingMode: 0,
     copyClass: 0,
     attr: [{ id: 0, label: '', note: '', type: 0, defaultValue: null, constraintDir: '', quoteClass: 0, options: [''] }],
-    itemList: [{ id: 0, label: '', note: '', value: [null] }],
+    itemList: [{ id: 0, label: '', note: '', value: {} }],
   },
   sceneTemplate: {
     id: 0,
@@ -37,6 +37,8 @@ export default {
     isTileMap: true,
     tilesetId: 0,
     layer: [
+      { mapImgPath: null, tileList: null },
+      { mapImgPath: null, tileList: null },
       { mapImgPath: null, tileList: null },
       { mapImgPath: null, tileList: null },
       { mapImgPath: null, tileList: null },

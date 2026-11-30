@@ -133,13 +133,13 @@ export default createStore({
       if (!state.isOpened) {
         return false
       }
-      state.data.scene = ''
-      state.data.gameDB = ''
-      state.data.storeDB = ''
-      state.data.systemDB = ''
-      state.data.commonEvent = ''
-      state.data.tileset = ''
-      state.data.systemConfig = ''
+      state.data.scene = '[]'
+      state.data.gameDB = '[]'
+      state.data.storeDB = '[]'
+      state.data.systemDB = '[]'
+      state.data.commonEvent = '[]'
+      state.data.tileset = '[]'
+      state.data.systemConfig = '{}'
       state.assetsPath = ''
       state.dataPath = ''
       state.isOpened = false
@@ -156,22 +156,23 @@ export default createStore({
       fs.writeFileSync(state.dataPath['CommonEvent.json'], state.data.commonEvent)
       fs.writeFileSync(state.dataPath['SystemConfig.json'], state.data.systemConfig)
       const scene = JSON.parse(state.data.scene)
-      function getSceneFileName(num) {
-        if (num <= 9999 && num > 999) {
-          return num
-        } else if (num <= 999 && num > 99) {
-          return '0' + num
-        } else if (num <= 99 && num > 9) {
-          return '00' + num
-        } else if (num <= 9 && num >= 0) {
-          return '000' + num
-        }
-      }
       for (let i = 0; i < scene.length; i++) {
+        scene[i].id = i
         fs.writeFileSync(
-          path.join(state.prefixPath, '/Scene', '/Map_' + getSceneFileName(scene[i].id) + '.json'),
+          path.join(state.prefixPath, '/Scene', 'Map_' + String(i).padStart(4, '0') + '.json'),
           JSON.stringify(scene[i])
         )
+      }
+      state.data.scene = JSON.stringify(scene)
+      // 清单里已不存在的场景文件一并删除，避免下次打开时被重新读入
+      const sceneDir = path.join(state.prefixPath, '/Scene')
+      if (fs.existsSync(sceneDir)) {
+        for (const file of fs.readdirSync(sceneDir)) {
+          const match = /^Map_(\d+)\.json$/.exec(file)
+          if (match && Number(match[1]) >= scene.length) {
+            fs.unlinkSync(path.join(sceneDir, file))
+          }
+        }
       }
     },
   },

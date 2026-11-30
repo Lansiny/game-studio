@@ -25,7 +25,7 @@
 
 另有三个结构模板：
 
-- `dataClassTemplate`：新建类 / 数据项 / 属性时的空壳。默认带 1 个空属性（`type: 0`）、1 个只有 `[null]` 的数据项。
-- `sceneTemplate`：新建场景时的默认值（20×15、`isTileMap: true`、3 层）。
+- `dataClassTemplate`：新建类 / 数据项 / 属性时的空壳。默认带 1 个空属性（`type: 0`）、1 个 `value` 为 `{}` 的数据项。
+- `sceneTemplate`：新建场景时的默认值（20×15、`isTileMap: true`、5 层）。
 
-`dataClassTemplate` 是**全局单例对象**：`Database.vue` 的「清空」会先把它的 `itemList[0]` 取出来再改（见 `QA.md`），改动会留在模板上，影响后续新建项。
+模板是只读样板：各处用到时都先 `JSON.parse(JSON.stringify(...))` 深拷贝，不会改动模板本身。

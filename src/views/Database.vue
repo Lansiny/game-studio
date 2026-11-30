@@ -57,17 +57,17 @@
       </button>
       <button
         :style="{ left: '144px', top: classBoxH + 28 + 'px', width: '70px' }"
-        title="入栈（Insert）&#10;会在列表最底端插入空的列表项."
+        title="插入（Insert）&#10;在选中项之后插入新的空项."
         @click="onInsert(0, 'data-class')"
       >
-        {{ '入栈' }}
+        {{ '插入' }}
       </button>
       <button
         :style="{ left: '214px', top: classBoxH + 28 + 'px', width: '70px' }"
-        title="出栈（Delete）&#10;会删除列表最底端的列表项."
+        title="删除（Delete）&#10;删除当前选中的项."
         @click="onDel(0, 'data-class')"
       >
-        {{ '出栈' }}
+        {{ '删除' }}
       </button>
       <label :style="{ left: '8px', top: classBoxH + 52 + 'px' }">{{ '注释' }}</label>
       <textarea
@@ -142,17 +142,17 @@
       </button>
       <button
         :style="{ left: '144px', top: classBoxH + 28 + 'px', width: '70px' }"
-        title="入栈（Insert）&#10;会在列表最底端插入空的列表项."
+        title="插入（Insert）&#10;在选中项之后插入新的空项."
         @click="onInsert(0, 'data-item')"
       >
-        {{ '入栈' }}
+        {{ '插入' }}
       </button>
       <button
         :style="{ left: '214px', top: classBoxH + 28 + 'px', width: '70px' }"
-        title="出栈（Delete）&#10;会删除列表最底端的列表项."
+        title="删除（Delete）&#10;删除当前选中的项."
         @click="onDel(0, 'data-item')"
       >
-        {{ '出栈' }}
+        {{ '删除' }}
       </button>
       <label :style="{ left: '8px', top: classBoxH + 52 + 'px' }">{{ '注释' }}</label>
       <textarea
@@ -226,17 +226,17 @@
       </button>
       <button
         :style="{ left: '144px', top: classBoxH + 28 + 'px', width: '70px' }"
-        title="入栈（Insert）&#10;会在列表最底端插入空的列表项."
+        title="插入（Insert）&#10;在选中项之后插入新的空项."
         @click="onInsert(0, 'data-attr')"
       >
-        {{ '入栈' }}
+        {{ '插入' }}
       </button>
       <button
         :style="{ left: '214px', top: classBoxH + 28 + 'px', width: '70px' }"
-        title="出栈（Delete）&#10;会删除列表最底端的列表项."
+        title="删除（Delete）&#10;删除当前选中的项."
         @click="onDel(0, 'data-attr')"
       >
-        {{ '出栈' }}
+        {{ '删除' }}
       </button>
       <label :style="{ left: '8px', top: classBoxH + 52 + 'px' }">{{ '注释' }}</label>
       <textarea
@@ -297,7 +297,8 @@
     <Box v-if="currentMode === 0" :x="2 * classBoxW + 10 + 'px'" y="60px" :w="editBoxW + 'px'" :h="classBoxH + 192 + 'px'">
       <div :style="{ width: editBoxW + 'px', height: classBoxH + 190 + 'px', overflow: 'auto', margin: '2px 0px' }">
         <div
-          v-for="(value, index) in valueEditList"
+          v-for="attr in visibleAttrs"
+          :key="'edit-attr-' + attr.id"
           :style="{
             width: 600 + 'px',
             height: 26 + 'px',
@@ -305,14 +306,14 @@
         >
           <label
             style="position: relative; margin: 0 8px; width: 240px; text-align: right; white-space: nowrap"
-            :title="attrEditList[index].id + ' ' + attrEditList[index].label + '\n' + attrEditList[index].note"
+            :title="attr.id + ' ' + attr.label + '\n' + attr.note"
           >
-            {{ attrEditList[index].label }}
+            {{ attr.label }}
           </label>
           <!-- 数值 -->
           <input
-            v-if="attrEditList[index].type === 1"
-            v-model="currentItem.value[index]"
+            v-if="attr.type === 1"
+            v-model="currentItem.value[attr.id]"
             style="position: relative; text-align: center; width: 100px"
             type="number"
             @mousewheel="handleInputNumberWheel"
@@ -320,8 +321,8 @@
           />
           <!-- 字符串 -->
           <textarea
-            v-if="attrEditList[index].type === 2"
-            v-model="currentItem.value[index]"
+            v-if="attr.type === 2"
+            v-model="currentItem.value[attr.id]"
             style="position: relative; text-align: left; width: 284px; height: 20px"
             rows="1"
             spellcheck="false"
@@ -331,42 +332,42 @@
           </textarea>
           <!-- 开关 -->
           <input
-            v-if="attrEditList[index].type === 3"
-            :name="attrEditList[index].label"
-            v-model="currentItem.value[index]"
+            v-if="attr.type === 3"
+            :name="attr.label"
+            v-model="currentItem.value[attr.id]"
             style="position: relative; width: 18px; height: 18px; top: 3px"
             type="checkbox"
           />
           <!-- 资源选择 -->
           <input
-            v-if="attrEditList[index].type === 4"
-            v-model="currentItem.value[index]"
+            v-if="attr.type === 4"
+            v-model="currentItem.value[attr.id]"
             style="position: relative; text-align: left; width: 284px"
             type="text"
             spellcheck="false"
-            :title="currentItem.value[index]"
+            :title="currentItem.value[attr.id]"
           />
           <button
-            v-if="attrEditList[index].type === 4"
+            v-if="attr.type === 4"
             style="position: relative; width: 34px; height: 23px; top: -2px"
-            @click="handleSelectAssets(index)"
+            @click="handleSelectAssets(attr)"
           >
             {{ '选择' }}
           </button>
           <!-- 数据项选择 -->
           <select
-            v-if="attrEditList[index].type === 5"
-            v-model="currentItem.value[index]"
+            v-if="attr.type === 5"
+            v-model="currentItem.value[attr.id]"
             style="position: relative; text-align: left; width: 160px"
           >
-            <option v-for="(item, index2) in getQuoteItemList(index)" :key="'edit-quote-item' + index2" :value="index2">
+            <option v-for="(item, index2) in getQuoteItemList(attr)" :key="'edit-quote-item' + index2" :value="index2">
               {{ index2 + ' ' + item.label }}
             </option>
           </select>
           <!-- 场景选择 -->
           <select
-            v-if="attrEditList[index].type === 7"
-            v-model="currentItem.value[index]"
+            v-if="attr.type === 7"
+            v-model="currentItem.value[attr.id]"
             style="position: relative; text-align: left; width: 160px"
           >
             <option v-for="(item, index2) in sceneList" :key="'edit-scene' + index2" :value="index2">
@@ -375,11 +376,11 @@
           </select>
           <!-- 自定义选项 -->
           <select
-            v-if="attrEditList[index].type === 6"
-            v-model="currentItem.value[index]"
+            v-if="attr.type === 6"
+            v-model="currentItem.value[attr.id]"
             style="position: relative; text-align: left; width: 160px"
           >
-            <option v-for="(option, index2) in getCustomOptionList(index)" :key="'edit-custom-option' + index2" :value="index2">
+            <option v-for="(option, index2) in attr.options" :key="'edit-custom-option' + index2" :value="index2">
               {{ index2 + ' ' + option }}
             </option>
           </select>
@@ -496,19 +497,19 @@
         v-show="currentAttr.type === 6"
         style="left: 182px; top: 214px; width: 70px"
         :disabled="currentAttr.options.length === maxAttrOption"
-        title="入栈（Insert）&#10;会在列表最底端插入空的列表项."
+        title="插入（Insert）&#10;在选中项之后插入新的空项."
         @click="onInsert(0, 'data-attr-option')"
       >
-        {{ '入栈' }}
+        {{ '插入' }}
       </button>
       <button
         v-show="currentAttr.type === 6"
         style="left: 258px; top: 214px; width: 70px"
         :disabled="currentAttr.options.length === 0"
-        title="出栈（Delete）&#10;会删除列表最底端的列表项."
+        title="删除（Delete）&#10;删除当前选中的项."
         @click="onDel(0, 'data-attr-option')"
       >
-        {{ '出栈' }}
+        {{ '删除' }}
       </button>
     </Box>
   </div>
@@ -571,14 +572,8 @@ export default {
         }[this.currentDB] || ''
       )
     },
-    attrEditList() {
-      return this.currentClass.attr.filter((attr, index) => {
-        return attr.label.replace(/(^\s*)|(\s*$)/g, '') !== ''
-      })
-    },
-    valueEditList() {
-      return this.currentItem.value.filter((val, index) => {
-        const attr = this.currentClass.attr[index]
+    visibleAttrs() {
+      return this.currentClass.attr.filter(attr => {
         return attr.label.replace(/(^\s*)|(\s*$)/g, '') !== ''
       })
     },
@@ -615,14 +610,13 @@ export default {
   },
   beforeDestroy() {},
   methods: {
-    handleSelectAssets(index) {
+    handleSelectAssets(attr) {
       try {
         const prefix = this.$store.state.prefixPath
-        const defaultPath = path.join(prefix, '/Assets/', this.attrEditList[index].constraintDir)
-        let filePath = ''
-        filePath = dialog.showOpenDialogSync({ title: '选择', defaultPath })[0]
+        const defaultPath = path.join(prefix, '/Assets/', attr.constraintDir)
+        const filePath = dialog.showOpenDialogSync({ title: '选择', defaultPath })[0]
         const val = filePath.split(path.join(prefix, '/Assets/'))[1]
-        this.dataList[this.currentClassIndex].itemList[this.currentItemIndex].value[this.attrEditList[index].id] = val
+        this.currentItem.value[attr.id] = val
       } catch (err) {
         return 0
       }
@@ -661,6 +655,86 @@ export default {
         e.target.value = max
       }
     },
+    makeDefaultValue(attr) {
+      if (attr.defaultValue === null || attr.defaultValue === undefined) {
+        return null
+      }
+      return JSON.parse(JSON.stringify(attr.defaultValue))
+    },
+    buildValues(attrList) {
+      const value = {}
+      for (const attr of attrList) {
+        value[attr.id] = this.makeDefaultValue(attr)
+      }
+      return value
+    },
+    nextAttrId() {
+      let max = -1
+      for (const attr of this.currentClass.attr) {
+        if (attr.id > max) max = attr.id
+      }
+      return max + 1
+    },
+    renumberClassIds() {
+      this.dataList.forEach((dataClass, index) => {
+        dataClass.id = index
+      })
+    },
+    renumberItemIds(itemList) {
+      itemList.forEach((item, index) => {
+        item.id = index
+      })
+    },
+    shiftClassRefs(from, delta) {
+      for (const dataClass of this.dataList) {
+        if (dataClass.copyClass >= from) dataClass.copyClass += delta
+        for (const attr of dataClass.attr) {
+          if (attr.quoteClass >= from) attr.quoteClass += delta
+        }
+      }
+    },
+    resetClassRefs(at) {
+      for (const dataClass of this.dataList) {
+        if (dataClass.copyClass === at) dataClass.copyClass = 0
+        for (const attr of dataClass.attr) {
+          if (attr.quoteClass === at) attr.quoteClass = 0
+        }
+      }
+    },
+    shiftItemRefs(classIndex, from, delta) {
+      for (const dataClass of this.dataList) {
+        for (const attr of dataClass.attr) {
+          if (attr.type !== 5 || attr.quoteClass !== classIndex) continue
+          for (const item of dataClass.itemList) {
+            if (typeof item.value[attr.id] === 'number' && item.value[attr.id] >= from) {
+              item.value[attr.id] += delta
+            }
+          }
+        }
+      }
+    },
+    resetItemRefs(classIndex, at) {
+      for (const dataClass of this.dataList) {
+        for (const attr of dataClass.attr) {
+          if (attr.type !== 5 || attr.quoteClass !== classIndex) continue
+          for (const item of dataClass.itemList) {
+            if (item.value[attr.id] === at) item.value[attr.id] = 0
+          }
+        }
+      }
+    },
+    shiftOptionRefs(attr, from, delta) {
+      for (const item of this.currentClass.itemList) {
+        if (typeof item.value[attr.id] === 'number' && item.value[attr.id] >= from) {
+          item.value[attr.id] += delta
+        }
+      }
+    },
+    resetOptionRefs(attr, at) {
+      for (const item of this.currentClass.itemList) {
+        if (item.value[attr.id] === at) item.value[attr.id] = 0
+      }
+    },
     handleChangeAttrType(e) {
       const type = e.target.value
       if (type === '0') {
@@ -677,6 +751,8 @@ export default {
         this.dataList[this.currentClassIndex].attr[this.currentAttrIndex].defaultValue = 0
       } else if (type === '6') {
         this.dataList[this.currentClassIndex].attr[this.currentAttrIndex].defaultValue = 0
+      } else if (type === '7') {
+        this.dataList[this.currentClassIndex].attr[this.currentAttrIndex].defaultValue = 0
       }
     },
     handleChangeToEditMode() {
@@ -687,9 +763,11 @@ export default {
     },
     handleRefresh() {
       if (this.currentClass.namingMode) {
-        const itemList = this.dataList[this.currentClass.copyClass].itemList
-        for (let i = 0; i < this.currentClass.itemList.length; i++) {
-          this.currentClass.itemList[i].label = itemList[i] ? itemList[i].label : ''
+        const copyClass = this.dataList[this.currentClass.copyClass]
+        if (copyClass) {
+          for (let i = 0; i < this.currentClass.itemList.length; i++) {
+            this.currentClass.itemList[i].label = copyClass.itemList[i] ? copyClass.itemList[i].label : ''
+          }
         }
       }
       this.sceneList = this.$store.getters.scene
@@ -710,14 +788,8 @@ export default {
       e.target.style.height = '150px'
       e.target.style.zIndex = 'auto'
     },
-    getCustomOptionList(index) {
-      return this.currentClass.attr[index] ? this.currentClass.attr[index].options : []
-    },
-    getQuoteItemList(index) {
-      return this.dataList[this.attrEditList[index].quoteClass] ? this.dataList[this.attrEditList[index].quoteClass].itemList : []
-    },
-    getDefineQuoteItemList(index) {
-      return this.dataList[index] ? this.dataList[index].itemList : []
+    getQuoteItemList(attr) {
+      return this.dataList[attr.quoteClass] ? this.dataList[attr.quoteClass].itemList : []
     },
     loadData() {
       if (this.currentDB === 'gameDB') {
@@ -768,110 +840,163 @@ export default {
     },
     onPaste(index, name) {
       if (name === 'data-class') {
+        if (!this.tmpClass) return
         const id = this.currentClass.id
-        this.dataList[this.currentClassIndex] = JSON.parse(this.tmpClass)
-        this.dataList[this.currentClassIndex].id = id
+        const tmp = JSON.parse(this.tmpClass)
+        tmp.id = id
+        this.renumberItemIds(tmp.itemList)
+        for (const item of tmp.itemList) {
+          if (!item.value || Array.isArray(item.value)) item.value = {}
+          for (const attr of tmp.attr) {
+            if (!(attr.id in item.value)) item.value[attr.id] = this.makeDefaultValue(attr)
+          }
+        }
+        this.dataList[this.currentClassIndex] = tmp
       } else if (name === 'data-item') {
+        if (!this.tmpItem) return
         const id = this.currentItem.id
-        this.dataList[this.currentClassIndex].itemList[this.currentItemIndex] = JSON.parse(this.tmpItem)
-        this.dataList[this.currentClassIndex].itemList[this.currentItemIndex].id = id
+        const tmp = JSON.parse(this.tmpItem)
+        tmp.id = id
+        if (!tmp.value || Array.isArray(tmp.value)) tmp.value = {}
+        for (const attr of this.currentClass.attr) {
+          if (!(attr.id in tmp.value)) tmp.value[attr.id] = this.makeDefaultValue(attr)
+        }
+        this.currentClass.itemList[this.currentItemIndex] = tmp
       } else if (name === 'data-attr') {
+        if (!this.tmpAttr) return
         const id = this.currentAttr.id
-        this.dataList[this.currentClassIndex].attr[this.currentAttrIndex] = JSON.parse(this.tmpAttr)
-        this.dataList[this.currentClassIndex].attr[this.currentAttrIndex].id = id
+        const tmp = JSON.parse(this.tmpAttr)
+        tmp.id = id
+        this.currentClass.attr[this.currentAttrIndex] = tmp
+        for (const item of this.currentClass.itemList) {
+          item.value[id] = this.makeDefaultValue(tmp)
+        }
+        this.currentDefineOptIndex = 0
       } else if (name === 'data-attr-option') {
-        this.dataList[this.currentClassIndex].attr[this.currentAttrIndex].options[this.currentDefineOptIndex] = this.tmpDefineOpt
+        this.currentAttr.options[this.currentDefineOptIndex] = this.tmpOpt
       }
     },
     onClear(index, name) {
       if (name === 'data-class') {
         const id = this.currentClass.id
-        this.dataList[this.currentClassIndex] = JSON.parse(JSON.stringify(this.dataClassTemplate))
-        this.dataList[this.currentClassIndex].id = id
+        const tmp = JSON.parse(JSON.stringify(this.dataClassTemplate))
+        tmp.id = id
+        this.renumberItemIds(tmp.itemList)
+        for (const item of tmp.itemList) {
+          item.value = this.buildValues(tmp.attr)
+        }
+        this.dataList[this.currentClassIndex] = tmp
+        this.currentItemIndex = 0
+        this.currentAttrIndex = 0
+        this.currentDefineOptIndex = 0
       } else if (name === 'data-item') {
         const id = this.currentItem.id
-        const tmp = this.dataClassTemplate.itemList[0]
-        tmp.value[0] = this.currentClass.attr[0].defaultValue
-        for (let i = 1; i < this.currentClass.attr.length; i++) {
-          tmp.value.push(this.currentClass.attr[i].defaultValue)
-        }
-        this.dataList[this.currentClassIndex].itemList[this.currentItemIndex] = JSON.parse(JSON.stringify(tmp))
-        this.dataList[this.currentClassIndex].itemList[this.currentItemIndex].id = id
+        const tmp = JSON.parse(JSON.stringify(this.dataClassTemplate.itemList[0]))
+        tmp.id = id
+        tmp.value = this.buildValues(this.currentClass.attr)
+        this.currentClass.itemList[this.currentItemIndex] = tmp
       } else if (name === 'data-attr') {
         const id = this.currentAttr.id
-        this.dataList[this.currentClassIndex].attr[this.currentAttrIndex] = JSON.parse(
-          JSON.stringify(this.dataClassTemplate.attr[0])
-        )
-        this.dataList[this.currentClassIndex].attr[this.currentAttrIndex].id = id
+        const tmp = JSON.parse(JSON.stringify(this.dataClassTemplate.attr[0]))
+        tmp.id = id
+        this.currentClass.attr[this.currentAttrIndex] = tmp
+        for (const item of this.currentClass.itemList) {
+          item.value[id] = this.makeDefaultValue(tmp)
+        }
+        this.currentDefineOptIndex = 0
       } else if (name === 'data-attr-option') {
-        this.dataList[this.currentClassIndex].attr[this.currentAttrIndex].options[this.currentDefineOptIndex] =
-          this.dataClassTemplate.attr[0].options[0]
+        this.currentAttr.options[this.currentDefineOptIndex] = this.dataClassTemplate.attr[0].options[0]
       }
     },
     onDel(index, name) {
       if (name === 'data-class') {
         if (this.dataList.length > 1) {
-          if (this.currentClassIndex === this.dataList.length - 1) {
-            this.currentClassIndex -= 1
-          }
-          this.dataList.pop()
+          const at = this.currentClassIndex
+          this.resetClassRefs(at)
+          this.dataList.splice(at, 1)
+          this.renumberClassIds()
+          this.shiftClassRefs(at + 1, -1)
+          this.currentClassIndex = Math.min(at, this.dataList.length - 1)
+          this.currentItemIndex = 0
+          this.currentAttrIndex = 0
+          this.currentDefineOptIndex = 0
         }
       } else if (name === 'data-item') {
         if (this.currentClass.itemList.length > 1) {
-          this.currentClass.itemList.pop()
-          if (this.currentItemIndex > 0) {
-            this.currentItemIndex -= 1
-          }
+          const at = this.currentItemIndex
+          this.resetItemRefs(this.currentClassIndex, at)
+          this.currentClass.itemList.splice(at, 1)
+          this.renumberItemIds(this.currentClass.itemList)
+          this.shiftItemRefs(this.currentClassIndex, at + 1, -1)
+          this.currentItemIndex = Math.min(at, this.currentClass.itemList.length - 1)
         }
       } else if (name === 'data-attr') {
         if (this.currentClass.attr.length > 1) {
-          if (this.currentAttrIndex === this.currentClass.attr.length - 1) {
-            this.currentAttrIndex -= 1
+          const at = this.currentAttrIndex
+          const removed = this.currentClass.attr.splice(at, 1)[0]
+          for (const item of this.currentClass.itemList) {
+            delete item.value[removed.id]
           }
-          this.currentClass.attr.pop()
-          for (let i = 0; i < this.currentClass.itemList.length; i++) {
-            this.currentClass.itemList[i].value.pop()
-          }
+          this.currentAttrIndex = Math.min(at, this.currentClass.attr.length - 1)
+          this.currentDefineOptIndex = 0
         }
       } else if (name === 'data-attr-option') {
         if (this.currentAttr.options.length > 1) {
-          if (this.currentDefineOptIndex === this.currentAttr.options.length - 1) {
-            this.currentDefineOptIndex -= 1
-          }
-          this.currentAttr.options.pop()
+          const at = this.currentDefineOptIndex
+          this.resetOptionRefs(this.currentAttr, at)
+          this.currentAttr.options.splice(at, 1)
+          this.shiftOptionRefs(this.currentAttr, at + 1, -1)
+          this.currentDefineOptIndex = Math.min(at, this.currentAttr.options.length - 1)
         }
       }
     },
     onInsert(index, name) {
       if (name === 'data-class') {
         if (this.dataList.length < this.maxClass) {
+          const at = this.currentClassIndex + 1
           const tmp = JSON.parse(JSON.stringify(this.dataClassTemplate))
-          tmp.id = this.dataList.length
-          this.dataList.push(tmp)
+          tmp.id = at
+          this.renumberItemIds(tmp.itemList)
+          for (const item of tmp.itemList) {
+            item.value = this.buildValues(tmp.attr)
+          }
+          this.shiftClassRefs(at, 1)
+          this.dataList.splice(at, 0, tmp)
+          this.renumberClassIds()
+          this.currentClassIndex = at
+          this.currentItemIndex = 0
+          this.currentAttrIndex = 0
+          this.currentDefineOptIndex = 0
         }
       } else if (name === 'data-item') {
         if (this.currentClass.itemList.length < this.maxItem) {
-          let tmp = JSON.parse(JSON.stringify(this.dataClassTemplate.itemList[0]))
-          tmp.value[0] = this.currentClass.attr[0].defaultValue
-          for (let i = 1; i < this.currentClass.attr.length; i++) {
-            tmp.value.push(this.currentClass.attr[i].defaultValue)
-          }
-          tmp = JSON.parse(JSON.stringify(tmp))
-          tmp.id = this.currentClass.itemList.length
-          this.currentClass.itemList.push(tmp)
+          const at = this.currentItemIndex + 1
+          const tmp = JSON.parse(JSON.stringify(this.dataClassTemplate.itemList[0]))
+          tmp.id = at
+          tmp.value = this.buildValues(this.currentClass.attr)
+          this.shiftItemRefs(this.currentClassIndex, at, 1)
+          this.currentClass.itemList.splice(at, 0, tmp)
+          this.renumberItemIds(this.currentClass.itemList)
+          this.currentItemIndex = at
         }
       } else if (name === 'data-attr') {
         if (this.currentClass.attr.length < this.maxAttr) {
+          const at = this.currentAttrIndex + 1
           const tmp = JSON.parse(JSON.stringify(this.dataClassTemplate.attr[0]))
-          tmp.id = this.currentClass.attr.length
-          this.currentClass.attr.push(tmp)
-          for (let i = 0; i < this.currentClass.itemList.length; i++) {
-            this.currentClass.itemList[i].value.push('')
+          tmp.id = this.nextAttrId()
+          this.currentClass.attr.splice(at, 0, tmp)
+          for (const item of this.currentClass.itemList) {
+            item.value[tmp.id] = this.makeDefaultValue(tmp)
           }
+          this.currentAttrIndex = at
+          this.currentDefineOptIndex = 0
         }
       } else if (name === 'data-attr-option') {
         if (this.currentAttr.options.length < this.maxAttrOption) {
-          this.currentAttr.options.push('')
+          const at = this.currentDefineOptIndex + 1
+          this.shiftOptionRefs(this.currentAttr, at, 1)
+          this.currentAttr.options.splice(at, 0, '')
+          this.currentDefineOptIndex = at
         }
       }
     },
@@ -896,19 +1021,20 @@ export default {
     },
     onSelectDown(index, name) {
       if (name === 'data-class') {
-        if (this.currentClassIndex <= this.maxClass - 1) {
+        if (this.currentClassIndex < this.dataList.length - 1) {
           this.currentClassIndex += 1
         }
       } else if (name === 'data-item') {
-        if (this.currentItemIndex <= this.maxItem - 1) {
+        if (this.currentItemIndex < this.currentClass.itemList.length - 1) {
           this.currentItemIndex += 1
         }
       } else if (name === 'data-attr') {
-        if (this.currentAttrIndex <= this.maxAttr - 1) {
+        if (this.currentAttrIndex < this.currentClass.attr.length - 1) {
           this.currentAttrIndex += 1
+          this.currentDefineOptIndex = 0
         }
       } else if (name === 'data-attr-option') {
-        if (this.currentDefineOptIndex <= this.maxAttrOption - 1) {
+        if (this.currentDefineOptIndex < this.currentAttr.options.length - 1) {
           this.currentDefineOptIndex += 1
         }
       }

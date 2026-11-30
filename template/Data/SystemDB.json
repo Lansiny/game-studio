@@ -168,21 +168,21 @@
         "id": 0,
         "label": "测试场景",
         "note": "",
-        "value": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          2,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          ""
-        ]
+        "value": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 2,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0,
+          "10": 0,
+          "11": 0,
+          "12": ""
+        }
       }
     ]
   },
@@ -211,9 +211,9 @@
         "id": 0,
         "label": "",
         "note": "",
-        "value": [
-          null
-        ]
+        "value": {
+          "0": null
+        }
       }
     ]
   },
@@ -242,9 +242,9 @@
         "id": 0,
         "label": "",
         "note": "",
-        "value": [
-          null
-        ]
+        "value": {
+          "0": null
+        }
       }
     ]
   },
@@ -273,17 +273,17 @@
         "id": 0,
         "label": "<无>",
         "note": "",
-        "value": [
-          null
-        ]
+        "value": {
+          "0": null
+        }
       },
       {
         "id": 1,
         "label": "测试用音乐",
         "note": "",
-        "value": [
-          "Audio\\BGM\\Lightyear-title.ogg"
-        ]
+        "value": {
+          "0": "Audio\\BGM\\Lightyear-title.ogg"
+        }
       }
     ]
   },
@@ -312,9 +312,9 @@
         "id": 0,
         "label": "<无>",
         "note": "",
-        "value": [
-          null
-        ]
+        "value": {
+          "0": null
+        }
       }
     ]
   },
@@ -343,9 +343,9 @@
         "id": 0,
         "label": "<无>",
         "note": "",
-        "value": [
-          null
-        ]
+        "value": {
+          "0": null
+        }
       }
     ]
   },
@@ -374,9 +374,9 @@
         "id": 0,
         "label": "<无>",
         "note": "",
-        "value": [
-          null
-        ]
+        "value": {
+          "0": null
+        }
       }
     ]
   },
@@ -405,9 +405,9 @@
         "id": 0,
         "label": "",
         "note": "",
-        "value": [
-          null
-        ]
+        "value": {
+          "0": null
+        }
       }
     ]
   },
@@ -436,25 +436,25 @@
         "id": 0,
         "label": "<无>",
         "note": "",
-        "value": [
-          null
-        ]
+        "value": {
+          "0": null
+        }
       },
       {
         "id": 1,
         "label": "云层",
         "note": "",
-        "value": [
-          "Graphic\\Background\\SeaofClouds.png"
-        ]
+        "value": {
+          "0": "Graphic\\Background\\SeaofClouds.png"
+        }
       },
       {
         "id": 2,
         "label": "星空",
         "note": "",
-        "value": [
-          "Graphic\\Background\\StarlitSky.png"
-        ]
+        "value": {
+          "0": "Graphic\\Background\\StarlitSky.png"
+        }
       }
     ]
   },
@@ -483,9 +483,9 @@
         "id": 0,
         "label": "<无>",
         "note": "",
-        "value": [
-          null
-        ]
+        "value": {
+          "0": null
+        }
       }
     ]
   },
@@ -550,12 +550,12 @@
         "id": 0,
         "label": "",
         "note": "",
-        "value": [
-          null,
-          "",
-          "",
-          ""
-        ]
+        "value": {
+          "0": null,
+          "1": "",
+          "2": "",
+          "3": ""
+        }
       }
     ]
   },
@@ -584,9 +584,9 @@
         "id": 0,
         "label": "",
         "note": "",
-        "value": [
-          null
-        ]
+        "value": {
+          "0": null
+        }
       }
     ]
   },
@@ -639,11 +639,11 @@
         "id": 0,
         "label": "初始位置",
         "note": "",
-        "value": [
-          0,
-          10,
-          7
-        ]
+        "value": {
+          "0": 0,
+          "1": 10,
+          "2": 7
+        }
       }
     ]
   },
@@ -672,9 +672,9 @@
         "id": 0,
         "label": "",
         "note": "",
-        "value": [
-          null
-        ]
+        "value": {
+          "0": null
+        }
       }
     ]
   },
@@ -703,9 +703,9 @@
         "id": 0,
         "label": "",
         "note": "",
-        "value": [
-          null
-        ]
+        "value": {
+          "0": null
+        }
       }
     ]
   },
@@ -734,9 +734,9 @@
         "id": 0,
         "label": "",
         "note": "",
-        "value": [
-          null
-        ]
+        "value": {
+          "0": null
+        }
       }
     ]
   },
@@ -765,9 +765,9 @@
         "id": 0,
         "label": "",
         "note": "",
-        "value": [
-          null
-        ]
+        "value": {
+          "0": null
+        }
       }
     ]
   },
@@ -796,9 +796,9 @@
         "id": 0,
         "label": "",
         "note": "",
-        "value": [
-          null
-        ]
+        "value": {
+          "0": null
+        }
       }
     ]
   },
@@ -827,9 +827,9 @@
         "id": 0,
         "label": "",
         "note": "",
-        "value": [
-          null
-        ]
+        "value": {
+          "0": null
+        }
       }
     ]
   },
@@ -858,9 +858,9 @@
         "id": 0,
         "label": "",
         "note": "",
-        "value": [
-          null
-        ]
+        "value": {
+          "0": null
+        }
       }
     ]
   }

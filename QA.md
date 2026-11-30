@@ -39,15 +39,15 @@
 
 暂无。
 
-## 直接修（无需答复，备查）
+## 直接修（已修复，备查）
 
 | #  | 位置 | 现象 | 处理 |
 | -- | --- | --- | --- |
-| B1 | `src/views/Database.vue:300-386` | 编辑模式用 `valueEditList` 的过滤下标写 `currentItem.value[index]`，空名称属性会把后续取值整体错位 | 随「属性取值按 id 建索引」一起重写 |
-| B2 | `src/views/Database.vue:897-914`、`src/views/Scene.vue:209-212` | 下方向键边界用 `max - 1`（1000/10000）而不是 `list.length - 1`，越界后当前项为 `undefined`，模板取 `.label` 直接抛错 | 改成 `index < list.length - 1` |
-| B3 | `src/views/Database.vue:793-798` | 「清空」数据项时没有先深拷贝，直接改 `settings.dataClassTemplate.itemList[0]` 并 `push`，模板数组越用越长，之后新建的数据项带残值 | 先 `JSON.parse(JSON.stringify(...))` 再改 |
-| B4 | `src/views/Database.vue:783` | 粘贴自定义选项时写入 `this.tmpDefineOpt`（未定义），应为 `tmpOpt` | 改字段名 |
-| B5 | `src/views/Database.vue:664-681` | 属性类型切到 7（场景选择）时 `defaultValue` 不重置，沿用上一个类型的值 | 补一个分支 |
-| B6 | `src/store/index.js:132-149` | `closeProject` 把各数据置成空字符串 `''`，getter 里的 `JSON.parse('')` 必抛；现在靠切视图侥幸没触发 | 改为 `'[]'` / `'{}'` |
+| B1 | `src/views/Database.vue` 编辑模式 | 用 `valueEditList` 的过滤下标写 `currentItem.value[index]`，空名称属性会把后续取值整体错位 | ✅ 编辑模式按 `attr.id` 读写，空名称属性只影响显示 |
+| B2 | `src/views/Database.vue`、`src/views/Scene.vue` | 下方向键边界用 `max - 1`（1000/10000）而不是 `list.length - 1`，越界后当前项为 `undefined`，模板取 `.label` 直接抛错 | ✅ 改成 `index < list.length - 1` |
+| B3 | `src/views/Database.vue` 清空数据项 | 没有先深拷贝，直接改 `settings.dataClassTemplate.itemList[0]` 并 `push`，模板数组越用越长 | ✅ 先深拷贝，再按属性表重算取值 |
+| B4 | `src/views/Database.vue` 粘贴选项 | 写入 `this.tmpDefineOpt`（未定义），应为 `tmpOpt` | ✅ 改用 `tmpOpt` |
+| B5 | `src/views/Database.vue` 类型切换 | 属性类型切到 7（场景选择）时 `defaultValue` 不重置 | ✅ 补分支，初值重置为 0 |
+| B6 | `src/store/index.js` `closeProject` | 把各数据置成空字符串 `''`，getter 里的 `JSON.parse('')` 必抛 | ✅ 改为 `'[]'` / `'{}'` |
 
 仅 Windows 的写法（`store/index.js` 的 `split('\\')`、全局快捷键只判断 `ctrlKey`）与当前「只出 Windows 版」的定位一致，不算缺陷。

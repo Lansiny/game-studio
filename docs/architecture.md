@@ -92,7 +92,7 @@ toAbout（初始） | toScene | toGameDB | toStoreDB | toSystemDB | toCommonEven
 | 全局     | Ctrl+S                   | 全部保存（仅在 `isOpened` 时生效）       |
 | 列表控件 | Ctrl+X / Ctrl+C / Ctrl+V | 剪切 / 复制 / 粘贴                       |
 | 列表控件 | Ctrl+D                   | 清空选中项                               |
-| 列表控件 | Insert / Delete          | 入栈 / 出栈                              |
+| 列表控件 | Insert / Delete          | 在选中项后插入 / 删除选中项              |
 | 列表控件 | ↑ / ↓                    | 上下移动选中项                           |
 
 全局快捷键监听挂在 `window` 上且从不移除；只判断 `ctrlKey`，没有 `metaKey`（macOS 无效）。
