@@ -53,6 +53,8 @@ yarn electron:build   # 打包（当前不维护）
 
 没有全局 `yarn` 时用 `npx -y yarn@1.22.22 <命令>` 代替，例如 `npx -y yarn@1.22.22 electron:serve`。开发态必须经由 yarn 启动：仓库里有 `yarn.lock`，vue-cli 找不到 `yarn` 命令时会直接报 `The project seems to require yarn but it's not installed.`（`npx vue-cli-service electron:serve` 会踩到这一条）。`electron` 的二进制改为首次使用时下载，`yarn install` 后第一次启动会稍慢。
 
+`electron:serve` 走 `.tools/electron-serve.js`，会先清掉 `ELECTRON_RUN_AS_NODE`。DSH 等工具的命令行会预设 `ELECTRON_RUN_AS_NODE=1`，不清掉时 Electron 以纯 Node 运行，启动即报 `TypeError: Cannot set properties of undefined (setting 'themeSource')`；绕开脚本直接执行 `npx vue-cli-service electron:serve` 仍会踩到。
+
 单独的 `yarn serve` 不可用：渲染进程在模块顶层就 `window.require('electron')`，脱离 Electron 会直接报错。
 
 ## 目录
