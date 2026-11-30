@@ -20,6 +20,7 @@ export default {
   // attr.defaultValue 属性默认值,有些类型需要设置默认值.(attr.type为4时默认值为空字符串,attr.type为6时默认值为0)
   // attr.constraintDir 指定目录,如果attr.type为4,那么这里选择的目录用于限制可选的资源类型
   // attr.quoteClass 引用类型,如果attr.type为5,那么这里指定的类型用于限制可选的数据项
+  /** @type {import('@/types').DataClass} */
   dataClassTemplate: {
     id: 0,
     label: '',
@@ -29,6 +30,7 @@ export default {
     attr: [{ id: 0, label: '', note: '', type: 0, defaultValue: null, constraintDir: '', quoteClass: 0, options: [''] }],
     itemList: [{ id: 0, label: '', note: '', value: {} }],
   },
+  /** @type {import('@/types').Scene} */
   sceneTemplate: {
     id: 0,
     name: '新建地图',

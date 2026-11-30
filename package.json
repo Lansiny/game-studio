@@ -16,7 +16,6 @@
     "postuninstall": "electron-builder install-app-deps"
   },
   "dependencies": {
-    "@electron/remote": "^2.1.4",
     "core-js": "^3.51.0",
     "vue": "^3.5.46",
     "vuex": "^4.1.0"
@@ -26,8 +25,9 @@
     "@vue/cli-plugin-vuex": "~5.0.9",
     "@vue/cli-service": "~5.0.9",
     "electron": "^45.5.0",
-    "sass": "^1.108.2",
-    "sass-loader": "^17.1.1",
     "vue-cli-plugin-electron-builder": "^3.0.0-alpha.4"
+  },
+  "resolutions": {
+    "caniuse-lite": "^1.0.30001829"
   }
 }

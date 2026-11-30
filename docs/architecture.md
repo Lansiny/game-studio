@@ -8,15 +8,18 @@
 | 渲染层     | Vue 3.5，全部使用 Options API（`data` / `computed` / `mounted` / `methods`） |
 | 状态       | Vuex 4，单一 store，业务数据以 **JSON 字符串**存于 `state.data` |
 | 构建       | vue-cli 5（webpack 5）、`vue-cli-plugin-electron-builder` |
-| 样式       | 原生 CSS + 少量 `<style lang="scss">`；配色走 `src/style/style.css` 的 CSS 变量 |
+| 样式       | 原生 CSS（`src/style/`），不再引入 scss |
 
 Node 版本下限由 Electron 45 决定：`>= 22.12.0`（见 `package.json` 的 `engines`）。
 
 ## 进程与权限模型
 
-- **主进程**：`src/background.js`。创建 1280×720 窗口（最小尺寸同）、关闭硬件加速、去掉应用菜单、注册 `app://` 协议、注册 `open-devtools` 通道。
-- **无 preload 脚本**。`webPreferences` 为 `nodeIntegration: true` + `contextIsolation: false` + `webSecurity: false`，因此渲染进程里直接 `window.require('fs' | 'path' | 'electron' | '@electron/remote')`。
-- **IPC 只有一条**：渲染进程 `ipcRenderer.send('open-devtools')` ← 主进程 `ipcMain.on('open-devtools')` 切换 DevTools 开关。其余能力（文件读写、目录选择）都走渲染进程直连 Node。
+- **主进程**：`src/background.js`。创建 1280×720 窗口（最小尺寸同）、去掉应用菜单、注册 `app://` 协议、注册两条 IPC 通道。
+- **无 preload 脚本**。`webPreferences` 为 `nodeIntegration: true` + `contextIsolation: false` + `webSecurity: false`，因此渲染进程里直接 `window.require('fs' | 'path' | 'electron')`。
+- **IPC 两条**：
+  - `ipcRenderer.send('open-devtools')` → 主进程切换 DevTools（无返回）。
+  - `ipcRenderer.invoke('dialog:open', options)` → 主进程弹系统文件/目录对话框，返回选中路径数组（取消时为 `[]`）。所有系统对话框都走这条通道，渲染进程不再使用 `@electron/remote`。
+- 文件读写仍然由渲染进程直接调 `fs`，不经过 IPC。
 - 开发态由 `vue-cli-service electron:serve` 起 webpack dev server，主进程用 `WEBPACK_DEV_SERVER_URL` 加载；生产态 `createProtocol('app')` + `app://./index.html`。
 
 ## 目录结构
@@ -37,10 +40,8 @@ src/
   components/
     Box.vue              带标题的绝对定位面板
     SelectionList.vue    列表控件（选择 / 剪贴板 / 键盘导航）
-    Tree.vue             树控件（未完成）
-    Dialog.vue           空壳
-    Label.vue            绝对定位 label 包装
-  store/index.js         全部文件读写都在这一个文件里
+  store/index.js         打开 / 保存 / 关闭项目与全部文件读写
+  types.d.ts             数据模型类型（JSDoc 引用，不参与构建）
   style/                 reset.css + style.css（CSS 变量）
 ```
 
@@ -80,7 +81,14 @@ toAbout（初始） | toScene | toGameDB | toStoreDB | toSystemDB | toCommonEven
 
 1. `src/background.js` 创建窗口 —— 开发态加载 dev server，生产态加载 `app://`。
 2. 渲染进程 `src/main.js` 挂载 `App.vue`；`App.vue` 先 `document.title = settings.defaultTitle`，`currentWindow = 'toAbout'`。
-3. 用户「打开项目」→ `store.commit('openProject')`：弹目录选择框 → 递归扫描项目目录成文件清单 → 按固定文件名取 `Data/*.json`、按 `Map_NNNN.json` 拼场景数组 → `isOpened = true`，标题改为 `systemConfig.gameTitle - Game Studio`。
+3. 用户「打开项目」→ `store.dispatch('openProject')`：经 IPC 弹系统对话框 → 递归扫描项目目录成文件清单 → 按固定文件名取 `Data/*.json`、按 `Map_NNNN.json` 拼场景数组 → `commit('loadProject')` → `isOpened = true`，标题改为 `systemConfig.gameTitle - Game Studio`。
+
+## 工程约定
+
+- **写盘是原子的**：`store/index.js` 的 `writeFileAtomic` 先写 `<目标>.tmp` 再 `rename`，中途失败不会留下半个 JSON。
+- **编辑器类型提示**：根目录 `jsconfig.json` 配了 `@/*` 路径，`src/types.d.ts` 定义 `DataClass` / `Attr` / `DataItem` / `Scene` / `SystemConfig`。在 JSDoc 里写 `import('@/types').DataClass` 即可获得补全；`types.d.ts` 不进入构建。
+- **构建目标只面向 Electron**：`.browserslistrc` 只写 `Chrome >= 150`（Electron 45 的 Chromium 是 156）；`package.json` 用 `resolutions` 钉住新版 `caniuse-lite`，避免旧数据把目标解析成空集。
+- **打包只出 x64**：Electron 44 起不再发布 32 位 Windows 二进制，`vue.config.js` 的 `arch` 只留 `x64`。
 
 ## 快捷键
 

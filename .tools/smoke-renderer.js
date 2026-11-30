@@ -3,15 +3,11 @@
 const path = require('path')
 const { app, BrowserWindow } = require('electron')
 
-require('@electron/remote/main').initialize()
-app.disableHardwareAcceleration()
-
 app.whenReady().then(async () => {
   const win = new BrowserWindow({
     show: false,
     webPreferences: { nodeIntegration: true, contextIsolation: false, webSecurity: false },
   })
-  require('@electron/remote/main').enable(win.webContents)
 
   const errors = []
   win.webContents.on('console-message', (event, level, message) => {

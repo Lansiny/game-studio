@@ -516,7 +516,7 @@
 </template>
 
 <script>
-const { dialog } = window.require('@electron/remote')
+const { ipcRenderer } = window.require('electron')
 const path = window.require('path')
 import settings from '@/settings'
 import Box from '@/components/Box.vue'
@@ -553,12 +553,15 @@ export default {
       currentAttrIndex: 0,
       currentDefineOptIndex: 0,
       currentMode: 0,
+      /** @type {import('@/types').DataClass | null} */
       dataClassTemplate: null,
       tmpClass: null,
       tmpItem: null,
       tmpAttr: null,
       tmpOpt: null,
+      /** @type {import('@/types').DataClass[] | null} */
       dataList: null,
+      /** @type {import('@/types').Scene[] | null} */
       sceneList: null,
     }
   },
@@ -610,25 +613,31 @@ export default {
   },
   beforeDestroy() {},
   methods: {
-    handleSelectAssets(attr) {
+    async handleSelectAssets(attr) {
+      const prefix = this.$store.state.prefixPath
       try {
-        const prefix = this.$store.state.prefixPath
-        const defaultPath = path.join(prefix, '/Assets/', attr.constraintDir)
-        const filePath = dialog.showOpenDialogSync({ title: '选择', defaultPath })[0]
-        const val = filePath.split(path.join(prefix, '/Assets/'))[1]
-        this.currentItem.value[attr.id] = val
+        const picked = await ipcRenderer.invoke('dialog:open', {
+          title: '选择',
+          defaultPath: path.join(prefix, '/Assets/', attr.constraintDir),
+        })
+        if (!picked || !picked.length) return
+        this.currentItem.value[attr.id] = picked[0].split(path.join(prefix, '/Assets/'))[1]
       } catch (err) {
         return 0
       }
     },
-    handleSelectDir() {
+    async handleSelectDir() {
+      const prefix = this.$store.state.prefixPath
       try {
-        const prefix = this.$store.state.prefixPath
-        const defaultPath = path.join(prefix, '/Assets')
-        let filePath = ''
-        filePath = dialog.showOpenDialogSync({ title: '选择', defaultPath, properties: ['openDirectory'] })[0]
-        const val = filePath.split(path.join(prefix, '/Assets/'))[1]
-        this.dataList[this.currentClassIndex].attr[this.currentAttrIndex].constraintDir = val
+        const picked = await ipcRenderer.invoke('dialog:open', {
+          title: '选择',
+          defaultPath: path.join(prefix, '/Assets'),
+          properties: ['openDirectory'],
+        })
+        if (!picked || !picked.length) return
+        this.dataList[this.currentClassIndex].attr[this.currentAttrIndex].constraintDir = picked[0].split(
+          path.join(prefix, '/Assets/')
+        )[1]
       } catch (err) {
         return 0
       }
@@ -1042,5 +1051,3 @@ export default {
   },
 }
 </script>
-
-<style lang="scss" scoped></style>

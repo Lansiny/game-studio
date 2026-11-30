@@ -1,9 +1,30 @@
 import { createStore } from 'vuex'
 import settings from '@/settings'
-const { dialog } = window.require('@electron/remote')
+
 const { ipcRenderer } = window.require('electron')
 const fs = window.require('fs')
 const path = window.require('path')
+
+/** 先写临时文件再改名，避免中途失败留下半个文件 */
+function writeFileAtomic(file, content) {
+  const tmp = file + '.tmp'
+  fs.writeFileSync(tmp, content)
+  fs.renameSync(tmp, file)
+}
+
+/** 递归扫描目录，返回「名字 -> 绝对路径」或「名字 -> 子树」 */
+function scanDir(dir) {
+  const result = {}
+  for (const name of fs.readdirSync(dir, 'utf-8')) {
+    const target = path.join(dir, name)
+    if (fs.lstatSync(target).isDirectory()) {
+      result[name] = scanDir(target)
+    } else {
+      result[name] = target
+    }
+  }
+  return result
+}
 
 export default createStore({
   state: {
@@ -17,8 +38,8 @@ export default createStore({
       systemConfig: '{}',
     },
 
-    assetsPath: '{}',
-    dataPath: '{}',
+    assetsPath: {},
+    dataPath: {},
     prefixPath: '',
     projectStatus: {},
     isOpened: false,
@@ -54,9 +75,6 @@ export default createStore({
     writeSystemConfig: (state, systemConfig = {}) => {
       state.data.systemConfig = JSON.stringify(systemConfig)
     },
-    setCurrentPage: (state, path = '') => {
-      state.currentPage = path
-    },
     exit(state) {
       window.close()
     },
@@ -67,68 +85,15 @@ export default createStore({
       // TODO 项目创建功能
       console.log('该功能未完成，目前仅能打开 /template 目录下的模板项目.')
     },
-    openProject(state) {
-      function checkDir(assets, dir) {
-        const assetList = fs.readdirSync(dir, 'utf-8')
-        for (var i = 0; i < assetList.length; i++) {
-          const asset = path.join(dir.toString(), assetList[i])
-          const stat = fs.lstatSync(asset)
-          if (stat.isDirectory()) {
-            assets[assetList[i]] = {}
-            checkDir(assets[assetList[i]], path.join(asset, '/'))
-          } else {
-            assets[assetList[i]] = asset.toString()
-          }
-        }
-      }
-
-      const files = []
-      let projectPath = ''
-      try {
-        projectPath = dialog.showOpenDialogSync({
-          title: '打开项目',
-          defaultPath: 'game.project',
-          filters: [{ name: 'Project', extensions: ['project'] }],
-        })[0]
-      } catch (err) {
-        return false
-      }
-      const tmpArr = projectPath.split('\\')
-      tmpArr.pop()
-      state.prefixPath = tmpArr.join('\\') + '\\'
-      checkDir(files, state.prefixPath)
-      const dataPath = {
-        'StoreDB.json': files.Data['StoreDB.json'],
-        'GameDB.json': files.Data['GameDB.json'],
-        'SystemDB.json': files.Data['SystemDB.json'],
-        'Tileset.json': files.Data['Tileset.json'],
-        'SystemConfig.json': files.Data['SystemConfig.json'],
-        'CommonEvent.json': files.Data['CommonEvent.json'],
-      }
-      const scene = []
-      for (let key in files.Scene) {
-        if (key) {
-          const stat = fs.lstatSync(files.Scene[key])
-          if (!stat.isDirectory()) {
-            const index = parseInt(key.split('_')[1].split('.')[0])
-            scene[index] = JSON.parse(fs.readFileSync(files.Scene[key], 'utf-8'))
-          }
-        }
-      }
-      state.projectStatus = JSON.parse(fs.readFileSync(files['game.project'], 'utf-8'))
-      state.data.scene = JSON.stringify(scene)
-      state.data.gameDB = fs.readFileSync(dataPath['GameDB.json'], 'utf-8')
-      state.data.storeDB = fs.readFileSync(dataPath['StoreDB.json'], 'utf-8')
-      state.data.systemDB = fs.readFileSync(dataPath['SystemDB.json'], 'utf-8')
-      state.data.commonEvent = fs.readFileSync(dataPath['CommonEvent.json'], 'utf-8')
-      state.data.tileset = fs.readFileSync(dataPath['Tileset.json'], 'utf-8')
-      state.data.systemConfig = fs.readFileSync(dataPath['SystemConfig.json'], 'utf-8')
-      state.assetsPath = files.Assets
+    loadProject(state, { prefixPath, assetsPath, dataPath, projectStatus, data }) {
+      state.prefixPath = prefixPath
+      state.assetsPath = assetsPath
       state.dataPath = dataPath
+      state.projectStatus = projectStatus
+      Object.assign(state.data, data)
       state.isOpened = true
       document.title = JSON.parse(state.data.systemConfig).gameTitle + ' - ' + settings.defaultTitle
     },
-    readProject(state, projectPath = '') {},
     closeProject: state => {
       if (!state.isOpened) {
         return false
@@ -140,32 +105,35 @@ export default createStore({
       state.data.commonEvent = '[]'
       state.data.tileset = '[]'
       state.data.systemConfig = '{}'
-      state.assetsPath = ''
-      state.dataPath = ''
+      state.assetsPath = {}
+      state.dataPath = {}
       state.isOpened = false
       state.prefixPath = ''
       state.projectStatus = {}
       document.title = settings.defaultTitle
     },
     saveProject: state => {
-      fs.writeFileSync(path.join(state.prefixPath, '/game.project'), JSON.stringify(state.projectStatus))
-      fs.writeFileSync(state.dataPath['GameDB.json'], state.data.gameDB)
-      fs.writeFileSync(state.dataPath['StoreDB.json'], state.data.storeDB)
-      fs.writeFileSync(state.dataPath['SystemDB.json'], state.data.systemDB)
-      fs.writeFileSync(state.dataPath['Tileset.json'], state.data.tileset)
-      fs.writeFileSync(state.dataPath['CommonEvent.json'], state.data.commonEvent)
-      fs.writeFileSync(state.dataPath['SystemConfig.json'], state.data.systemConfig)
+      if (!state.isOpened) {
+        return false
+      }
+      writeFileAtomic(path.join(state.prefixPath, 'game.project'), JSON.stringify(state.projectStatus))
+      writeFileAtomic(state.dataPath['GameDB.json'], state.data.gameDB)
+      writeFileAtomic(state.dataPath['StoreDB.json'], state.data.storeDB)
+      writeFileAtomic(state.dataPath['SystemDB.json'], state.data.systemDB)
+      writeFileAtomic(state.dataPath['Tileset.json'], state.data.tileset)
+      writeFileAtomic(state.dataPath['CommonEvent.json'], state.data.commonEvent)
+      writeFileAtomic(state.dataPath['SystemConfig.json'], state.data.systemConfig)
       const scene = JSON.parse(state.data.scene)
       for (let i = 0; i < scene.length; i++) {
         scene[i].id = i
-        fs.writeFileSync(
-          path.join(state.prefixPath, '/Scene', 'Map_' + String(i).padStart(4, '0') + '.json'),
+        writeFileAtomic(
+          path.join(state.prefixPath, 'Scene', 'Map_' + String(i).padStart(4, '0') + '.json'),
           JSON.stringify(scene[i])
         )
       }
       state.data.scene = JSON.stringify(scene)
       // 清单里已不存在的场景文件一并删除，避免下次打开时被重新读入
-      const sceneDir = path.join(state.prefixPath, '/Scene')
+      const sceneDir = path.join(state.prefixPath, 'Scene')
       if (fs.existsSync(sceneDir)) {
         for (const file of fs.readdirSync(sceneDir)) {
           const match = /^Map_(\d+)\.json$/.exec(file)
@@ -173,6 +141,63 @@ export default createStore({
             fs.unlinkSync(path.join(sceneDir, file))
           }
         }
+      }
+    },
+  },
+  actions: {
+    async openProject({ commit }) {
+      let picked = []
+      try {
+        picked = await ipcRenderer.invoke('dialog:open', {
+          title: '打开项目',
+          defaultPath: 'game.project',
+          filters: [{ name: 'Project', extensions: ['project'] }],
+        })
+      } catch (err) {
+        console.error('打开项目失败：', err)
+        return false
+      }
+      if (!picked || !picked.length) {
+        return false
+      }
+      try {
+        const prefixPath = path.dirname(picked[0]) + path.sep
+        const files = scanDir(prefixPath)
+        const readData = name => fs.readFileSync(files.Data[name], 'utf-8')
+        const scene = []
+        for (const name of Object.keys(files.Scene || {})) {
+          const match = /^Map_(\d+)\.json$/.exec(name)
+          if (!match) {
+            continue
+          }
+          scene[Number(match[1])] = JSON.parse(fs.readFileSync(files.Scene[name], 'utf-8'))
+        }
+        commit('loadProject', {
+          prefixPath,
+          assetsPath: files.Assets,
+          dataPath: {
+            'StoreDB.json': files.Data['StoreDB.json'],
+            'GameDB.json': files.Data['GameDB.json'],
+            'SystemDB.json': files.Data['SystemDB.json'],
+            'Tileset.json': files.Data['Tileset.json'],
+            'SystemConfig.json': files.Data['SystemConfig.json'],
+            'CommonEvent.json': files.Data['CommonEvent.json'],
+          },
+          projectStatus: JSON.parse(fs.readFileSync(files['game.project'], 'utf-8')),
+          data: {
+            scene: JSON.stringify(scene),
+            gameDB: readData('GameDB.json'),
+            storeDB: readData('StoreDB.json'),
+            systemDB: readData('SystemDB.json'),
+            commonEvent: readData('CommonEvent.json'),
+            tileset: readData('Tileset.json'),
+            systemConfig: readData('SystemConfig.json'),
+          },
+        })
+        return true
+      } catch (err) {
+        console.error('读取项目文件失败：', err)
+        return false
       }
     },
   },

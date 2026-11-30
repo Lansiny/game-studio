@@ -1,19 +1,10 @@
 const { defineConfig } = require('@vue/cli-service')
 
 module.exports = defineConfig({
-  transpileDependencies: true,
   publicPath: process.env.NODE_ENV === 'production' ? './' : '/',
-  productionSourceMap: true,
 
-  configureWebpack: config => {
-    config.devtool = 'source-map'
-  },
-  chainWebpack(config) {
-    config.devtool(process.env.NODE_ENV === 'production' ? false : 'source-map')
-  },
   pluginOptions: {
     electronBuilder: {
-      externals: ['@electron/remote'],
       builderOptions: {
         productName: 'game_studio',
         asar: true,
@@ -37,7 +28,7 @@ module.exports = defineConfig({
           target: [
             {
               target: 'nsis',
-              arch: ['x64', 'ia32'],
+              arch: ['x64'],
             },
           ],
         },

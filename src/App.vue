@@ -89,7 +89,7 @@ export default {
     window.addEventListener('keydown', e => {
       if (e.key === 'F5') location.reload()
       else if (e.key === 'F12') this.$store.commit('devTools')
-      else if (e.ctrlKey && e.key === 'o') this.$store.commit('openProject')
+      else if (e.ctrlKey && e.key === 'o') this.handleClickMenuItem('openProject', 'action', false)
       else if (e.ctrlKey && e.key === 's') this.saveAll()
     })
 
@@ -107,7 +107,7 @@ export default {
         this.$store.commit('saveProject')
       }
     },
-    handleClickMenuItem(handle, type, disabled = true) {
+    async handleClickMenuItem(handle, type, disabled = true) {
       if (!disabled) {
         if (type === 'action') {
           if (handle === 'newProject') {
@@ -115,7 +115,7 @@ export default {
             //   this.changeMenuDisabledStatus('open')
             // }
           } else if (handle === 'openProject') {
-            this.$store.commit('openProject')
+            await this.$store.dispatch('openProject')
             if (this.$store.state.isOpened) {
               this.changeMenuDisabledStatus('open')
               this.currentWindow = 'toScene'
@@ -167,7 +167,7 @@ export default {
 }
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .container {
   position: relative;
 }
