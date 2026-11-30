@@ -54,7 +54,7 @@ function prepareProject() {
     {
       id: 0,
       name: '测试图集',
-      image: 'Graphic\\Tilesets\\rmmv_tilesets\\Outside_B.png',
+      image: 'Graphic\\Tilesets\\rmmv_tilesets\\outside_objects.png',
       tileWidth: 48,
       tileHeight: 48,
       margin: 0,

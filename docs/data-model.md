@@ -122,7 +122,7 @@
 {
   "id": 0,
   "name": "野外",
-  "image": "Graphic\\Tilesets\\rmmv_tilesets\\Outside_B.png",
+  "image": "Graphic\\Tilesets\\rmmv_tilesets\\outside_objects.png",
   "tileWidth": 32,
   "tileHeight": 32,
   "margin": 0,
@@ -138,7 +138,7 @@
 - `image` 相对 `Assets/`，用 `\` 分隔，推荐放在 `Graphic\Tilesets\`。
 - `rows` 由图片高度与切分参数推算；`passability` 长度 = `rows * columns`，每项是四方向阻挡掩码：`1` 下、`2` 左、`4` 右、`8` 上，`0` 四面可走、`15` 四面全堵。`animation` 是预留字段。
 - 模板项目的 `Tileset.json` 是空数组。
-- 模板里的示例素材在 `Assets/Graphic/Tilesets/rmmv_tilesets/`，是 RPG Maker MV 的 48×48 图集；`B` / `C` 是均匀格，`A1`–`A4` 的特殊排布见 `tileset-editor.md`。
+- 模板里的示例素材在 `Assets/Graphic/Tilesets/rmmv_tilesets/`，是 RPG Maker MV 的 48×48 图集，按 `<主题>_<用途>.png` 命名；各类别的含义见 `tileset-editor.md` 的「素材分类与命名」。
 
 编辑器的完整说明见 `tileset-editor.md`。
 

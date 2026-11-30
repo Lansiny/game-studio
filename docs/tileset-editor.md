@@ -12,14 +12,14 @@
 {
   "id": 0,
   "name": "野外",
-  "image": "Graphic\\Tilesets\\rmmv_tilesets\\Outside_B.png", // Assets 下相对路径，用 \ 分隔
+  "image": "Graphic\\Tilesets\\rmmv_tilesets\\outside_objects.png", // Assets 下相对路径，用 \ 分隔
   "tileWidth": 48,                      // 单块像素宽
   "tileHeight": 48,                     // 单块像素高
   "margin": 0,                          // 图片四周留白
   "spacing": 0,                         // 块与块之间的间距
   "columns": 16,                        // 每行块数
   "rows": 16,                           // 行数，由图片高度推算（只读）
-  "passability": [],                    // 每块通行度，长度 rows * columns，0 可通行 / 1 不可通行
+  "passability": [],                    // 每块四方向阻挡掩码，长度 rows * columns
   "animation": []                       // 动画帧组，预留字段
 }
 ```
@@ -90,11 +90,27 @@ index = row * columns + column
 - 切分参数：边距、间距、列数；行数与块数自动推算，切不满时给余量提示；显示被场景引用的数量。
 - 通行度：四方向掩码、方向器、全通 / 全堵、拖拽批量刷、预览红边标记。
 
+## 素材分类与命名
+
+`Assets/Graphic/Tilesets/rmmv_tilesets/` 是 RPG Maker MV 的 48×48 示例素材，文件名统一为 `<主题>_<用途>.png`：
+
+| 用途             | 后缀             | RMMV 类别 | 说明                                                   |
+| ---------------- | ---------------- | --------- | ------------------------------------------------------ |
+| 动画自动图块     | `_animated`      | A1        | 水、岩浆等带动画；和 A2 是同一套四角拼法，动画要运行时调 |
+| 地面 / 墙体      | `_ground`        | A2        | 自动图块，静态，室内外用                               |
+| 屋顶与外墙       | `_roof`          | A3        | 房屋用，通常在室外                                     |
+| 迷宫墙体         | `_maze_wall`     | A4        | 常与 A1 / A2 搭配，室内外都有                          |
+| 普通地板         | `_floor`         | A5        | 不自动过渡，按块直接贴                                 |
+| 场景物件         | `_objects`       | B         | 不分室内外                                             |
+| 场景物件（上层） | `_objects_upper` | C         | 不分室内外                                             |
+
+主题前缀：`dungeon_`、`inside_`、`outside_`、`world_`、`scifi_inside_`、`scifi_outside_`。例：`outside_roof.png`、`dungeon_maze_wall.png`。
+
 ## 未实现
 
 - 块尺寸可配置：目前固定 48×48，尺寸入口放到「游戏基本设置」。
 - 动画帧组。
-- 自动图块：`A1` / `A2` / `A3` / `A4` 是 RMMV 的自动图块、墙体、地板排布（如 A2 768×576、A4 768×720、A3 768×384），现在只支持 `B` / `C` 这类均匀图集。
+- 自动图块：`A1`–`A4` 的特殊排布（A2 768×576、A4 768×720、A3 768×384）还没解析，现在只支持均匀切分；A1 动画等运行时一起调。
 - 把外部图片复制进 `Assets/Graphic/Tilesets/`。
 
 ## 约定
