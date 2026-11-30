@@ -112,6 +112,7 @@
           <select v-model.number="currentTileset.kind" class="kind-select" @change="onKindChange">
             <option :value="0">普通（B/C 物件）</option>
             <option :value="2">地面自动图块（A2）</option>
+            <option :value="3">屋顶与外墙（A3）</option>
           </select>
         </div>
         <div class="prop-row">
@@ -137,7 +138,7 @@
         <div class="prop-row">
           <label>{{ isAutotile ? '组数' : '块数' }}</label>
           <span class="readonly-value">
-            {{ totalCount }}<template v-if="isAutotile">（每组 2×3 块）</template>
+            {{ totalCount }}<template v-if="isAutotile">（每组 {{ groupSizeText }}）</template>
           </span>
         </div>
         <div class="prop-row">
@@ -172,9 +173,7 @@
         </div>
         <div v-if="fitWarning" class="hint-block warn">{{ fitWarning }}</div>
         <div class="hint-block">块尺寸暂固定 48×48，可选尺寸等「游戏基本设置」再做。</div>
-        <div class="hint-block">
-          A2 自动图块按 2×3 图块为一组、编号从 1 开始，场景里画的是组编号，相邻同类自动拼接；普通元件按单块编号。
-        </div>
+        <div class="hint-block">{{ groupNote }}</div>
         <div class="hint-block">动画帧暂未开放；0 留给空的格子。</div>
       </template>
       <div v-else class="preview-empty">还没有元件集，点左侧「新建」。</div>
@@ -185,7 +184,7 @@
 <script>
 import settings from '@/settings'
 import SelectionList from '@/components/SelectionList.vue'
-import { groupLayout, groupOrigin, isAutotileTileset } from '@/tileset/autotile'
+import { groupLayout, groupOrigin, groupSize, isAutotileTileset } from '@/tileset/autotile'
 
 const path = window.require('path')
 const { ipcRenderer } = window.require('electron')
@@ -246,6 +245,16 @@ export default {
       if (!tileset) return 0
       if (isAutotileTileset(tileset)) return groupLayout(tileset).count
       return (this.layout.rows || 0) * (this.layout.columns || 0)
+    },
+    groupSizeText() {
+      const size = groupSize(this.currentTileset)
+      return size.columns + '×' + size.rows + ' 块'
+    },
+    groupNote() {
+      if (this.currentTileset && this.currentTileset.kind === 3) {
+        return 'A3 屋顶 / 外墙按 2×2 图块（96×96）为一组、编号从 1 开始；场景里画的是组编号，四边按 16 种墙面图案拼接。'
+      }
+      return 'A2 自动图块按 2×3 图块为一组、编号从 1 开始，场景里画的是组编号，相邻同类自动拼接；普通元件按单块编号。'
     },
     gridTiles() {
       const tileset = this.currentTileset

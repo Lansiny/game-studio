@@ -138,7 +138,7 @@
 - 块编号行优先：`index = row * columns + column`；场景 `tileList` 存 `index + 1`（0 留给空）。
 - `image` 相对 `Assets/`，用 `\` 分隔，推荐放在 `Graphic\Tilesets\`。
 - `rows` 由图片高度与切分参数推算；`passability` 长度 = `rows * columns`（A2 按组，长度 = 组数），每项是四方向阻挡掩码：`1` 下、`2` 左、`4` 右、`8` 上，`0` 四面可走、`15` 四面全堵。`animation` 是预留字段。
-- `kind`：`0` 普通元件（B/C 物件），`2` 地面自动图块（A2，2×3 图块为一组，768×576 图集 = 8×4 = 32 组）；`tileList` 存组编号，显示时按邻居拼四角。
+- `kind`：`0` 普通元件（B/C 物件），`2` 地面自动图块（A2，2×3 图块为一组，768×576 图集 = 8×4 = 32 组），`3` 屋顶 / 外墙（A3，2×2 图块为一组，768×384 图集 = 32 组）；A2/A3 的 `tileList` 存组编号，显示时按邻居拼四角或四边。
 - 模板项目的 `Tileset.json` 是空数组。
 - 模板里的示例素材在 `Assets/Graphic/Tilesets/rmmv_tilesets/`，是 RPG Maker MV 的 48×48 图集，按 `<主题>_<用途>.png` 命名；各类别的含义见 `tileset-editor.md` 的「素材分类与命名」。
 
