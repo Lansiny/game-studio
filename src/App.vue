@@ -38,9 +38,26 @@ export default {
       currentWindow: 'toAbout',
     }
   },
+  computed: {
+    windowTitle() {
+      if (!this.$store.state.isOpened) {
+        return settings.defaultTitle
+      }
+      const gameTitle = this.$store.getters.systemConfig.gameTitle || ''
+      const prefix = this.$store.getters.isDirty ? '未保存·' : ''
+      return `${prefix}${gameTitle} - ${settings.defaultTitle}`
+    },
+  },
+  watch: {
+    windowTitle: {
+      immediate: true,
+      handler(title) {
+        document.title = title
+      },
+    },
+  },
   mounted() {
     this.handleResize()
-    document.title = settings.defaultTitle
     window.addEventListener('resize', this.handleResize)
     ipcRenderer.on('menu-action', this.onMenuAction)
   },
@@ -49,8 +66,40 @@ export default {
     ipcRenderer.removeListener('menu-action', this.onMenuAction)
   },
   methods: {
+    enterEditor() {
+      this.currentWindow = 'toScene'
+      ipcRenderer.send('menu-state', true)
+    },
+    async confirmDiscard() {
+      if (!this.$store.getters.isDirty) {
+        return true
+      }
+      const index = await ipcRenderer.invoke('dialog:message', {
+        type: 'warning',
+        title: '未保存的更改',
+        message: '项目有未保存的更改。',
+        detail: '继续操作会丢弃这些更改。',
+        buttons: ['继续', '取消'],
+        defaultId: 1,
+        cancelId: 1,
+        noLink: true,
+      })
+      return index === 0
+    },
+    showMessage(message) {
+      return ipcRenderer.invoke('dialog:message', {
+        type: 'error',
+        title: '提示',
+        message,
+        buttons: ['确定'],
+        noLink: true,
+      })
+    },
     saveAll() {
-      if (this.$store.state.isOpened) {
+      if (!this.$store.state.isOpened) {
+        return
+      }
+      try {
         if (this.$refs.Scene) this.$refs.Scene.saveData()
         if (this.$refs.GameDB) this.$refs.GameDB.saveData()
         if (this.$refs.StoreDB) this.$refs.StoreDB.saveData()
@@ -58,23 +107,41 @@ export default {
         if (this.$refs.CommonEvent) this.$refs.CommonEvent.saveData()
         if (this.$refs.Tileset) this.$refs.Tileset.saveData()
         this.$store.commit('saveProject')
+      } catch (err) {
+        this.showMessage('保存失败：' + err)
       }
+    },
+    async newProject() {
+      const picked = await ipcRenderer.invoke('dialog:open', {
+        title: '新建项目：选择一个空目录',
+        properties: ['openDirectory', 'createDirectory'],
+      })
+      if (!picked || !picked.length) {
+        return
+      }
+      const result = await this.$store.dispatch('createProject', picked[0])
+      if (!result.ok) {
+        this.showMessage(result.message)
+        return
+      }
+      this.enterEditor()
     },
     async onMenuAction(event, handle) {
       if (handle === 'openProject') {
-        const opened = await this.$store.dispatch('openProject')
-        if (opened) {
-          this.currentWindow = 'toScene'
-          ipcRenderer.send('menu-state', true)
+        if (!(await this.confirmDiscard())) return
+        if (await this.$store.dispatch('openProject')) {
+          this.enterEditor()
         }
+      } else if (handle === 'newProject') {
+        if (!(await this.confirmDiscard())) return
+        await this.newProject()
       } else if (handle === 'closeProject') {
+        if (!(await this.confirmDiscard())) return
         this.$store.commit('closeProject')
         this.currentWindow = 'toAbout'
         ipcRenderer.send('menu-state', false)
       } else if (handle === 'saveAll') {
         this.saveAll()
-      } else if (handle === 'newProject') {
-        this.$store.commit('newProject')
       } else if (handle.startsWith('to')) {
         this.currentWindow = handle
       }

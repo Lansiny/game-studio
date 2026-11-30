@@ -563,6 +563,8 @@ export default {
       dataList: null,
       /** @type {import('@/types').Scene[] | null} */
       sceneList: null,
+      dataChanged: false,
+      commitTimer: null,
     }
   },
   computed: {
@@ -610,8 +612,12 @@ export default {
     this.maxAttrOption = settings.MaxDataAttrOptionQuantity
     this.dataClassTemplate = settings.dataClassTemplate
     this.sceneList = this.$store.getters.scene
+    this.$options.unwatchData = this.$watch('dataList', this.handleDataListChange, { deep: true })
   },
-  beforeDestroy() {},
+  beforeDestroy() {
+    if (this.$options.unwatchData) this.$options.unwatchData()
+    if (this.dataChanged) this.saveData()
+  },
   methods: {
     async handleSelectAssets(attr) {
       const prefix = this.$store.state.prefixPath
@@ -800,6 +806,11 @@ export default {
     getQuoteItemList(attr) {
       return this.dataList[attr.quoteClass] ? this.dataList[attr.quoteClass].itemList : []
     },
+    handleDataListChange() {
+      this.dataChanged = true
+      clearTimeout(this.commitTimer)
+      this.commitTimer = setTimeout(() => this.saveData(), 200)
+    },
     loadData() {
       if (this.currentDB === 'gameDB') {
         this.dataList = this.$store.getters.gameDB
@@ -810,6 +821,9 @@ export default {
       }
     },
     saveData() {
+      clearTimeout(this.commitTimer)
+      this.commitTimer = null
+      if (this.dataList === null) return
       if (this.currentDB === 'gameDB') {
         this.$store.commit('writeGameDB', this.dataList)
       } else if (this.currentDB === 'storeDB') {
@@ -817,6 +831,7 @@ export default {
       } else if (this.currentDB === 'systemDB') {
         this.$store.commit('writeSystemDB', this.dataList)
       }
+      this.dataChanged = false
     },
     onClick(index, name) {
       if (name === 'data-class') {

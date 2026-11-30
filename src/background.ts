@@ -1,6 +1,12 @@
 'use strict'
 
-import type { BrowserWindow, IpcMainEvent, IpcMainInvokeEvent, OpenDialogOptions } from 'electron'
+import type {
+  BrowserWindow,
+  IpcMainEvent,
+  IpcMainInvokeEvent,
+  MessageBoxOptions,
+  OpenDialogOptions,
+} from 'electron'
 
 const { app, protocol, BrowserWindow: BrowserWindowClass, Menu, ipcMain, dialog } = require('electron')
 const { createProtocol } = require('vue-cli-plugin-electron-builder/lib')
@@ -49,6 +55,11 @@ ipcMain.handle('dialog:open', (event: IpcMainInvokeEvent, options: OpenDialogOpt
   const win = BrowserWindowClass.getFocusedWindow()
   const result = win ? dialog.showOpenDialogSync(win, options) : dialog.showOpenDialogSync(options)
   return result || []
+})
+
+ipcMain.handle('dialog:message', (event: IpcMainInvokeEvent, options: MessageBoxOptions) => {
+  const win = BrowserWindowClass.getFocusedWindow()
+  return win ? dialog.showMessageBoxSync(win, options) : dialog.showMessageBoxSync(options)
 })
 
 ipcMain.on('menu-state', (event: IpcMainEvent, isOpened: boolean) => {

@@ -118,6 +118,8 @@ export default {
       tmpScene: null,
       ctx: null,
       canvas: null,
+      dataChanged: false,
+      commitTimer: null,
     }
   },
   mounted() {
@@ -133,6 +135,11 @@ export default {
         that.ctx = that.canvas.getContext('2d')
       })
     }
+    this.$options.unwatchData = this.$watch('scene', this.handleSceneChange, { deep: true })
+  },
+  beforeDestroy() {
+    if (this.$options.unwatchData) this.$options.unwatchData()
+    if (this.dataChanged) this.saveData()
   },
   computed: {
     listHeight() {
@@ -233,11 +240,20 @@ export default {
         e.target.value = max
       }
     },
+    handleSceneChange() {
+      this.dataChanged = true
+      clearTimeout(this.commitTimer)
+      this.commitTimer = setTimeout(() => this.saveData(), 200)
+    },
     loadData() {
       this.scene = this.$store.getters.scene
     },
     saveData() {
+      clearTimeout(this.commitTimer)
+      this.commitTimer = null
+      if (this.scene === null) return
       this.$store.commit('writeScene', this.scene)
+      this.dataChanged = false
     },
   },
 }

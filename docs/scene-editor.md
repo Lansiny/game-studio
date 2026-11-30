@@ -23,7 +23,7 @@ Box「场景设计」(宽 innerW - 260)
 
 | 字段               | 说明                                                      |
 | ------------------ | --------------------------------------------------------- |
-| `scene`            | 打开项目时从 `store.getters.scene` 取的副本               |
+| `scene`            | 打开项目时从 `store.getters.scene` 取的深拷贝副本；改动 200ms 防抖后自动回写 store |
 | `currentSceneIndex`| 当前场景下标                                              |
 | `currentLayerIndex`| 当前图层下标（默认 0）                                    |
 | `currentCellIndex` | 当前格子下标（默认 0）                                    |
