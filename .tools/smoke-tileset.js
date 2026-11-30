@@ -157,6 +157,65 @@ async function run() {
   })()`)
   log('opened', JSON.stringify(result.opened))
 
+  result.passability = await win.webContents.executeJavaScript(`(async () => {
+    const proxy = document.querySelector('.app-shell').__vueParentComponent.proxy
+    const view = proxy.$refs.Tileset
+    const tick = () => new Promise(resolve => proxy.$nextTick(resolve))
+    view.mode = 'passability'
+    await tick()
+    view.selectTile(1)
+    view.toggleDirection(8)
+    view.toggleDirection(1)
+    const maskUpDown = view.passabilityAt(1)
+    view.setSelectedPassability(15)
+    const maskAll = view.passabilityAt(1)
+    view.setSelectedPassability(0)
+    const maskNone = view.passabilityAt(1)
+
+    const tiles = document.querySelectorAll('.grid-tile')
+    const press = (element, button = 0, buttons = 1) =>
+      element.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, button, buttons }))
+    press(tiles[1])
+    tiles[2].dispatchEvent(new MouseEvent('mouseenter', { bubbles: true, buttons: 1 }))
+    tiles[3].dispatchEvent(new MouseEvent('mouseenter', { bubbles: true, buttons: 1 }))
+    window.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }))
+    const painted = [2, 3, 4].map(number => view.passabilityAt(number))
+    press(tiles[1], 2, 2)
+    window.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }))
+    const cleared = view.passabilityAt(2)
+    await tick()
+    const blockedCount = document.querySelectorAll('.grid-tile.blocked').length
+    const edgeCount = document.querySelectorAll('.grid-tile .edge').length
+
+    view.selectTile(3)
+    await tick()
+    const blockedDirs = document.querySelectorAll('.dir.blocked').length
+    const textAll = document.querySelector('.passability-value').textContent
+    view.selectTile(1)
+    await tick()
+    const textNone = document.querySelector('.passability-value').textContent
+
+    view.saveData()
+    proxy.$store.commit('saveProject')
+    return {
+      maskUpDown,
+      maskAll,
+      maskNone,
+      painted,
+      cleared,
+      blockedCount,
+      edgeCount,
+      blockedDirs,
+      textAll,
+      textNone,
+      arrayLength: view.currentTileset.passability.length,
+    }
+  })()`)
+  log('passability', JSON.stringify(result.passability))
+  const passFile = JSON.parse(fs.readFileSync(path.join(tmp, 'Data', 'Tileset.json'), 'utf-8'))
+  result.passFile = { length: passFile[0].passability.length, tile2: passFile[0].passability[1], tile3: passFile[0].passability[2] }
+  log('passFile', JSON.stringify(result.passFile))
+
   result.deleted = await win.webContents.executeJavaScript(`(async () => {
     const proxy = document.querySelector('.app-shell').__vueParentComponent.proxy
     const view = proxy.$refs.Tileset
@@ -199,6 +258,19 @@ async function run() {
     deleted: result.deleted.count === 1 && result.deleted.sceneTilesetId === 0,
     inserted: result.inserted.count === 2 && result.inserted.ids.join(',') === '0,1',
     saved: result.file.count === 2 && result.sceneFile === 0,
+    passability:
+      result.passability.maskUpDown === 9 &&
+      result.passability.maskAll === 15 &&
+      result.passability.maskNone === 0 &&
+      result.passability.painted.join(',') === '15,15,15' &&
+      result.passability.cleared === 0 &&
+      result.passability.blockedCount === 2 &&
+      result.passability.edgeCount === 8 &&
+      result.passability.blockedDirs === 4 &&
+      /四面全堵/.test(result.passability.textAll) &&
+      /四向可走/.test(result.passability.textNone) &&
+      result.passability.arrayLength === 256,
+    passFile: result.passFile.length === 256 && result.passFile.tile2 === 0 && result.passFile.tile3 === 15,
   }
 
   console.log(JSON.stringify({ result, checks }, null, 2))

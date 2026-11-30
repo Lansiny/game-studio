@@ -49,6 +49,16 @@
         <span class="toolbar-divider"></span>
         <button title="重新读取图片" :disabled="!hasImage" @click="reloadImage">重新加载</button>
         <span class="toolbar-divider"></span>
+        <button title="切分预览" :class="{ active: mode === 'split' }" @click="mode = 'split'">切分</button>
+        <button
+          title="通行度配置：左键拖拽涂全堵，右键拖拽涂全通"
+          :class="{ active: mode === 'passability' }"
+          :disabled="!hasImage"
+          @click="mode = 'passability'"
+        >
+          通行度
+        </button>
+        <span class="toolbar-divider"></span>
         <span class="selection-text">已选 {{ selectedTile ? '#' + selectedTile : '—' }}</span>
       </div>
       <div ref="scroll" class="preview-scroll">
@@ -68,11 +78,20 @@
               v-for="tile in gridTiles"
               :key="tile.index"
               class="grid-tile"
-              :class="{ selected: selectedTile === tile.index + 1 }"
+              :class="{ selected: selectedTile === tile.index + 1, blocked: mode === 'passability' && tile.mask > 0 }"
               :style="tile.style"
               @click="selectTile(tile.index + 1)"
+              @mousedown.prevent="onTileDown($event, tile.index + 1)"
+              @mouseenter="onTileEnter($event, tile.index + 1)"
+              @contextmenu.prevent
             >
               <span class="grid-index">{{ tile.index + 1 }}</span>
+              <template v-if="mode === 'passability'">
+                <span v-if="tile.mask & 8" class="edge edge-up"></span>
+                <span v-if="tile.mask & 1" class="edge edge-down"></span>
+                <span v-if="tile.mask & 2" class="edge edge-left"></span>
+                <span v-if="tile.mask & 4" class="edge edge-right"></span>
+              </template>
             </div>
           </div>
         </div>
@@ -116,6 +135,32 @@
           <label>引用</label>
           <span class="readonly-value">{{ usedByScenes }} 个场景</span>
         </div>
+        <div class="passability-block">
+          <div class="passability-head">
+            <span>通行度</span>
+            <span class="passability-value">{{ selectedPassabilityText }}</span>
+          </div>
+          <div class="dir-pad">
+            <button class="dir dir-up" :class="{ blocked: isDirectionBlocked(8) }" title="上方" @click="toggleDirection(8)">
+              ↑
+            </button>
+            <button class="dir dir-left" :class="{ blocked: isDirectionBlocked(2) }" title="左侧" @click="toggleDirection(2)">
+              ←
+            </button>
+            <span class="dir-center" :style="selectedTileStyle"></span>
+            <button class="dir dir-right" :class="{ blocked: isDirectionBlocked(4) }" title="右侧" @click="toggleDirection(4)">
+              →
+            </button>
+            <button class="dir dir-down" :class="{ blocked: isDirectionBlocked(1) }" title="下方" @click="toggleDirection(1)">
+              ↓
+            </button>
+          </div>
+          <div class="passability-actions">
+            <button @click="setSelectedPassability(0)">四面全通</button>
+            <button @click="setSelectedPassability(15)">四面全堵</button>
+          </div>
+          <div class="hint-block">红边 = 该方向不能走；0 = 四面可走，15 = 四面全堵。切到「通行度」后可在预览里拖拽批量刷。</div>
+        </div>
         <div v-if="fitWarning" class="hint-block warn">{{ fitWarning }}</div>
         <div class="hint-block">块尺寸暂固定 48×48，可选尺寸等「游戏基本设置」再做。</div>
         <div class="hint-block">通行度、动画帧暂未开放；编号从 1 开始，0 留给空的格子。</div>
@@ -132,6 +177,9 @@ import SelectionList from '@/components/SelectionList.vue'
 const path = window.require('path')
 const { ipcRenderer } = window.require('electron')
 
+const DIRECTION_BITS = [8, 1, 2, 4]
+const DIRECTION_NAMES = { 8: '上', 1: '下', 2: '左', 4: '右' }
+
 export default {
   name: 'Tileset',
   components: { SelectionList },
@@ -147,6 +195,9 @@ export default {
       imageKey: 0,
       zoom: 1,
       selectedTile: 0,
+      mode: 'split',
+      painting: false,
+      paintMask: 15,
       dataChanged: false,
       commitTimer: null,
     }
@@ -184,6 +235,7 @@ export default {
         for (let column = 0; column < layout.columns; column++) {
           tiles.push({
             index: row * layout.columns + column,
+            mask: this.passabilityAt(row * layout.columns + column + 1),
             style: {
               left: (tileset.margin + column * (tileset.tileWidth + tileset.spacing)) * zoom + 'px',
               top: (tileset.margin + row * (tileset.tileHeight + tileset.spacing)) * zoom + 'px',
@@ -236,6 +288,43 @@ export default {
       if (restHeight > 0) parts.push('底部 ' + restHeight + 'px')
       return '图片有 ' + parts.join('、') + ' 没有切进块里，检查边距、间距和列数。'
     },
+    selectedPassabilityMask() {
+      return this.passabilityAt(this.selectedTile)
+    },
+    selectedPassabilityText() {
+      if (!this.selectedTile) return '未选块'
+      const mask = this.selectedPassabilityMask
+      if (mask === 0) return '0 · 四向可走'
+      if (mask === 15) return '15 · 四面全堵'
+      const blocked = DIRECTION_BITS.filter(bit => mask & bit).map(bit => DIRECTION_NAMES[bit])
+      const passable = DIRECTION_BITS.filter(bit => !(mask & bit)).map(bit => DIRECTION_NAMES[bit])
+      return `${mask} · 阻挡${blocked.join('')}，可走${passable.join('')}`
+    },
+    selectedTileStyle() {
+      const tileset = this.currentTileset
+      if (!tileset || !tileset.image || !this.selectedTile || !this.imageNaturalWidth) return null
+      const cell = 34
+      const tileWidth = Math.max(1, tileset.tileWidth || 48)
+      const tileHeight = Math.max(1, tileset.tileHeight || 48)
+      const columns = Math.max(1, tileset.columns || 1)
+      const rows = Math.max(1, tileset.rows || 1)
+      const margin = Math.max(0, tileset.margin || 0)
+      const spacing = Math.max(0, tileset.spacing || 0)
+      const scale = cell / tileWidth
+      const sheetWidth = margin * 2 + columns * tileWidth + Math.max(0, columns - 1) * spacing
+      const sheetHeight = margin * 2 + rows * tileHeight + Math.max(0, rows - 1) * spacing
+      const index = this.selectedTile - 1
+      const column = index % columns
+      const row = Math.floor(index / columns)
+      return {
+        width: cell + 'px',
+        height: cell + 'px',
+        backgroundImage: 'url("' + this.imageSrc + '")',
+        backgroundSize: sheetWidth * scale + 'px ' + sheetHeight * scale + 'px',
+        backgroundPosition:
+          -(margin + column * (tileWidth + spacing)) * scale + 'px ' + -(margin + row * (tileHeight + spacing)) * scale + 'px',
+      }
+    },
     emptyText() {
       if (!this.currentTileset) return '点左侧「新建」添加一个元件集。'
       if (!this.currentTileset.image) return '还没有选择图集图片，在右侧点「选择」。'
@@ -246,14 +335,19 @@ export default {
     currentIndex() {
       this.resetImage()
     },
+    mode() {
+      this.painting = false
+    },
   },
   mounted() {
     this.loadData()
     this.maxTileset = settings.MaxTilesetQuantity
     this.tilesetTemplate = settings.tilesetTemplate
     this.$options.unwatchData = this.$watch('tilesetList', this.handleDataChange, { deep: true })
+    window.addEventListener('mouseup', this.stopPassabilityPaint)
   },
   beforeDestroy() {
+    window.removeEventListener('mouseup', this.stopPassabilityPaint)
     if (this.$options.unwatchData) this.$options.unwatchData()
     if (this.dataChanged) this.saveData()
   },
@@ -348,11 +442,49 @@ export default {
       this.imageFailed = false
       this.imageKey += 1
       this.selectedTile = 0
+      this.painting = false
     },
     selectTile(number) {
       const total = this.layout.rows * this.layout.columns
       if (number < 1 || number > total) return
       this.selectedTile = number
+    },
+    passabilityAt(number) {
+      const tileset = this.currentTileset
+      if (!tileset || !Array.isArray(tileset.passability) || !number) return 0
+      return tileset.passability[number - 1] || 0
+    },
+    setPassability(number, mask) {
+      const tileset = this.currentTileset
+      if (!tileset || !number) return
+      const total = this.layout.rows * this.layout.columns
+      if (number < 1 || number > total) return
+      if (!Array.isArray(tileset.passability)) tileset.passability = []
+      while (tileset.passability.length < total) tileset.passability.push(0)
+      tileset.passability[number - 1] = Number(mask) & 15
+    },
+    setSelectedPassability(mask) {
+      this.setPassability(this.selectedTile, mask)
+    },
+    toggleDirection(bit) {
+      this.setSelectedPassability(this.selectedPassabilityMask ^ bit)
+    },
+    isDirectionBlocked(bit) {
+      return (this.selectedPassabilityMask & bit) !== 0
+    },
+    onTileDown(event, number) {
+      if (this.mode !== 'passability') return
+      this.selectTile(number)
+      this.painting = true
+      this.paintMask = event.button === 2 ? 0 : 15
+      this.setPassability(number, this.paintMask)
+    },
+    onTileEnter(event, number) {
+      if (this.mode !== 'passability' || !this.painting) return
+      this.setPassability(number, event.buttons & 2 ? 0 : this.paintMask)
+    },
+    stopPassabilityPaint() {
+      this.painting = false
     },
     fit() {
       const tileset = this.currentTileset
@@ -626,6 +758,153 @@ export default {
   border-color: var(--accent);
   background: rgba(79, 140, 255, 0.18);
   box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.grid-tile.blocked {
+  background: rgba(232, 88, 88, 0.24);
+  border-color: rgba(255, 130, 130, 0.75);
+}
+
+.grid-tile.blocked:hover {
+  background: rgba(232, 88, 88, 0.34);
+}
+
+.edge {
+  position: absolute;
+  background: rgba(255, 120, 120, 0.95);
+  pointer-events: none;
+}
+
+.edge-up {
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 3px;
+}
+
+.edge-down {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+}
+
+.edge-left {
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+}
+
+.edge-right {
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+}
+
+.preview-toolbar button.active {
+  background: var(--accent-soft);
+  border-color: rgba(79, 140, 255, 0.45);
+  color: var(--accent-hover);
+}
+
+.passability-block {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 2px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.passability-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.passability-value {
+  color: var(--accent-hover);
+  font-size: 12px;
+}
+
+.dir-pad {
+  display: grid;
+  grid-template-columns: 34px 34px 34px;
+  grid-template-rows: 26px 34px 26px;
+  gap: 4px;
+  justify-content: center;
+  align-items: center;
+}
+
+.dir {
+  position: static;
+  width: 34px;
+  height: 26px;
+  padding: 0;
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.dir:hover {
+  border-color: var(--text-muted);
+  color: var(--text);
+}
+
+.dir.blocked {
+  background: rgba(232, 88, 88, 0.22);
+  border-color: rgba(255, 130, 130, 0.7);
+  color: #ffb3b3;
+}
+
+.dir-up {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.dir-left {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.dir-center {
+  grid-column: 2;
+  grid-row: 2;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+
+.dir-right {
+  grid-column: 3;
+  grid-row: 2;
+}
+
+.dir-down {
+  grid-column: 2;
+  grid-row: 3;
+}
+
+.passability-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.passability-actions button {
+  position: static;
+  height: 26px;
+  font-size: 13px;
 }
 
 .selection-text {

@@ -67,6 +67,7 @@
           当前块 {{ currentTile ? '#' + currentTile : '—' }}
         </span>
         <span class="status-item">块 {{ hoverTileText }}</span>
+        <span class="status-item">通行 {{ hoverPassabilityText }}</span>
         <span class="status-item">{{ zoomPercent }}</span>
         <span v-if="tileLengthWarning" class="status-item warn">当前图层 tileList 长度与宽高不一致</span>
       </div>
@@ -361,6 +362,20 @@ export default {
       if (!this.hover) return '—'
       const number = this.hover.tile || 0
       return number ? '#' + number : '空'
+    },
+    hoverPassabilityText() {
+      if (!this.hover || !this.currentTileset) return '—'
+      const number = this.hover.tile || 0
+      if (!number) return '空'
+      const mask = Number(this.currentTileset.passability[number - 1] || 0)
+      if (mask === 0) return '四通'
+      if (mask === 15) return '全堵'
+      const names = []
+      if (mask & 8) names.push('上')
+      if (mask & 1) names.push('下')
+      if (mask & 2) names.push('左')
+      if (mask & 4) names.push('右')
+      return '挡' + names.join('')
     },
     cellText() {
       if (!this.hover) return '—'

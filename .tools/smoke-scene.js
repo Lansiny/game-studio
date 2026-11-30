@@ -492,7 +492,7 @@ async function run() {
   const checks = {
     layout: result.layout.toolButtons === 19 && result.layout.layerButtons === 5 && result.layout.tabsLast,
     canvas: result.layout.canvasSize === '144x144' && result.layout.grid && result.layout.selected === '0px',
-    status: statusText.includes('坐标 (0, 0)') && statusText.includes('图层 1 / 5'),
+    status: statusText.includes('坐标 (0, 0)') && statusText.includes('图层 1 / 5') && statusText.includes('通行 四通'),
     mode: result.mode.eventDim && !result.mode.mapDim,
     zoom: result.zoom.zoomIn === '180px' && result.zoom.reset === '144px',
     switched: result.switched.away === 0 && result.switched.back === 19,

@@ -129,14 +129,14 @@
   "spacing": 0,
   "columns": 8,
   "rows": 8,
-  "passability": [],
+  "passability": [0, 0, 9, 15],
   "animation": []
 }
 ```
 
 - 块编号行优先：`index = row * columns + column`；场景 `tileList` 存 `index + 1`（0 留给空）。
 - `image` 相对 `Assets/`，用 `\` 分隔，推荐放在 `Graphic\Tilesets\`。
-- `rows` 由图片高度与切分参数推算；`passability` 长度 = `rows * columns`，`0` 可通行 / `1` 不可通行；`animation` 是预留字段。
+- `rows` 由图片高度与切分参数推算；`passability` 长度 = `rows * columns`，每项是四方向阻挡掩码：`1` 下、`2` 左、`4` 右、`8` 上，`0` 四面可走、`15` 四面全堵。`animation` 是预留字段。
 - 模板项目的 `Tileset.json` 是空数组。
 - 模板里的示例素材在 `Assets/Graphic/Tilesets/rmmv_tilesets/`，是 RPG Maker MV 的 48×48 图集；`B` / `C` 是均匀格，`A1`–`A4` 的特殊排布见 `tileset-editor.md`。
 
