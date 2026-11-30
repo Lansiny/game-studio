@@ -8,6 +8,6 @@
 | `data-model.md`      | 项目目录约定与 JSON 数据模型（`.project` / `Data` / `Scene` / `Tileset`） |
 | `database-editor.md` | 数据库编辑器（GameDB / StoreDB / SystemDB）的界面与交互规则 |
 | `scene-editor.md`    | 场景编辑器现状、场景数据结构、绘制流程                   |
-| `tileset-editor.md`  | 地图元件编辑器：Tileset 数据结构、界面草案、最小版范围   |
+| `tileset-editor.md`  | 地图元件编辑器：Tileset 数据结构、界面与交互、已实现与未实现 |
 | `components.md`      | 通用组件（Icon / SelectionList）与全局样式约定           |
 | `settings.md`        | 文案约定、`src/settings.ts` 常量与模板                   |

@@ -130,7 +130,7 @@ export default {
     }
   },
   mounted() {
-    this.cellSize = 48 // 暂时这么定
+    this.cellSize = 48 // 暂固定 48×48，之后跟随「游戏基本设置」的图块尺寸
     this.maxSize = settings.MaxTileMapSize
     this.maxScene = settings.MaxSceneQuantity
     this.sceneTemplate = settings.sceneTemplate

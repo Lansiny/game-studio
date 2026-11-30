@@ -19,7 +19,7 @@
             └─ div 网格覆盖层     每个 tileList 元素一个 div，点击记录 currentCellIndex
 ```
 
-- `cellSize` 在 `data` 里声明为 32，`mounted` 里改成 48（目前只有 48 这一路生效）。
+- `cellSize` 在 `data` 里声明为 32，`mounted` 里改成 48；暂固定 48×48，之后跟随「游戏基本设置」的图块尺寸。
 - 画布尺寸 = `width * cellSize` × `height * cellSize`，外层 `.boundary` 负责滚动。
 - 网格层用 `display: inline-grid` + `grid-template-columns: auto ...`（按 `width` 拼 N 个 `auto`）。
 - 单元格样式：`editMode === 'event'` 时选中格显示虚线框；`editMode === 'layer'` 时所有格都有 hover 虚线。

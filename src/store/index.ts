@@ -1,6 +1,6 @@
 import { createStore } from 'vuex'
 import type { ActionContext } from 'vuex'
-import type { DataClass, Scene, SystemConfig } from '@/types'
+import type { DataClass, Scene, SystemConfig, Tileset } from '@/types'
 
 const fs: typeof import('fs') = window.require('fs')
 const path: typeof import('path') = window.require('path')
@@ -26,7 +26,7 @@ interface ProjectData {
   storeDB: DataClass[]
   systemDB: DataClass[]
   commonEvent: unknown[]
-  tileset: unknown[]
+  tileset: Tileset[]
   systemConfig: SystemConfig
 }
 
@@ -116,7 +116,7 @@ function readProject(prefixPath: string): LoadProjectPayload {
       storeDB: readJSON('StoreDB.json') as DataClass[],
       systemDB: readJSON('SystemDB.json') as DataClass[],
       commonEvent: readJSON('CommonEvent.json') as unknown[],
-      tileset: readJSON('Tileset.json') as unknown[],
+      tileset: readJSON('Tileset.json') as Tileset[],
       systemConfig: readJSON('SystemConfig.json') as SystemConfig,
     },
   }
@@ -149,7 +149,7 @@ export default createStore<RootState>({
     storeDB: (state: RootState): DataClass[] => clone(state.data.storeDB),
     systemDB: (state: RootState): DataClass[] => clone(state.data.systemDB),
     commonEvent: (state: RootState): unknown[] => clone(state.data.commonEvent),
-    tileset: (state: RootState): unknown[] => clone(state.data.tileset),
+    tileset: (state: RootState): Tileset[] => clone(state.data.tileset),
     systemConfig: (state: RootState): SystemConfig => clone(state.data.systemConfig),
     isDirty: (state: RootState): boolean => state.dirty,
   },
@@ -174,7 +174,7 @@ export default createStore<RootState>({
       state.data.commonEvent = clone(commonEvent)
       state.dirty = true
     },
-    writeTileset: (state: RootState, tileset: unknown[] = []) => {
+    writeTileset: (state: RootState, tileset: Tileset[] = []) => {
       state.data.tileset = clone(tileset)
       state.dirty = true
     },

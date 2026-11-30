@@ -1,4 +1,4 @@
-import type { DataClass, Scene } from '@/types'
+import type { DataClass, Scene, Tileset } from '@/types'
 
 export default {
   // 编辑器默认名称
@@ -13,6 +13,8 @@ export default {
   MaxDataAttrOptionQuantity: 100,
   // 场景编辑器中最大场景数量
   MaxSceneQuantity: 10000,
+  // 地图元件集数量上限
+  MaxTilesetQuantity: 1000,
   // 网格地图最大尺寸,这里以格子数计量
   MaxTileMapSize: 200,
   // 数据类空模板
@@ -47,4 +49,18 @@ export default {
     ],
     event: [],
   } satisfies Scene,
+  // 地图元件集空模板；块尺寸暂固定 48×48，尺寸可选等「游戏基本设置」再做
+  tilesetTemplate: {
+    id: 0,
+    name: '新建元件集',
+    image: '',
+    tileWidth: 48,
+    tileHeight: 48,
+    margin: 0,
+    spacing: 0,
+    columns: 16,
+    rows: 16,
+    passability: [],
+    animation: [],
+  } satisfies Tileset,
 }

@@ -1,25 +1,620 @@
 <template>
-  <div>Tileset</div>
+  <div class="ts-layout">
+    <!-- 元件集列表 -->
+    <section class="panel">
+      <div class="panel-head">元件集</div>
+      <div class="field-row">
+        <label>名称</label>
+        <input
+          class="field-input"
+          :value="currentTileset ? currentTileset.name : ''"
+          :disabled="!currentTileset"
+          placeholder="&lt;空&gt;"
+          spellcheck="false"
+          @input="onNameInput"
+        />
+      </div>
+      <SelectionList
+        v-if="tilesetList !== null"
+        name="tileset"
+        label="name"
+        :styleList="{ position: 'static', flex: '1 1 0', minHeight: '0' }"
+        :list="tilesetList"
+        :max="maxTileset"
+        :active="currentIndex"
+        @onclick="onClick"
+        @selectUp="onSelectUp"
+        @selectDown="onSelectDown"
+      />
+      <div class="actions">
+        <button title="新建一个元件集" @click="onInsert">新建</button>
+        <button title="复制当前元件集" @click="onCopy">复制</button>
+        <button title="删除当前元件集" :disabled="!tilesetList || tilesetList.length <= 1" @click="onDelete">
+          删除
+        </button>
+      </div>
+    </section>
+
+    <!-- 图集预览 -->
+    <section class="panel">
+      <div class="panel-head">
+        图集预览
+        <span class="meta">{{ previewMeta }}</span>
+      </div>
+      <div class="preview-toolbar">
+        <button title="缩小" :disabled="!hasImage" @click="zoomOut">－</button>
+        <span class="zoom-text">{{ zoomPercent }}</span>
+        <button title="放大" :disabled="!hasImage" @click="zoomIn">＋</button>
+        <button title="适应当前区域" :disabled="!hasImage" @click="zoomFit">适应</button>
+        <span class="toolbar-divider"></span>
+        <button title="重新读取图片" :disabled="!hasImage" @click="reloadImage">重新加载</button>
+      </div>
+      <div ref="scroll" class="preview-scroll">
+        <div v-if="!hasImage" class="preview-empty">{{ emptyText }}</div>
+        <div v-else class="preview-stage" :style="stageStyle">
+          <img
+            :key="imageKey"
+            ref="image"
+            class="preview-img"
+            :src="imageSrc"
+            alt=""
+            @load="onImageLoad"
+            @error="onImageError"
+          />
+          <div class="grid-overlay">
+            <div v-for="tile in gridTiles" :key="tile.index" class="grid-tile" :style="tile.style">
+              <span class="grid-index">{{ tile.index + 1 }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 属性 -->
+    <section class="panel">
+      <div class="panel-head">属性</div>
+      <template v-if="currentTileset">
+        <div class="prop-row">
+          <label>图片</label>
+          <input class="field-input" :value="currentTileset.image" readonly placeholder="未选择" />
+          <button class="btn-inline" @click="selectImage">选择</button>
+        </div>
+        <div class="prop-row">
+          <label>块尺寸</label>
+          <span class="readonly-value">{{ currentTileset.tileWidth }} × {{ currentTileset.tileHeight }}</span>
+        </div>
+        <div class="prop-row">
+          <label>边距</label>
+          <input v-model.number="currentTileset.margin" class="num-input" type="number" min="0" @change="recalcLayout" />
+        </div>
+        <div class="prop-row">
+          <label>间距</label>
+          <input v-model.number="currentTileset.spacing" class="num-input" type="number" min="0" @change="recalcLayout" />
+        </div>
+        <div class="prop-row">
+          <label>列数</label>
+          <input v-model.number="currentTileset.columns" class="num-input" type="number" min="1" @change="recalcLayout" />
+        </div>
+        <div class="prop-row">
+          <label>行数</label>
+          <span class="readonly-value">{{ layout.rows }}（自动）</span>
+        </div>
+        <div class="prop-row">
+          <label>块数</label>
+          <span class="readonly-value">{{ layout.rows * layout.columns }}</span>
+        </div>
+        <div class="hint-block">块尺寸暂固定 48×48，可选尺寸等「游戏基本设置」再做。</div>
+        <div class="hint-block">通行度、动画帧暂未开放；编号从 1 开始，0 留给空的格子。</div>
+      </template>
+      <div v-else class="preview-empty">还没有元件集，点左侧「新建」。</div>
+    </section>
+  </div>
 </template>
 
 <script>
+import settings from '@/settings'
+import SelectionList from '@/components/SelectionList.vue'
+
+const path = window.require('path')
+const { ipcRenderer } = window.require('electron')
+
 export default {
   name: 'Tileset',
+  components: { SelectionList },
   data() {
     return {
-      tilesetList: [],
+      tilesetList: null,
+      tilesetTemplate: null,
+      maxTileset: 0,
+      currentIndex: 0,
+      imageNaturalWidth: 0,
+      imageNaturalHeight: 0,
+      imageFailed: false,
+      imageKey: 0,
+      zoom: 1,
+      dataChanged: false,
+      commitTimer: null,
     }
   },
-  computed: {},
+  computed: {
+    currentTileset() {
+      if (!this.tilesetList || !this.tilesetList.length) return null
+      return this.tilesetList[this.currentIndex] || null
+    },
+    imageSrc() {
+      const tileset = this.currentTileset
+      if (!tileset || !tileset.image) return ''
+      const abs = path.join(this.$store.state.prefixPath, 'Assets', tileset.image)
+      return 'file:///' + encodeURI(abs.replace(/\\/g, '/')).replace(/#/g, '%23')
+    },
+    hasImage() {
+      return !!this.imageSrc && !this.imageFailed
+    },
+    layout() {
+      const tileset = this.currentTileset
+      const width = this.imageNaturalWidth
+      const height = this.imageNaturalHeight
+      if (!tileset || !width || !height) return { columns: 0, rows: 0 }
+      const fit = this.fit()
+      const columns = Math.min(Math.max(1, tileset.columns || fit.columns), Math.max(1, fit.columns))
+      return { columns, rows: fit.rows }
+    },
+    gridTiles() {
+      const tileset = this.currentTileset
+      const layout = this.layout
+      if (!tileset || !this.hasImage || !layout.columns || !layout.rows) return []
+      const zoom = this.zoom
+      const tiles = []
+      for (let row = 0; row < layout.rows; row++) {
+        for (let column = 0; column < layout.columns; column++) {
+          tiles.push({
+            index: row * layout.columns + column,
+            style: {
+              left: (tileset.margin + column * (tileset.tileWidth + tileset.spacing)) * zoom + 'px',
+              top: (tileset.margin + row * (tileset.tileHeight + tileset.spacing)) * zoom + 'px',
+              width: tileset.tileWidth * zoom + 'px',
+              height: tileset.tileHeight * zoom + 'px',
+            },
+          })
+        }
+      }
+      return tiles
+    },
+    stageStyle() {
+      return {
+        width: this.imageNaturalWidth * this.zoom + 'px',
+        height: this.imageNaturalHeight * this.zoom + 'px',
+      }
+    },
+    previewMeta() {
+      if (!this.currentTileset) return '无元件集'
+      if (!this.currentTileset.image) return '未选择图片'
+      if (this.imageFailed) return '图片加载失败'
+      if (!this.imageNaturalWidth) return '读取中…'
+      return `${this.imageNaturalWidth}×${this.imageNaturalHeight} · ${this.layout.columns} 列 × ${this.layout.rows} 行 · ${
+        this.layout.columns * this.layout.rows
+      } 块`
+    },
+    zoomPercent() {
+      return Math.round(this.zoom * 100) + '%'
+    },
+    emptyText() {
+      if (!this.currentTileset) return '点左侧「新建」添加一个元件集。'
+      if (!this.currentTileset.image) return '还没有选择图集图片，在右侧点「选择」。'
+      return '图片读取失败，确认文件还在 Assets 下。'
+    },
+  },
+  watch: {
+    currentIndex() {
+      this.resetImage()
+    },
+  },
   mounted() {
     this.loadData()
+    this.maxTileset = settings.MaxTilesetQuantity
+    this.tilesetTemplate = settings.tilesetTemplate
+    this.$options.unwatchData = this.$watch('tilesetList', this.handleDataChange, { deep: true })
   },
-  beforeDestroy() {},
+  beforeDestroy() {
+    if (this.$options.unwatchData) this.$options.unwatchData()
+    if (this.dataChanged) this.saveData()
+  },
   methods: {
-    loadData() {},
-    saveData() {},
+    loadData() {
+      this.tilesetList = this.$store.getters.tileset
+    },
+    saveData() {
+      if (this.tilesetList === null) return
+      clearTimeout(this.commitTimer)
+      this.commitTimer = null
+      this.dataChanged = false
+      this.$store.commit('writeTileset', this.tilesetList)
+    },
+    handleDataChange() {
+      this.dataChanged = true
+      clearTimeout(this.commitTimer)
+      this.commitTimer = setTimeout(() => this.saveData(), 200)
+    },
+    onNameInput(event) {
+      if (this.currentTileset) this.currentTileset.name = event.target.value
+    },
+    onClick(index) {
+      this.currentIndex = index
+    },
+    onSelectUp() {
+      if (this.currentIndex > 0) this.currentIndex -= 1
+    },
+    onSelectDown() {
+      if (this.tilesetList && this.currentIndex < this.tilesetList.length - 1) this.currentIndex += 1
+    },
+    renumber() {
+      if (!this.tilesetList) return
+      this.tilesetList.forEach((item, index) => {
+        item.id = index
+      })
+    },
+    onInsert() {
+      if (!this.tilesetList || this.tilesetList.length >= this.maxTileset) return
+      const at = this.tilesetList.length ? this.currentIndex + 1 : 0
+      const created = JSON.parse(JSON.stringify(this.tilesetTemplate))
+      created.id = at
+      this.tilesetList.splice(at, 0, created)
+      this.renumber()
+      this.currentIndex = at
+      this.resetImage()
+    },
+    onCopy() {
+      if (!this.tilesetList || this.tilesetList.length >= this.maxTileset || !this.currentTileset) return
+      const at = this.currentIndex + 1
+      const copied = JSON.parse(JSON.stringify(this.currentTileset))
+      copied.id = at
+      this.tilesetList.splice(at, 0, copied)
+      this.renumber()
+      this.currentIndex = at
+      this.resetImage()
+    },
+    async onDelete() {
+      if (!this.tilesetList || this.tilesetList.length <= 1 || !this.currentTileset) return
+      const at = this.currentIndex
+      const answer = await ipcRenderer.invoke('dialog:message', {
+        type: 'warning',
+        title: '删除元件集',
+        message: `删除元件集「${this.currentTileset.name || '未命名'}」？`,
+        detail: '引用它的场景会把元件集重置为第 0 个。',
+        buttons: ['删除', '取消'],
+        defaultId: 1,
+        cancelId: 1,
+        noLink: true,
+      })
+      if (answer !== 0) return
+      const scenes = this.$store.getters.scene || []
+      let changed = false
+      for (const scene of scenes) {
+        if (scene.tilesetId === at) {
+          scene.tilesetId = 0
+          changed = true
+        } else if (scene.tilesetId > at) {
+          scene.tilesetId -= 1
+          changed = true
+        }
+      }
+      if (changed) this.$store.commit('writeScene', scenes)
+      this.tilesetList.splice(at, 1)
+      this.renumber()
+      this.currentIndex = Math.min(at, this.tilesetList.length - 1)
+      this.resetImage()
+    },
+    resetImage() {
+      this.imageNaturalWidth = 0
+      this.imageNaturalHeight = 0
+      this.imageFailed = false
+      this.imageKey += 1
+    },
+    fit() {
+      const tileset = this.currentTileset
+      const width = this.imageNaturalWidth
+      const height = this.imageNaturalHeight
+      if (!tileset || !width || !height) return { columns: 0, rows: 0 }
+      const tileWidth = Math.max(1, Number(tileset.tileWidth) || 1)
+      const tileHeight = Math.max(1, Number(tileset.tileHeight) || 1)
+      const margin = Math.max(0, Number(tileset.margin) || 0)
+      const spacing = Math.max(0, Number(tileset.spacing) || 0)
+      return {
+        columns: Math.max(0, Math.floor((width - margin * 2 + spacing) / (tileWidth + spacing))),
+        rows: Math.max(0, Math.floor((height - margin * 2 + spacing) / (tileHeight + spacing))),
+      }
+    },
+    recalcLayout() {
+      const tileset = this.currentTileset
+      if (!tileset) return
+      tileset.margin = Math.max(0, Number(tileset.margin) || 0)
+      tileset.spacing = Math.max(0, Number(tileset.spacing) || 0)
+      if (!tileset.tileWidth) tileset.tileWidth = 48
+      if (!tileset.tileHeight) tileset.tileHeight = 48
+      const fit = this.fit()
+      if (fit.columns > 0) {
+        const columns = Number(tileset.columns) || fit.columns
+        tileset.columns = Math.min(Math.max(1, columns), fit.columns)
+        tileset.rows = fit.rows
+      }
+      this.buildPassability()
+    },
+    buildPassability() {
+      const tileset = this.currentTileset
+      if (!tileset) return
+      const total = (tileset.rows || 0) * (tileset.columns || 0)
+      if (tileset.passability.length !== total) {
+        const next = new Array(total).fill(0)
+        for (let i = 0; i < Math.min(total, tileset.passability.length); i++) next[i] = tileset.passability[i]
+        tileset.passability = next
+      }
+    },
+    onImageLoad(event) {
+      this.imageFailed = false
+      this.imageNaturalWidth = event.target.naturalWidth
+      this.imageNaturalHeight = event.target.naturalHeight
+      this.recalcLayout()
+    },
+    onImageError() {
+      this.imageFailed = true
+      this.imageNaturalWidth = 0
+      this.imageNaturalHeight = 0
+    },
+    async selectImage() {
+      if (!this.currentTileset) return
+      const prefix = this.$store.state.prefixPath
+      try {
+        const picked = await ipcRenderer.invoke('dialog:open', {
+          title: '选择图集图片',
+          defaultPath: path.join(prefix, 'Assets', 'Graphic', 'Tilesets'),
+          properties: ['openFile'],
+          filters: [{ name: '图片', extensions: ['png', 'jpg', 'jpeg', 'webp'] }],
+        })
+        if (!picked || !picked.length) return
+        const relative = path.relative(path.join(prefix, 'Assets'), picked[0])
+        if (relative.startsWith('..') || path.isAbsolute(relative)) {
+          await ipcRenderer.invoke('dialog:message', {
+            type: 'warning',
+            title: '选择图集图片',
+            message: '请选择 Assets 目录下的图片。',
+            buttons: ['确定'],
+            noLink: true,
+          })
+          return
+        }
+        this.currentTileset.image = relative
+        this.resetImage()
+      } catch (err) {
+        this.imageFailed = true
+        console.error('选择图集图片失败：', err)
+      }
+    },
+    reloadImage() {
+      this.resetImage()
+    },
+    zoomIn() {
+      this.zoom = Math.min(4, Math.round((this.zoom + 0.25) * 100) / 100)
+    },
+    zoomOut() {
+      this.zoom = Math.max(0.25, Math.round((this.zoom - 0.25) * 100) / 100)
+    },
+    zoomFit() {
+      if (!this.imageNaturalWidth || !this.imageNaturalHeight) return
+      const element = this.$refs.scroll
+      const width = element ? element.clientWidth - 24 : 700
+      const height = element ? element.clientHeight - 24 : 500
+      const scale = Math.min(width / this.imageNaturalWidth, height / this.imageNaturalHeight)
+      this.zoom = Math.max(0.25, Math.min(4, Math.floor(scale * 20) / 20))
+    },
   },
 }
 </script>
 
-<style scoped></style>
+<style scoped>
+.ts-layout {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr) 300px;
+  gap: 10px;
+  padding: 10px;
+  min-height: 0;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  padding: 12px;
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
+  overflow: hidden;
+}
+
+.panel-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.panel-head .meta {
+  color: var(--text-dim);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.field-row {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.field-row label {
+  position: static;
+  width: 36px;
+  color: var(--text-muted);
+  font-size: 14px;
+  text-align: right;
+}
+
+.field-input {
+  position: static;
+  flex: 1;
+  min-width: 0;
+}
+
+.actions {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.actions button,
+.preview-toolbar button,
+.btn-inline {
+  position: static;
+}
+
+.actions button {
+  height: 26px;
+  font-size: 13px;
+}
+
+.preview-toolbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.preview-toolbar button {
+  height: 24px;
+  min-width: 28px;
+  padding: 0 8px;
+  font-size: 13px;
+}
+
+.zoom-text {
+  min-width: 46px;
+  color: var(--text-dim);
+  font-size: 12px;
+  text-align: center;
+}
+
+.toolbar-divider {
+  width: 1px;
+  height: 16px;
+  margin: 0 2px;
+  background: var(--border);
+}
+
+.preview-scroll {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+  background: var(--bg-0);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.preview-empty {
+  padding: 24px;
+  color: var(--text-dim);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.preview-stage {
+  position: relative;
+  margin: 12px;
+}
+
+.preview-img {
+  display: block;
+  image-rendering: pixelated;
+  user-select: none;
+}
+
+.grid-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.grid-tile {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px solid rgba(79, 140, 255, 0.5);
+}
+
+.grid-tile:hover {
+  border-color: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.grid-index {
+  position: absolute;
+  top: 1px;
+  left: 2px;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #cfd8e6;
+  font-size: 10px;
+  line-height: 14px;
+}
+
+.prop-row {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.prop-row label {
+  position: static;
+  color: var(--text-muted);
+  font-size: 13px;
+  text-align: right;
+}
+
+.prop-row input {
+  position: static;
+  height: 26px;
+}
+
+.num-input {
+  width: 90px;
+}
+
+.readonly-value {
+  display: flex;
+  align-items: center;
+  color: var(--text-dim);
+  font-size: 13px;
+}
+
+.btn-inline {
+  height: 26px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+
+.hint-block {
+  color: var(--text-dim);
+  font-size: 12px;
+  line-height: 1.7;
+}
+</style>

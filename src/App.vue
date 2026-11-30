@@ -1,5 +1,5 @@
 <template>
-  <div id="app" class="app-shell">
+  <div class="app-shell">
     <header class="app-toolbar">
       <div class="group">
         <button class="icon-btn" title="新建项目" @click="newProject">

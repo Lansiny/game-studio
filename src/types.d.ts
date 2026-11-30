@@ -65,3 +65,26 @@ export interface SystemConfig {
   maxFPS: number
   minFPS: number
 }
+
+export interface Tileset {
+  id: number
+  name: string
+  /** Assets 下相对路径，用 \ 分隔 */
+  image: string
+  /** 单块像素宽，暂固定 48 */
+  tileWidth: number
+  /** 单块像素高，暂固定 48 */
+  tileHeight: number
+  /** 图片四周留白 */
+  margin: number
+  /** 块间距 */
+  spacing: number
+  /** 每行列数 */
+  columns: number
+  /** 行数，由图片尺寸推算 */
+  rows: number
+  /** 每块通行度：0 可通行 / 1 不可通行；暂未开放编辑 */
+  passability: number[]
+  /** 动画帧组，预留 */
+  animation: unknown[]
+}

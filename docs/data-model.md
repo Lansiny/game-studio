@@ -110,7 +110,7 @@
 
 - `tileList` 长度 = `width * height`，元素是瓦片编号：`0` 表示空，`n`（≥1）对应所用元件集的第 `n - 1` 块（编号按行优先，见下）。
 - `tilesetId` 是 `Data/Tileset.json` 数组的下标，只在 `isTileMap === 1` 时有意义。
-- 场景格子尺寸取所用元件集的 `tileWidth` / `tileHeight`，场景本身不存格尺寸。
+- 场景格子尺寸暂固定 48×48，之后跟随「游戏基本设置」的图块尺寸；场景本身不存格尺寸，与元件集的块尺寸是两回事（目前恰好都是 48）。
 - `mapImgPath` 是 `Assets` 下相对路径；`isTileMap === 0` 时按层各用一张整图。
 - 场景层数没有字段约束：项目模板 `Map_0000.json` 与 `settings.sceneTemplate` 都是 **5 层**（层数由数据决定，编辑器不校验）。
 
