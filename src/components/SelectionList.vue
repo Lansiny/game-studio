@@ -93,47 +93,62 @@ export default {
 
 <style scoped>
 .list {
-  border: 2px inset var(--color-list-border);
-  background-color: var(--color-list-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-2);
+  padding: 4px;
   overflow: auto;
   position: absolute;
 }
 
 .item {
   user-select: none;
-  color: var(--color-list-label);
+  color: var(--text);
   white-space: nowrap;
   overflow: hidden;
-  font-size: 12px;
-  /* line-height: 1; */
+  font-size: 14px;
+  line-height: 26px;
+  padding: 0 4px;
+  border-radius: 6px;
+  cursor: default;
+}
+
+.item + .item {
+  margin-top: 1px;
+}
+
+.item:hover {
+  background-color: var(--bg-3);
 }
 
 .item-id {
   display: inline-block;
   text-align: right;
   padding-left: 4px;
-  padding-right: 4px;
-  border-right: 1px solid var(--color-list-label);
-  color: var(--color-text);
+  padding-right: 6px;
+  border-right: 1px solid var(--border);
+  color: var(--text-disabled);
+  font-variant-numeric: tabular-nums;
 }
 
 .item-label {
   display: inline-block;
   padding-right: 4px;
-  padding-left: 4px;
-  color: var(--color-text);
+  padding-left: 6px;
+  color: var(--text);
 }
 
 .item-active {
-  background-color: var(--color-list-active-bg);
+  background-color: var(--accent-soft);
+  box-shadow: inset 2px 0 0 var(--accent);
 }
 
 .item-id-active {
-  border-right: 1px solid var(--color-list-bg);
-  color: var(--color-list-bg);
+  border-right-color: transparent;
+  color: var(--text-muted);
 }
 
 .item-label-active {
-  color: var(--color-list-bg);
+  color: var(--text);
 }
 </style>

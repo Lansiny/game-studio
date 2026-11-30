@@ -4,7 +4,7 @@
 
 ## Box
 
-带标题的绝对定位面板，是页面分区的基本单位。
+带标题的绝对定位面板，是页面分区的基本单位。深色卡片：`--bg-1` 底、1px 边框、10px 圆角、轻阴影；标题是浮在边框上的胶囊标签（`--text-muted`、12px）。
 
 | prop    | 类型   | 默认     | 说明                 |
 | ------- | ------ | -------- | -------------------- |
@@ -32,6 +32,7 @@
 事件（全部带 `(index, name)`）：`onclick`、`ondblclick`、`cut`、`copy`、`paste`、`clear`、`del`、`insert`、`selectUp`、`selectDown`。
 
 - 快捷键绑定在 `li[tabindex="-1"]` 上：Ctrl+X/C/V/D、Insert、Delete、↑、↓。
+- 行高 26px、字号 14px；hover 用 `--bg-3`，选中用 `--accent-soft` + 左侧 2px 强调条；id 列用 `--text-disabled` 和等宽数字。
 - id 列宽：`max` 的位数 × 7 + 4；`max` 是 10 的整数次幂时少算一位（如 10000 → 4 位）。
 - 显示文本：对象取 `item[label]`，字符串直接用；都是空的则显示 `<空>`。`title` 悬停显示全名。
 - `ondblclick` 目前没有调用方。

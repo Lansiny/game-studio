@@ -52,7 +52,10 @@ export default {
 .box {
   position: absolute;
   margin-top: 10px;
-  border: 1px solid var(--color-box-border);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-1);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
 }
 
 .box-body {
@@ -63,12 +66,16 @@ export default {
 .box-label {
   display: inline-block;
   position: absolute;
-  top: -9px;
-  margin-left: 6px;
-  padding: 0px 3px;
-  background: var(--color-bg);
-  text-align: center;
+  top: -10px;
+  left: 12px;
+  padding: 0 9px;
+  line-height: 15px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-1);
+  color: var(--text-muted);
+  font-size: 12px;
   user-select: none;
-  color: var(--color-box-label);
+  text-align: center;
 }
 </style>

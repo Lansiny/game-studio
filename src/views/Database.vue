@@ -249,49 +249,39 @@
     </Box>
     <!-- 工具 -->
     <Box :x="2 * classBoxW + 10 + 'px'" :w="editBoxW + 'px'" h="56px" :label="dbLabel">
-      <button
-        style="left: 10px; top: 12px; width: 48px; height: 36px"
-        :class="{ active: currentMode === 0 }"
-        @click="handleChangeToEditMode"
-      >
-        {{ '编辑 模式' }}
-      </button>
-      <button
-        style="left: 58px; top: 12px; width: 48px; height: 36px"
-        :class="{ active: currentMode === 1 }"
-        @click="handleChangeToDefineMode"
-      >
-        {{ '定义 模式' }}
-      </button>
-      <label v-show="currentMode === 0" style="left: 130px; top: 16px">{{ '数据项命名' }}</label>
-      <select v-show="currentMode === 0" v-model="currentClass.namingMode" style="left: 210px; top: 12px; width: 90px">
-        <option :value="0">{{ '手动设置' }}</option>
-        <option :value="1">{{ '参考类型' }}</option>
-      </select>
-      <select
-        v-show="currentMode === 0 && currentClass.namingMode === 1"
-        v-model="currentClass.copyClass"
-        style="left: 300px; top: 12px; width: 154px"
-      >
-        <option v-for="(dataClass, index) in dataList" :value="index" :key="'edit-copy-itemName' + index">
-          {{ index + ' ' + dataClass.label }}
-        </option>
-      </select>
-      <button
-        :style="{ left: editBoxW - 156 + 'px', top: '10px', width: '70px', height: '36px' }"
-        title="1.更新数据项名称,更改关联类型后,此类型数据项的名称输入框会锁定,需要点击此按钮重新创建名称.&#10;2.刷新引用的场景列表"
-        @click="handleRefresh"
-      >
-        {{ '更新数据' }}
-      </button>
-
-      <button
-        :style="{ left: editBoxW - 78 + 'px', top: '10px', width: '70px', height: '36px' }"
-        title="暂存当前编辑的数据库。&#10;在全局保存之前，关闭项目或退出此数据库的编辑，本次更改无效."
-        @click="saveData"
-      >
-        {{ '暂存' }}
-      </button>
+      <div class="db-toolbar">
+        <div class="seg">
+          <button :class="{ active: currentMode === 0 }" @click="handleChangeToEditMode">{{ '编辑' }}</button>
+          <button :class="{ active: currentMode === 1 }" @click="handleChangeToDefineMode">{{ '定义' }}</button>
+        </div>
+        <template v-if="currentMode === 0">
+          <span class="toolbar-text">{{ '数据项命名' }}</span>
+          <select v-model="currentClass.namingMode" class="select-naming">
+            <option :value="0">{{ '手动设置' }}</option>
+            <option :value="1">{{ '参考类型' }}</option>
+          </select>
+          <select v-if="currentClass.namingMode === 1" v-model="currentClass.copyClass" class="select-copy">
+            <option v-for="(dataClass, index) in dataList" :value="index" :key="'edit-copy-itemName' + index">
+              {{ index + ' ' + dataClass.label }}
+            </option>
+          </select>
+        </template>
+        <span class="spacer"></span>
+        <button
+          class="ghost"
+          title="1.更新数据项名称,更改关联类型后,此类型数据项的名称输入框会锁定,需要点击此按钮重新创建名称.&#10;2.刷新引用的场景列表"
+          @click="handleRefresh"
+        >
+          {{ '更新数据' }}
+        </button>
+        <button
+          class="primary"
+          title="暂存当前编辑的数据库。&#10;在全局保存之前，关闭项目或退出此数据库的编辑，本次更改无效."
+          @click="saveData"
+        >
+          {{ '暂存' }}
+        </button>
+      </div>
     </Box>
     <!-- 数据编辑 -->
     <Box v-if="currentMode === 0" :x="2 * classBoxW + 10 + 'px'" y="60px" :w="editBoxW + 'px'" :h="classBoxH + 192 + 'px'">
@@ -301,7 +291,9 @@
           :key="'edit-attr-' + attr.id"
           :style="{
             width: 600 + 'px',
-            height: 26 + 'px',
+            height: 32 + 'px',
+            display: 'flex',
+            alignItems: 'center',
           }"
         >
           <label
@@ -323,7 +315,7 @@
           <textarea
             v-if="attr.type === 2"
             v-model="currentItem.value[attr.id]"
-            style="position: relative; text-align: left; width: 284px; height: 20px"
+            style="position: relative; text-align: left; width: 284px; height: 30px; padding: 0 8px; line-height: 28px"
             rows="1"
             spellcheck="false"
             @focus="handelFocusTextarea"
@@ -794,7 +786,7 @@ export default {
     handelBlurEditTextarea(e) {
       e.target.style.resize = 'none'
       e.target.style.width = '284px'
-      e.target.style.height = '20px'
+      e.target.style.height = '30px'
       e.target.style.zIndex = 'auto'
     },
     handelBlurDefineTextarea(e) {
@@ -1066,3 +1058,96 @@ export default {
   },
 }
 </script>
+
+<style scoped>
+.db-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+  padding: 0 12px;
+}
+
+.db-toolbar button {
+  position: static;
+  height: 30px;
+  padding: 0 16px;
+}
+
+.seg {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.seg button {
+  height: 24px;
+  padding: 0 14px;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  border-radius: var(--radius-sm);
+}
+
+.seg button:hover {
+  background: var(--bg-3);
+  border-color: transparent;
+  color: var(--text);
+}
+
+.seg button.active {
+  background: var(--accent);
+  border-color: transparent;
+  color: #fff;
+}
+
+.toolbar-text {
+  margin-left: 6px;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.db-toolbar select {
+  position: static;
+  height: 28px;
+  font-size: 14px;
+}
+
+.select-naming {
+  width: 108px;
+}
+
+.select-copy {
+  width: 154px;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.db-toolbar .ghost {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--text-muted);
+}
+
+.db-toolbar .ghost:hover {
+  background: var(--bg-3);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.db-toolbar .primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.db-toolbar .primary:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+</style>

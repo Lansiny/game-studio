@@ -8,12 +8,15 @@ import type {
   OpenDialogOptions,
 } from 'electron'
 
-const { app, protocol, BrowserWindow: BrowserWindowClass, Menu, ipcMain, dialog } = require('electron')
+const { app, protocol, BrowserWindow: BrowserWindowClass, Menu, ipcMain, dialog, nativeTheme } = require('electron')
 const { createProtocol } = require('vue-cli-plugin-electron-builder/lib')
 const path = require('path')
 import { buildMenuTemplate } from './menu'
 
 const isDevelopment = process.env.NODE_ENV !== 'production'
+
+// 原生菜单、系统对话框、滚动条跟随深色主题
+nativeTheme.themeSource = 'dark'
 
 // Scheme must be registered before the app is ready
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { secure: true, standard: true } }])

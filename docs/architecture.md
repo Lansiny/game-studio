@@ -72,6 +72,12 @@ state.data = { scene, gameDB, storeDB, systemDB, commonEvent, tileset, systemCon
 
 **未保存标记**：`writeXxx` 系列 mutation 会把 `state.dirty` 置真，`saveProject` / `loadProject` / `closeProject` 置假。`App.vue` 的 `windowTitle` 计算属性在脏状态下给标题加 `未保存·` 前缀（`未保存·项目名 - Game Studio`）；关闭项目、新建项目、打开项目前若有未保存改动，会先弹系统确认框（`dialog:message`），取消则中止操作。
 
+## 界面外壳
+
+- 顶部工具栏在 `App.vue`（`.app-toolbar`，高 48px），与原生菜单并存：6 个互斥按钮直接改 `currentWindow`，项目没打开时整组禁用；效果和菜单「窗口」里的对应项一样。
+- 视图可用高度 = `window.innerHeight - 48`（`App.vue.handleResize`），各视图的 `innerH` 都用这个值。
+- 深色主题：`src/style/style.css` 的 `:root` 定义 `--bg-*` / `--text-*` / `--accent` 等 token，控件、面板、列表统一引用；`background.ts` 里的 `nativeTheme.themeSource = 'dark'` 让原生菜单、系统对话框、滚动条一起变深。
+
 ## 视图切换
 
 没有 vue-router。`App.vue` 的 `currentWindow` 字符串决定渲染哪个视图，`v-if` 硬切：
