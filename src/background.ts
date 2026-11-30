@@ -1,17 +1,20 @@
 'use strict'
 
-const { app, protocol, BrowserWindow, Menu, ipcMain, dialog } = require('electron')
+import type { BrowserWindow, IpcMainEvent, IpcMainInvokeEvent, OpenDialogOptions } from 'electron'
+
+const { app, protocol, BrowserWindow: BrowserWindowClass, Menu, ipcMain, dialog } = require('electron')
 const { createProtocol } = require('vue-cli-plugin-electron-builder/lib')
-const { buildMenuTemplate } = require('./menu')
 const path = require('path')
+import { buildMenuTemplate } from './menu'
+
 const isDevelopment = process.env.NODE_ENV !== 'production'
 
 // Scheme must be registered before the app is ready
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { secure: true, standard: true } }])
 
-let mainWindow = null
+let mainWindow: BrowserWindow | null = null
 
-const sendAction = handle => {
+const sendAction = (handle: string) => {
   if (mainWindow && !mainWindow.isDestroyed()) {
     mainWindow.webContents.send('menu-action', handle)
   }
@@ -30,7 +33,7 @@ const reloadWindow = () => {
 }
 
 // 项目打开 / 关闭后重建菜单，切换各菜单项的可用状态
-const applyMenu = isOpened => {
+const applyMenu = (isOpened: boolean) => {
   const template = buildMenuTemplate({
     isOpened,
     sendAction,
@@ -42,18 +45,18 @@ const applyMenu = isOpened => {
 }
 
 // 渲染进程需要系统文件对话框；其余文件读写仍由渲染进程直接调 fs
-ipcMain.handle('dialog:open', (event, options = {}) => {
-  const win = BrowserWindow.getFocusedWindow()
+ipcMain.handle('dialog:open', (event: IpcMainInvokeEvent, options: OpenDialogOptions = {}) => {
+  const win = BrowserWindowClass.getFocusedWindow()
   const result = win ? dialog.showOpenDialogSync(win, options) : dialog.showOpenDialogSync(options)
   return result || []
 })
 
-ipcMain.on('menu-state', (event, isOpened) => {
+ipcMain.on('menu-state', (event: IpcMainEvent, isOpened: boolean) => {
   applyMenu(Boolean(isOpened))
 })
 
 async function createWindow() {
-  mainWindow = new BrowserWindow({
+  const win = new BrowserWindowClass({
     icon: path.join(__dirname, '../icon.ico'),
     resizable: true,
     center: true,
@@ -68,23 +71,25 @@ async function createWindow() {
     },
   })
 
+  mainWindow = win
+
   applyMenu(false)
 
   // 加载网页，如果是开发模式则加载服务器的url
   if (process.env.WEBPACK_DEV_SERVER_URL) {
-    await mainWindow.loadURL(process.env.WEBPACK_DEV_SERVER_URL)
+    await win.loadURL(process.env.WEBPACK_DEV_SERVER_URL)
     // await win.loadURL('https://webglreport.com/?v=1')
-    mainWindow.webContents.openDevTools({ mode: 'detach' })
+    win.webContents.openDevTools({ mode: 'detach' })
   } else {
     createProtocol('app')
-    mainWindow.loadURL('app://./index.html')
+    win.loadURL('app://./index.html')
   }
 
-  mainWindow.once('ready-to-show', () => {
-    mainWindow.show()
+  win.once('ready-to-show', () => {
+    win.show()
   })
 
-  mainWindow.on('closed', () => {
+  win.on('closed', () => {
     mainWindow = null
   })
 }
@@ -99,7 +104,7 @@ app.on('window-all-closed', () => {
 
 app.on('activate', () => {
   // 在macOS上，当单击dock图标并且没有其他窗口打开时，通常会在应用程序中重新创建一个窗口。
-  if (BrowserWindow.getAllWindows().length === 0) createWindow()
+  if (BrowserWindowClass.getAllWindows().length === 0) createWindow()
 })
 
 //初始化并准备好创建浏览器窗口，某些API只能在此事件发生后使用。

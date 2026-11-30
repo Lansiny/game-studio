@@ -14,7 +14,7 @@ Node 版本下限由 Electron 45 决定：`>= 22.12.0`（见 `package.json` 的 
 
 ## 进程与权限模型
 
-- **主进程**：`src/background.js`。创建 1280×720 窗口（最小尺寸同）、维护原生菜单、注册 `app://` 协议、注册三条 IPC 通道。
+- **主进程**：`src/background.ts`。创建 1280×720 窗口（最小尺寸同）、维护原生菜单、注册 `app://` 协议、注册三条 IPC 通道。
 - **无 preload 脚本**。`webPreferences` 为 `nodeIntegration: true` + `contextIsolation: false` + `webSecurity: false`，因此渲染进程里直接 `window.require('fs' | 'path' | 'electron')`。
 - **IPC 三条**：
   - `menu-action`（主 → 渲染）：菜单项被点击，载荷是 handle 字符串（`openProject` / `closeProject` / `toScene` …）。
@@ -27,8 +27,8 @@ Node 版本下限由 Electron 45 决定：`>= 22.12.0`（见 `package.json` 的 
 
 ```
 src/
-  background.js          主进程入口（webpack target: electron-main）
-  menu.js                原生菜单模板（buildMenuTemplate）
+  background.ts          主进程入口（webpack target: electron-main）
+  menu.ts                原生菜单模板（buildMenuTemplate）
   main.ts                渲染进程入口：createApp -> use(store) -> mount
   App.vue                应用外壳：视图切换 + 菜单动作分发
   settings.ts            常量与数据模板（上限、dataClassTemplate、sceneTemplate）
@@ -79,11 +79,11 @@ state.data = { scene, gameDB, storeDB, systemDB, commonEvent, tileset, systemCon
 toAbout（初始） | toScene | toGameDB | toStoreDB | toSystemDB | toCommonEvent | toTileset
 ```
 
-菜单由主进程维护：`src/menu.js` 的 `buildMenuTemplate({ isOpened, ... })` 拼模板，`background.js` 的 `applyMenu(isOpened)` 负责重建。打开项目后渲染进程发 `menu-state: true`，解锁「全部保存 / 关闭项目 / 窗口」等菜单项；关闭项目时发 `false`，退回初始状态。
+菜单由主进程维护：`src/menu.ts` 的 `buildMenuTemplate({ isOpened, ... })` 拼模板，`background.ts` 的 `applyMenu(isOpened)` 负责重建。打开项目后渲染进程发 `menu-state: true`，解锁「全部保存 / 关闭项目 / 窗口」等菜单项；关闭项目时发 `false`，退回初始状态。
 
 ## 启动流程
 
-1. `src/background.js` 创建窗口 —— 开发态加载 dev server，生产态加载 `app://`。
+1. `src/background.ts` 创建窗口 —— 开发态加载 dev server，生产态加载 `app://`。
 2. 渲染进程 `src/main.ts` 挂载 `App.vue`；`App.vue` 先 `document.title = settings.defaultTitle`，`currentWindow = 'toAbout'`。
 3. 用户「打开项目」→ `store.dispatch('openProject')`：经 IPC 弹系统对话框 → 递归扫描项目目录成文件清单 → 按固定文件名取 `Data/*.json`、按 `Map_NNNN.json` 拼场景数组 → `commit('loadProject')` → `isOpened = true`，标题改为 `systemConfig.gameTitle - Game Studio`。
 

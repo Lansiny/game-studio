@@ -38,7 +38,7 @@
 
 ## 菜单
 
-菜单不是组件：使用 Electron 原生菜单，模板与状态在主进程（`src/menu.js` + `background.js`）。渲染进程只负责用 `ipcRenderer.on('menu-action')` 接收点击、用 `ipcRenderer.send('menu-state', isOpened)` 通知主进程重建菜单。
+菜单不是组件：使用 Electron 原生菜单，模板与状态在主进程（`src/menu.ts` + `background.ts`）。渲染进程只负责用 `ipcRenderer.on('menu-action')` 接收点击、用 `ipcRenderer.send('menu-state', isOpened)` 通知主进程重建菜单。
 
 ## 其他
 

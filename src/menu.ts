@@ -1,6 +1,16 @@
+import type { MenuItemConstructorOptions } from 'electron'
+
+export interface MenuActions {
+  isOpened: boolean
+  sendAction: (handle: string) => void
+  toggleDevTools: () => void
+  reload: () => void
+  quit: () => void
+}
+
 // 主进程的原生菜单模板。这里只拼数据，具体行为由调用方注入，方便单独测试。
-function buildMenuTemplate({ isOpened, sendAction, toggleDevTools, reload, quit }) {
-  const viewItem = (label, handle) => ({
+export function buildMenuTemplate({ isOpened, sendAction, toggleDevTools, reload, quit }: MenuActions): MenuItemConstructorOptions[] {
+  const viewItem = (label: string, handle: string): MenuItemConstructorOptions => ({
     label,
     enabled: isOpened,
     click: () => sendAction(handle),
@@ -57,5 +67,3 @@ function buildMenuTemplate({ isOpened, sendAction, toggleDevTools, reload, quit 
     },
   ]
 }
-
-module.exports = { buildMenuTemplate }

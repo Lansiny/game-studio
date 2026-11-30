@@ -50,14 +50,14 @@ yarn typecheck        # 只做 TypeScript 类型检查（数据层）
 yarn electron:build   # 打包（当前不维护）
 ```
 
-没有全局 `yarn` 时可用 `npx yarn@1.22.22 <命令>` 代替；`electron` 的二进制改为首次使用时下载，`yarn install` 后第一次启动会稍慢。
+没有全局 `yarn` 时用 `npx -y yarn@1.22.22 <命令>` 代替，例如 `npx -y yarn@1.22.22 electron:serve`。开发态必须经由 yarn 启动：仓库里有 `yarn.lock`，vue-cli 找不到 `yarn` 命令时会直接报 `The project seems to require yarn but it's not installed.`（`npx vue-cli-service electron:serve` 会踩到这一条）。`electron` 的二进制改为首次使用时下载，`yarn install` 后第一次启动会稍慢。
 
 单独的 `yarn serve` 不可用：渲染进程在模块顶层就 `window.require('electron')`，脱离 Electron 会直接报错。
 
 ## 目录
 
 ```
-src/          渲染进程（Vue 应用）+ 主进程入口 background.js
+src/          渲染进程（Vue 应用）+ 主进程入口 background.ts
 public/       静态资源：字体、图标、index.html
 template/     示例项目（“打开项目”可指向它）
 docs/         需求与设计文档
