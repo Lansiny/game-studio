@@ -19,7 +19,7 @@
     Map_0001.json
   Assets/                 资源根目录，所有资源路径都相对它
     Audio/{BGM,BGS,ME,SE}
-    Graphic/{Animation,Background,Character,Cover}
+    Graphic/{Animation,Background,Character,Cover,Tileset}
     Video/
   Font/                   游戏用字体
 ```
@@ -108,9 +108,39 @@
 }
 ```
 
-- `tileList` 长度 = `width * height`，元素是瓦片编号，`0` 表示空。
+- `tileList` 长度 = `width * height`，元素是瓦片编号：`0` 表示空，`n`（≥1）对应所用元件集的第 `n - 1` 块（编号按行优先，见下）。
+- `tilesetId` 是 `Data/Tileset.json` 数组的下标，只在 `isTileMap === 1` 时有意义。
+- 场景格子尺寸取所用元件集的 `tileWidth` / `tileHeight`，场景本身不存格尺寸。
 - `mapImgPath` 是 `Assets` 下相对路径；`isTileMap === 0` 时按层各用一张整图。
 - 场景层数没有字段约束：项目模板 `Map_0000.json` 与 `settings.sceneTemplate` 都是 **5 层**（层数由数据决定，编辑器不校验）。
+
+## Tileset（地图元件集）
+
+`Data/Tileset.json` 是 `Tileset[]`，一套元件集对应一张图集：
+
+```jsonc
+{
+  "id": 0,
+  "name": "野外",
+  "image": "Graphic/Tileset/field.png",
+  "tileWidth": 32,
+  "tileHeight": 32,
+  "margin": 0,
+  "spacing": 0,
+  "columns": 8,
+  "rows": 8,
+  "passability": [],
+  "animation": []
+}
+```
+
+- 块编号行优先：`index = row * columns + column`；场景 `tileList` 存 `index + 1`（0 留给空）。
+- `image` 相对 `Assets/`，推荐放在 `Graphic/Tileset/`。
+- `rows` 由图片高度与切分参数推算；`passability` 长度 = `rows * columns`，`0` 可通行 / `1` 不可通行；`animation` 是预留字段。
+- 模板项目的 `Tileset.json` 是空数组。
+- 模板里的示例素材在 `Assets/Graphic/Tileset/rmmv_tilesets/`，是 RPG Maker MV 的 48×48 图集；`B` / `C` 是均匀格，`A1`–`A4` 的特殊排布见 `tileset-editor.md`。
+
+编辑器的完整说明见 `tileset-editor.md`。
 
 ## SystemConfig（游戏基本设置）
 
