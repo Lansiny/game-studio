@@ -1,6 +1,6 @@
 <template>
   <div v-if="scene !== null">
-    <Box x="2px" w="250px" :h="this.innerH - 36 + 'px'" :label="$t('scene.list')">
+    <Box x="2px" w="250px" :h="this.innerH - 36 + 'px'" label="场景目录">
       <SelectionList
         name="data-class"
         :styleList="{ left: '3px', top: '8px', width: '242px', height: listHeight + 'px' }"
@@ -15,15 +15,15 @@
         @selectUp="onSelectUpScene"
         @selectDown="onSelectDownScene"
       />
-      <label :style="{ left: '4px', top: listHeight + 20 + 'px' }">{{ $t('scene.name') }}</label>
+      <label :style="{ left: '4px', top: listHeight + 20 + 'px' }">{{ '名称' }}</label>
       <input
         v-model="currentScene.name"
         :style="{ left: '36px', top: listHeight + 14 + 'px', width: 204 + 'px' }"
         spellcheck="false"
-        :placeholder="$t('scene.emptyPlaceholder')"
-        :title="$t('scene.nameTips')"
+        placeholder="&lt;请输入地图名称&gt;"
+        title="建议不要超过14个全角字符."
       />
-      <label :style="{ left: '18px', top: listHeight + 46 + 'px' }">{{ $t('scene.width') }}</label>
+      <label :style="{ left: '18px', top: listHeight + 46 + 'px' }">{{ '宽（格）' }}</label>
       <input
         v-model="currentScene.width"
         :style="{ left: '74px', top: listHeight + 40 + 'px', width: '50px' }"
@@ -33,7 +33,7 @@
         @mousewheel="handleInputNumberWheel"
         @change="handleChangeInputNumber"
       />
-      <label :style="{ left: '134px', top: listHeight + 46 + 'px' }">{{ $t('scene.height') }}</label>
+      <label :style="{ left: '134px', top: listHeight + 46 + 'px' }">{{ '高（格）' }}</label>
       <input
         v-model="currentScene.height"
         :style="{ left: '190px', top: listHeight + 40 + 'px', width: '50px' }"
@@ -44,7 +44,7 @@
         @change="handleChangeInputNumber"
       />
     </Box>
-    <Box x="256px" :w="designerW + 'px'" :h="this.innerH - 36 + 'px'" :label="$t('scene.design')">
+    <Box x="256px" :w="designerW + 'px'" :h="this.innerH - 36 + 'px'" label="场景设计">
       <!-- 工具栏 -->
       <!-- 地图编辑 -->
       <div class="boundary" :style="{ width: designerW + 'px', height: this.innerH - 70 + 'px' }">

@@ -10,7 +10,6 @@ module.exports = defineConfig({
   },
   chainWebpack(config) {
     config.devtool(process.env.NODE_ENV === 'production' ? false : 'source-map')
-    config.resolve.alias.set('vue-i18n', 'vue-i18n/dist/vue-i18n.cjs.js')
   },
   pluginOptions: {
     electronBuilder: {
@@ -20,8 +19,6 @@ module.exports = defineConfig({
         asar: true,
         // 打包指定文件到resource目录
         extraResources: [{ from: './template', to: 'template' }],
-        // 打包指定文件到根目录
-        extraFiles: [{ from: './language', to: 'language' }],
         nsis: {
           allowElevation: true,
           allowToChangeInstallationDirectory: true,

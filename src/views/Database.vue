@@ -1,14 +1,14 @@
 <template>
   <div v-if="dataList !== null">
     <!-- 类列表 -->
-    <Box x="2px" :w="classBoxW + 'px'" :h="classBoxH + 252 + 'px'" :label="$t('database.dataClass')">
-      <label style="left: 8px; top: 14px">{{ $t('database.label') }}</label>
+    <Box x="2px" :w="classBoxW + 'px'" :h="classBoxH + 252 + 'px'" label="数据类">
+      <label style="left: 8px; top: 14px">{{ '名称' }}</label>
       <input
         v-model="currentClass.label"
         style="left: 52px; top: 8px; width: 228px"
         spellcheck="false"
-        :placeholder="$t('database.emptyPlaceholder')"
-        :title="$t('database.labelTips')"
+        placeholder="&lt;空&gt;"
+        title="建议不要超过14个全角字符."
       />
       <SelectionList
         v-if="dataClassTemplate !== null && dataList !== null"
@@ -29,53 +29,53 @@
       />
       <button
         :style="{ left: '4px', top: classBoxH + 6 + 'px', width: '70px' }"
-        :title="$t('database.cutTips')"
+        title="剪切（Ctrl + X）&#10;复制选中条目到剪贴板,同时清空选中条目."
         @click="onCut(0, 'data-class')"
       >
-        {{ $t('database.cut') }}
+        {{ '剪切' }}
       </button>
       <button
         :style="{ left: '74px', top: classBoxH + 6 + 'px', width: '70px' }"
-        :title="$t('database.copyTips')"
+        title="复制（Ctrl + C）&#10;复制选中条目到剪贴板."
         @click="onCopy(0, 'data-class')"
       >
-        {{ $t('database.copy') }}
+        {{ '复制' }}
       </button>
       <button
         :style="{ left: '144px', top: classBoxH + 6 + 'px', width: '70px' }"
-        :title="$t('database.pasteTips')"
+        title="粘贴（Ctrl + V）&#10;在当前位置粘贴上一次复制或剪切的条目."
         @click="onPaste(0, 'data-class')"
       >
-        {{ $t('database.paste') }}
+        {{ '粘贴' }}
       </button>
       <button
         :style="{ left: '214px', top: classBoxH + 6 + 'px', width: '70px' }"
-        :title="$t('database.clearTips')"
+        title="清空（Ctrl + D）&#10;清空选中条目的内容."
         @click="onClear(0, 'data-class')"
       >
-        {{ $t('database.clear') }}
+        {{ '清空' }}
       </button>
       <button
         :style="{ left: '144px', top: classBoxH + 28 + 'px', width: '70px' }"
-        :title="$t('database.insertTips')"
+        title="入栈（Insert）&#10;会在列表最底端插入空的列表项."
         @click="onInsert(0, 'data-class')"
       >
-        {{ $t('database.insert') }}
+        {{ '入栈' }}
       </button>
       <button
         :style="{ left: '214px', top: classBoxH + 28 + 'px', width: '70px' }"
-        :title="$t('database.delTips')"
+        title="出栈（Delete）&#10;会删除列表最底端的列表项."
         @click="onDel(0, 'data-class')"
       >
-        {{ $t('database.del') }}
+        {{ '出栈' }}
       </button>
-      <label :style="{ left: '8px', top: classBoxH + 52 + 'px' }">{{ $t('database.note') }}</label>
+      <label :style="{ left: '8px', top: classBoxH + 52 + 'px' }">{{ '注释' }}</label>
       <textarea
         v-model="currentClass.note"
         :style="{ left: '4px', top: classBoxH + 74 + 'px', width: classBoxW - 12 + 'px', height: '170px' }"
         spellcheck="false"
-        :placeholder="$t('database.emptyPlaceholder')"
-        :title="$t('database.noteTips')"
+        placeholder="&lt;空&gt;"
+        title=""
       ></textarea>
     </Box>
     <!-- 项列表 -->
@@ -84,15 +84,15 @@
       :x="classBoxW + 6 + 'px'"
       :w="classBoxW + 'px'"
       :h="classBoxH + 252 + 'px'"
-      :label="$t('database.dataItem')"
+      label="数据项"
     >
-      <label style="left: 8px; top: 14px">{{ $t('database.label') }}</label>
+      <label style="left: 8px; top: 14px">{{ '名称' }}</label>
       <input
         v-model="currentItem.label"
         style="left: 52px; top: 8px; width: 228px"
         spellcheck="false"
-        :title="$t('database.labelTips')"
-        :placeholder="$t('database.emptyPlaceholder')"
+        title="建议不要超过14个全角字符."
+        placeholder="&lt;空&gt;"
         :disabled="currentClass.namingMode === 1"
       />
       <SelectionList
@@ -114,53 +114,53 @@
       />
       <button
         :style="{ left: '4px', top: classBoxH + 6 + 'px', width: '70px' }"
-        :title="$t('database.cutTips')"
+        title="剪切（Ctrl + X）&#10;复制选中条目到剪贴板,同时清空选中条目."
         @click="onCut(0, 'data-item')"
       >
-        {{ $t('database.cut') }}
+        {{ '剪切' }}
       </button>
       <button
         :style="{ left: '74px', top: classBoxH + 6 + 'px', width: '70px' }"
-        :title="$t('database.copyTips')"
+        title="复制（Ctrl + C）&#10;复制选中条目到剪贴板."
         @click="onCopy(0, 'data-item')"
       >
-        {{ $t('database.copy') }}
+        {{ '复制' }}
       </button>
       <button
         :style="{ left: '144px', top: classBoxH + 6 + 'px', width: '70px' }"
-        :title="$t('database.pasteTips')"
+        title="粘贴（Ctrl + V）&#10;在当前位置粘贴上一次复制或剪切的条目."
         @click="onPaste(0, 'data-item')"
       >
-        {{ $t('database.paste') }}
+        {{ '粘贴' }}
       </button>
       <button
         :style="{ left: '214px', top: classBoxH + 6 + 'px', width: '70px' }"
-        :title="$t('database.clearTips')"
+        title="清空（Ctrl + D）&#10;清空选中条目的内容."
         @click="onClear(0, 'data-item')"
       >
-        {{ $t('database.clear') }}
+        {{ '清空' }}
       </button>
       <button
         :style="{ left: '144px', top: classBoxH + 28 + 'px', width: '70px' }"
-        :title="$t('database.insertTips')"
+        title="入栈（Insert）&#10;会在列表最底端插入空的列表项."
         @click="onInsert(0, 'data-item')"
       >
-        {{ $t('database.insert') }}
+        {{ '入栈' }}
       </button>
       <button
         :style="{ left: '214px', top: classBoxH + 28 + 'px', width: '70px' }"
-        :title="$t('database.delTips')"
+        title="出栈（Delete）&#10;会删除列表最底端的列表项."
         @click="onDel(0, 'data-item')"
       >
-        {{ $t('database.del') }}
+        {{ '出栈' }}
       </button>
-      <label :style="{ left: '8px', top: classBoxH + 52 + 'px' }">{{ $t('database.note') }}</label>
+      <label :style="{ left: '8px', top: classBoxH + 52 + 'px' }">{{ '注释' }}</label>
       <textarea
         v-model="currentItem.note"
         :style="{ left: '4px', top: classBoxH + 74 + 'px', width: classBoxW - 12 + 'px', height: '170px' }"
         spellcheck="false"
-        :placeholder="$t('database.emptyPlaceholder')"
-        :title="$t('database.noteTips')"
+        placeholder="&lt;空&gt;"
+        title=""
       ></textarea>
     </Box>
     <!-- 属性列表 -->
@@ -169,15 +169,15 @@
       :x="classBoxW + 6 + 'px'"
       :w="classBoxW + 'px'"
       :h="classBoxH + 252 + 'px'"
-      :label="$t('database.dataAttr')"
+      label="数据属性"
     >
-      <label style="left: 8px; top: 14px">{{ $t('database.label') }}</label>
+      <label style="left: 8px; top: 14px">{{ '名称' }}</label>
       <input
         v-model="currentAttr.label"
         style="left: 52px; top: 8px; width: 228px"
         spellcheck="false"
-        :placeholder="$t('database.emptyPlaceholder')"
-        :title="$t('database.labelTips')"
+        placeholder="&lt;空&gt;"
+        title="建议不要超过14个全角字符."
       />
       <SelectionList
         v-if="dataClassTemplate !== null && dataList !== null"
@@ -198,75 +198,75 @@
       />
       <button
         :style="{ left: '4px', top: classBoxH + 6 + 'px', width: '70px' }"
-        :title="$t('database.cutTips')"
+        title="剪切（Ctrl + X）&#10;复制选中条目到剪贴板,同时清空选中条目."
         @click="onCut(0, 'data-attr')"
       >
-        {{ $t('database.cut') }}
+        {{ '剪切' }}
       </button>
       <button
         :style="{ left: '74px', top: classBoxH + 6 + 'px', width: '70px' }"
-        :title="$t('database.copyTips')"
+        title="复制（Ctrl + C）&#10;复制选中条目到剪贴板."
         @click="onCopy(0, 'data-attr')"
       >
-        {{ $t('database.copy') }}
+        {{ '复制' }}
       </button>
       <button
         :style="{ left: '144px', top: classBoxH + 6 + 'px', width: '70px' }"
-        :title="$t('database.pasteTips')"
+        title="粘贴（Ctrl + V）&#10;在当前位置粘贴上一次复制或剪切的条目."
         @click="onPaste(0, 'data-attr')"
       >
-        {{ $t('database.paste') }}
+        {{ '粘贴' }}
       </button>
       <button
         :style="{ left: '214px', top: classBoxH + 6 + 'px', width: '70px' }"
-        :title="$t('database.clearTips')"
+        title="清空（Ctrl + D）&#10;清空选中条目的内容."
         @click="onClear(0, 'data-attr')"
       >
-        {{ $t('database.clear') }}
+        {{ '清空' }}
       </button>
       <button
         :style="{ left: '144px', top: classBoxH + 28 + 'px', width: '70px' }"
-        :title="$t('database.insertTips')"
+        title="入栈（Insert）&#10;会在列表最底端插入空的列表项."
         @click="onInsert(0, 'data-attr')"
       >
-        {{ $t('database.insert') }}
+        {{ '入栈' }}
       </button>
       <button
         :style="{ left: '214px', top: classBoxH + 28 + 'px', width: '70px' }"
-        :title="$t('database.delTips')"
+        title="出栈（Delete）&#10;会删除列表最底端的列表项."
         @click="onDel(0, 'data-attr')"
       >
-        {{ $t('database.del') }}
+        {{ '出栈' }}
       </button>
-      <label :style="{ left: '8px', top: classBoxH + 52 + 'px' }">{{ $t('database.note') }}</label>
+      <label :style="{ left: '8px', top: classBoxH + 52 + 'px' }">{{ '注释' }}</label>
       <textarea
         v-model="currentAttr.note"
         :style="{ left: '4px', top: classBoxH + 74 + 'px', width: classBoxW - 12 + 'px', height: '170px' }"
         spellcheck="false"
-        :placeholder="$t('database.emptyPlaceholder')"
-        :title="$t('database.noteTips')"
+        placeholder="&lt;空&gt;"
+        title=""
       ></textarea>
     </Box>
     <!-- 工具 -->
-    <Box :x="2 * classBoxW + 10 + 'px'" :w="editBoxW + 'px'" h="56px" :label="$t('database.' + currentDB)">
+    <Box :x="2 * classBoxW + 10 + 'px'" :w="editBoxW + 'px'" h="56px" :label="dbLabel">
       <button
         style="left: 10px; top: 12px; width: 48px; height: 36px"
         :class="{ active: currentMode === 0 }"
         @click="handleChangeToEditMode"
       >
-        {{ $t('database.editMode') }}
+        {{ '编辑 模式' }}
       </button>
       <button
         style="left: 58px; top: 12px; width: 48px; height: 36px"
         :class="{ active: currentMode === 1 }"
         @click="handleChangeToDefineMode"
       >
-        {{ $t('database.defineMode') }}
+        {{ '定义 模式' }}
       </button>
-      <label v-show="currentMode === 0" style="left: 130px; top: 16px">{{ $t('database.namingMode') }}</label>
+      <label v-show="currentMode === 0" style="left: 130px; top: 16px">{{ '数据项命名' }}</label>
       <select v-show="currentMode === 0" v-model="currentClass.namingMode" style="left: 210px; top: 12px; width: 90px">
-        <option :value="0">{{ $t('database.namingModeManual') }}</option>
-        <option :value="1">{{ $t('database.namingModeCopyClass') }}</option>
+        <option :value="0">{{ '手动设置' }}</option>
+        <option :value="1">{{ '参考类型' }}</option>
       </select>
       <select
         v-show="currentMode === 0 && currentClass.namingMode === 1"
@@ -279,18 +279,18 @@
       </select>
       <button
         :style="{ left: editBoxW - 156 + 'px', top: '10px', width: '70px', height: '36px' }"
-        :title="$t('database.updateTips')"
+        title="1.更新数据项名称,更改关联类型后,此类型数据项的名称输入框会锁定,需要点击此按钮重新创建名称.&#10;2.刷新引用的场景列表"
         @click="handleRefresh"
       >
-        {{ $t('database.update') }}
+        {{ '更新数据' }}
       </button>
 
       <button
         :style="{ left: editBoxW - 78 + 'px', top: '10px', width: '70px', height: '36px' }"
-        :title="$t('database.tmpSaveTips')"
+        title="暂存当前编辑的数据库。&#10;在全局保存之前，关闭项目或退出此数据库的编辑，本次更改无效."
         @click="saveData"
       >
-        {{ $t('database.tmpSave') }}
+        {{ '暂存' }}
       </button>
     </Box>
     <!-- 数据编辑 -->
@@ -351,7 +351,7 @@
             style="position: relative; width: 34px; height: 23px; top: -2px"
             @click="handleSelectAssets(index)"
           >
-            {{ $t('database.file') }}
+            {{ '选择' }}
           </button>
           <!-- 数据项选择 -->
           <select
@@ -388,20 +388,20 @@
     </Box>
     <!-- 属性定义 -->
     <Box v-if="currentMode === 1" :x="2 * classBoxW + 10 + 'px'" y="60px" :w="editBoxW + 'px'" :h="classBoxH + 192 + 'px'">
-      <label style="left: 10px; top: 16px; width: 160px; text-align: right">{{ $t('database.attrType') }}</label>
+      <label style="left: 10px; top: 16px; width: 160px; text-align: right">{{ '属性类型' }}</label>
       <select v-model="currentAttr.type" style="left: 180px; top: 10px; width: 150px" @change="handleChangeAttrType">
-        <option :value="0">{{ $t('database.disable') }}</option>
-        <option :value="1">{{ $t('database.number') }}</option>
-        <option :value="2">{{ $t('database.string') }}</option>
-        <option :value="3">{{ $t('database.bool') }}</option>
-        <option :value="4">{{ $t('database.assets') }}</option>
-        <option :value="5">{{ $t('database.items') }}</option>
-        <option :value="6">{{ $t('database.custom') }}</option>
-        <option :value="7">{{ $t('database.scene') }}</option>
+        <option :value="0">{{ 'N/A' }}</option>
+        <option :value="1">{{ '数值' }}</option>
+        <option :value="2">{{ '字符串' }}</option>
+        <option :value="3">{{ '开关' }}</option>
+        <option :value="4">{{ '资源路径' }}</option>
+        <option :value="5">{{ '数据项选择' }}</option>
+        <option :value="6">{{ '自定义选项' }}</option>
+        <option :value="7">{{ '场景选择' }}</option>
       </select>
       <!-- 数值 -->
       <label v-show="currentAttr.type === 1" style="left: 10px; top: 46px; width: 160px; text-align: right">
-        {{ $t('database.initNumber') }}
+        {{ '初始数值' }}
       </label>
       <input
         v-show="currentAttr.type === 1"
@@ -413,7 +413,7 @@
       />
       <!-- 字符串 -->
       <label v-show="currentAttr.type === 2" style="left: 10px; top: 46px; width: 160px; text-align: right">
-        {{ $t('database.initString') }}
+        {{ '初始内容' }}
       </label>
       <textarea
         v-show="currentAttr.type === 2"
@@ -425,7 +425,7 @@
       ></textarea>
       <!-- 开关 -->
       <label v-show="currentAttr.type === 3" style="left: 10px; top: 46px; width: 160px; text-align: right">
-        {{ $t('database.initBool') }}
+        {{ '初始状态' }}
       </label>
       <input
         v-show="currentAttr.type === 3"
@@ -436,7 +436,7 @@
       />
       <!-- 资源路径 -->
       <label v-show="currentAttr.type === 4" style="left: 10px; top: 46px; width: 284px; text-align: right">
-        {{ $t('database.constraintDir') }}
+        {{ '默认选择目录' }}
       </label>
       <input
         v-show="currentAttr.type === 4"
@@ -444,14 +444,14 @@
         style="left: 180px; top: 40px; width: 284px; text-align: left"
         type="text"
         spellcheck="false"
-        :title="$t('database.constraintDirTips')"
+        title="必须是Assets下的有效相对路径,否则打开Assets目录.&#10;(例: /Audio/BGM/,以‘/’分隔不同层级的目录)"
       />
       <button v-show="currentAttr.type === 4" style="left: 468px; width: 34px; height: 23px; top: 40px" @click="handleSelectDir">
-        {{ $t('database.file') }}
+        {{ '选择' }}
       </button>
       <!-- 选择数据项 -->
       <label v-show="currentAttr.type === 5" style="left: 10px; top: 46px; width: 160px; text-align: right">
-        {{ $t('database.quoteClass') }}
+        {{ '指定数据类' }}
       </label>
       <select v-show="currentAttr.type === 5" v-model="currentAttr.quoteClass" style="left: 180px; top: 40px; width: 150px">
         <option v-for="item in dataList" :key="'define-quote-class' + item.id" :value="item.id">
@@ -460,17 +460,17 @@
       </select>
       <!-- 自定义选项 -->
       <label v-show="currentAttr.type === 6" style="left: 10px; top: 46px; width: 160px; text-align: right">
-        {{ $t('database.optionLabel') }}
+        {{ '选项名称' }}
       </label>
       <input
         v-show="currentAttr.type === 6"
         v-model="currentDefineOpt"
         style="left: 180px; top: 40px; width: 146px"
         spellcheck="false"
-        :placeholder="$t('database.optionLabelTips')"
+        placeholder="默认为选项0"
       />
       <label v-show="currentAttr.type === 6" style="left: 10px; top: 76px; width: 160px; text-align: right">
-        {{ $t('database.optionList') }}
+        {{ '选项列表' }}
       </label>
       <SelectionList
         v-show="currentAttr.type === 6"
@@ -490,25 +490,25 @@
         @selectDown="onSelectDown"
       />
       <label v-show="currentAttr.type === 6" style="left: 10px; top: 218px; width: 160px; text-align: right">
-        {{ $t('database.optionLabelctl') }}
+        {{ '选项操作' }}
       </label>
       <button
         v-show="currentAttr.type === 6"
         style="left: 182px; top: 214px; width: 70px"
         :disabled="currentAttr.options.length === maxAttrOption"
-        :title="$t('database.insertTips')"
+        title="入栈（Insert）&#10;会在列表最底端插入空的列表项."
         @click="onInsert(0, 'data-attr-option')"
       >
-        {{ $t('database.insert') }}
+        {{ '入栈' }}
       </button>
       <button
         v-show="currentAttr.type === 6"
         style="left: 258px; top: 214px; width: 70px"
         :disabled="currentAttr.options.length === 0"
-        :title="$t('database.delTips')"
+        title="出栈（Delete）&#10;会删除列表最底端的列表项."
         @click="onDel(0, 'data-attr-option')"
       >
-        {{ $t('database.del') }}
+        {{ '出栈' }}
       </button>
     </Box>
   </div>
@@ -562,6 +562,15 @@ export default {
     }
   },
   computed: {
+    dbLabel() {
+      return (
+        {
+          gameDB: '游戏数据库(GameDB)',
+          storeDB: '储存数据库(StoreDB)',
+          systemDB: '系统数据库(SystemDB)',
+        }[this.currentDB] || ''
+      )
+    },
     attrEditList() {
       return this.currentClass.attr.filter((attr, index) => {
         return attr.label.replace(/(^\s*)|(\s*$)/g, '') !== ''
@@ -611,7 +620,7 @@ export default {
         const prefix = this.$store.state.prefixPath
         const defaultPath = path.join(prefix, '/Assets/', this.attrEditList[index].constraintDir)
         let filePath = ''
-        filePath = dialog.showOpenDialogSync({ title: this.$t('database.file'), defaultPath })[0]
+        filePath = dialog.showOpenDialogSync({ title: '选择', defaultPath })[0]
         const val = filePath.split(path.join(prefix, '/Assets/'))[1]
         this.dataList[this.currentClassIndex].itemList[this.currentItemIndex].value[this.attrEditList[index].id] = val
       } catch (err) {
@@ -623,7 +632,7 @@ export default {
         const prefix = this.$store.state.prefixPath
         const defaultPath = path.join(prefix, '/Assets')
         let filePath = ''
-        filePath = dialog.showOpenDialogSync({ title: this.$t('database.file'), defaultPath, properties: ['openDirectory'] })[0]
+        filePath = dialog.showOpenDialogSync({ title: '选择', defaultPath, properties: ['openDirectory'] })[0]
         const val = filePath.split(path.join(prefix, '/Assets/'))[1]
         this.dataList[this.currentClassIndex].attr[this.currentAttrIndex].constraintDir = val
       } catch (err) {

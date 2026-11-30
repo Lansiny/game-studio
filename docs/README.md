@@ -1,0 +1,12 @@
+# 文档目录
+
+> 只写现状，不写历史。待拍板的问题写到 `QA.md`；结论定下来后再回填到这里。
+
+| 文件                 | 内容                                                     |
+| -------------------- | -------------------------------------------------------- |
+| `architecture.md`    | 技术栈、进程模型、目录结构、状态流、启动流程、快捷键     |
+| `data-model.md`      | 项目目录约定与 JSON 数据模型（`.project` / `Data` / `Scene`） |
+| `database-editor.md` | 数据库编辑器（GameDB / StoreDB / SystemDB）的界面与交互规则 |
+| `scene-editor.md`    | 场景编辑器现状、场景数据结构、绘制流程                   |
+| `components.md`      | 通用组件 Box / SelectionList / Tree / Menu / Dialog / Label |
+| `settings.md`        | 文案约定、`src/settings.js` 常量与模板                   |
