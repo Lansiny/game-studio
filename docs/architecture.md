@@ -39,12 +39,13 @@ src/
   shims-assets.d.ts      样式 / 图片模块声明
   views/
     Database.vue         数据库编辑器（GameDB / StoreDB / SystemDB 三合一，靠 currentDB 区分）
-    Scene.vue            场景编辑器
+    Scene.vue            场景编辑器（布局、面板、场景数据）
     CommonEvent.vue      公共事件编辑器（占位）
-    Tileset.vue          地图元件编辑器（占位）
+    Tileset.vue          地图元件编辑器（最小版）
     About.vue            关于（占位）
   components/
     Icon.vue             内联 SVG 图标（工具栏 / 按钮用）
+    SceneCanvas.vue      场景画布：图层绘制、网格、缩放、hover / click
     SelectionList.vue    列表控件（选择 / 剪贴板 / 键盘导航）
   store/index.ts         打开 / 新建 / 保存 / 关闭项目与全部文件读写（TypeScript）
   style/                 reset.css + style.css（CSS 变量）
@@ -74,10 +75,13 @@ state.data = { scene, gameDB, storeDB, systemDB, commonEvent, tileset, systemCon
 
 ## 界面外壳
 
-- 顶部工具栏在 `App.vue`（`.app-toolbar`，高 38px），与原生菜单并存：
-  - 左侧图标按钮：新建项目 / 打开项目 / 全部保存（保存按钮在项目未打开时禁用，有未保存改动时图标高亮）；
-  - 分隔线右侧是 6 个互斥的编辑器图标按钮，直接改 `currentWindow`，项目没打开时整组禁用；效果和菜单「窗口」里的对应项一样。
-- 视图可用高度 = `window.innerHeight - 38`（`App.vue.handleResize`），各视图的 `innerH` 都用这个值。
+- 顶部工具栏在 `App.vue`（`.app-toolbar`，高 38px），从左到右：
+  - 文件组：新建项目 / 打开项目 / 全部保存（保存按钮在项目未打开时禁用，有未保存改动时图标高亮）；
+  - `#editor-tools` 工具槽：编辑器专属工具由各视图用 `<Teleport to="#editor-tools">` 注入，内容开头自带分隔线；切走时组件卸载，工具自动消失。场景编辑器在这里放模式、图层、工具、显示/缩放；
+  - 弹性空白、未保存徽标；
+  - 最右是 6 个互斥的编辑器图标按钮，直接改 `currentWindow`，项目没打开时整组禁用；效果和菜单「窗口」里的对应项一样。
+- 工具槽的约定：工具状态留在各视图自己的 `data` 里，不进 store；新编辑器照同一方式把工具 Teleport 进来。
+- 视图可用高度：Database 用 `window.innerHeight - 38`（`App.vue.handleResize` 算出的 `innerH`）；Scene 与 Tileset 用 `position: absolute; inset: 0` 的 grid 自适应。
 - 深色主题：`src/style/style.css` 的 `:root` 定义 `--bg-*` / `--text-*` / `--accent` 等 token，控件、面板、列表统一引用；`background.ts` 里的 `nativeTheme.themeSource = 'dark'` 让原生菜单、系统对话框、滚动条一起变深。
 - 编辑器页的布局是 CSS grid 三栏卡片（`.db-layout` / `.scene-layout`），面板叫 `.panel`，不再用绝对定位拼坐标。
 
@@ -117,5 +121,7 @@ toAbout（初始） | toScene | toGameDB | toStoreDB | toSystemDB | toCommonEven
 | 列表控件 | Ctrl+D                   | 清空选中项                               |
 | 列表控件 | Insert / Delete          | 在选中项后插入 / 删除选中项              |
 | 列表控件 | ↑ / ↓                    | 上下移动选中项                           |
+| 场景编辑 | B / E / G / I            | 切换画笔 / 橡皮 / 油漆桶 / 吸管          |
+| 场景编辑 | 1 – 5                    | 切换当前图层（不超过场景层数）           |
 
-菜单快捷键由 Electron 的 `accelerator` 提供，渲染进程不再监听 `window` 的 keydown；列表快捷键仍绑在 `SelectionList` 的 `li` 上。
+菜单快捷键由 Electron 的 `accelerator` 提供；列表快捷键绑在 `SelectionList` 的 `li` 上；场景编辑器的工具与图层键由 `Scene.vue` 在挂载期间监听 `window` 的 keydown，输入框聚焦时不拦截。

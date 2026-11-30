@@ -18,7 +18,10 @@
           <Icon name="save" />
         </button>
       </div>
-      <span class="divider"></span>
+      <!-- 当前编辑器的工具由各视图 Teleport 进来 -->
+      <div id="editor-tools" class="editor-tools"></div>
+      <span class="spacer"></span>
+      <span v-if="isOpened && isDirty" class="dirty-badge">未保存</span>
       <nav class="tabs">
         <button
           v-for="tab in tabs"
@@ -32,11 +35,10 @@
           <Icon :name="tab.icon" />
         </button>
       </nav>
-      <span v-if="isOpened && isDirty" class="dirty-badge">未保存</span>
     </header>
     <div class="container">
       <!-- 场景 -->
-      <Scene v-if="currentWindow === 'toScene'" ref="Scene" :innerH="innerH" :innerW="innerW" />
+      <Scene v-if="currentWindow === 'toScene'" ref="Scene" />
       <!--数据库 -->
       <Database v-if="currentWindow === 'toGameDB'" ref="GameDB" currentDB="gameDB" :innerH="innerH" :innerW="innerW" />
       <Database v-if="currentWindow === 'toStoreDB'" ref="StoreDB" currentDB="storeDB" :innerH="innerH" :innerW="innerW" />
@@ -249,6 +251,18 @@ export default {
   gap: 2px;
 }
 
+.editor-tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
 .divider {
   width: 1px;
   height: 18px;
@@ -301,7 +315,7 @@ export default {
 }
 
 .dirty-badge {
-  margin-left: auto;
+  margin-left: 4px;
   padding: 2px 10px;
   border: 1px solid rgba(79, 140, 255, 0.35);
   border-radius: 999px;

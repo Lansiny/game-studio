@@ -4,7 +4,33 @@
 
 ## Icon
 
-内联 SVG 图标，`name` 取 `file-plus` / `folder` / `save` / `map` / `database` / `archive` / `list` / `zap` / `grid`。24×24 viewBox、`stroke: currentColor`、默认 17px，颜色跟随父级。
+内联 SVG 图标，24×24 viewBox、`stroke: currentColor`、默认 17px，颜色跟随父级。现有图标：
+
+- 工具栏 / 编辑器：`file-plus`、`folder`、`save`、`map`、`database`、`archive`、`list`、`zap`、`grid`
+- 场景工具：`pencil`、`eraser`、`bucket`、`pipette`、`zoom-in`、`zoom-out`、`fit`、`play`、`eye`
+
+## SceneCanvas
+
+场景画布，负责把 `scene` 画出来并处理鼠标交互；布局和面板在 `Scene.vue`。
+
+| prop               | 类型   | 默认   | 说明                                     |
+| ------------------ | ------ | ------ | ---------------------------------------- |
+| `scene`            | object | 必填   | 当前场景                                 |
+| `tileset`          | object | `null` | 当前场景引用的元件集                     |
+| `zoom`             | number | `1`    | 缩放比例（只影响 CSS 尺寸）              |
+| `showGrid`         | bool   | `true` | 是否显示网格                             |
+| `preview`          | bool   | `false`| 预览模式：隐藏网格、hover、选中框        |
+| `mode`             | string | `'map'`| `'map'` / `'event'`，事件模式叠遮罩      |
+| `activeLayerIndex` | number | `0`    | 状态栏取块编号用的当前层                 |
+| `selectedIndex`    | number | `-1`   | 选中的格子下标                           |
+
+事件：`hover-cell`（`{x, y, index, tile}` 或 `null`）、`click-cell`（`{x, y, index}`）、`zoom-change`（`1` / `-1`，Ctrl+滚轮）。
+
+- 画布内部尺寸 = `width*48 × height*48`，`zoom` 只改 `style` 宽高。
+- 图片按 `Assets` 相对路径转成 `file://` URL 后用 `new Image()` 加载，加载完自动重绘。
+- 图层从下往上画；`tileList` 为 `null` 时画整张 `mapImgPath`。
+- 网格、hover、选中框是 canvas 上方的覆盖层。
+
 
 ## SelectionList
 

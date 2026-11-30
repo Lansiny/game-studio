@@ -1,23 +1,21 @@
 <template>
-  <div v-if="scene !== null" class="scene-layout">
+  <div v-if="currentScene" class="scene-layout">
+    <!-- 场景列表 -->
     <section class="panel">
-      <div class="panel-head">{{ '场景目录' }}</div>
+      <div class="panel-head">场景</div>
       <SelectionList
-        name="data-class"
+        name="scene"
+        label="name"
         :styleList="{ position: 'static', flex: '1 1 0', minHeight: '0' }"
         :list="scene"
-        label="name"
         :max="maxScene"
         :active="currentSceneIndex"
         @onclick="onClickScene"
-        @copy="onCopyScene"
-        @paste="onPasteScene"
-        @del="onDelScene"
         @selectUp="onSelectUpScene"
         @selectDown="onSelectDownScene"
       />
       <div class="field-row">
-        <label>{{ '名称' }}</label>
+        <label>名称</label>
         <input
           v-model="currentScene.name"
           class="field-input"
@@ -26,228 +24,279 @@
           title="建议不要超过14个全角字符."
         />
       </div>
-      <div class="field-row">
-        <label class="w-70">{{ '宽（格）' }}</label>
-        <input
-          v-model="currentScene.width"
-          class="num-input"
-          type="number"
-          :min="1"
-          :max="maxSize"
-          @mousewheel="handleInputNumberWheel"
-          @change="handleChangeInputNumber"
-        />
-      </div>
-      <div class="field-row">
-        <label class="w-70">{{ '高（格）' }}</label>
-        <input
-          v-model="currentScene.height"
-          class="num-input"
-          type="number"
-          :min="1"
-          :max="maxSize"
-          @mousewheel="handleInputNumberWheel"
-          @change="handleChangeInputNumber"
-        />
+      <div class="actions">
+        <button title="在当前场景之后新建一个空场景" @click="onInsertScene">新建</button>
+        <button title="复制当前场景" @click="onCopyScene">复制</button>
+        <button title="删除当前场景" :disabled="scene.length <= 1" @click="onDeleteScene">删除</button>
       </div>
     </section>
 
-    <section class="panel scene-panel">
-      <div class="panel-head">{{ '场景设计' }}</div>
-      <!-- 地图编辑 -->
-      <div class="boundary">
-        <!-- 瓦片地图画布 -->
-        <canvas
-          class="map"
-          :ref="'canvas'"
-          :style="{
-            width: currentScene.width * cellSize + 'px',
-            height: currentScene.height * cellSize + 'px',
-            'background-size': cellSize + 'px' + ' ' + cellSize + 'px',
-          }"
-        ></canvas>
-        <!-- 选择框网格 -->
-        <div
-          v-if="currentLayer.tileList !== null"
-          :style="{ position: 'absolute', display: 'inline-grid', 'grid-template-columns': getMapWidthCell(), margin: '2px' }"
-        >
-          <div
-            v-for="(tile, index) in currentLayer.tileList"
-            :key="'cell' + index"
-            :class="{
-              grid: true,
-              'grid-active': getIsCellActive(index),
-              'grid-hover': getIsCellHover(index),
-            }"
-            :style="{
-              width: cellSize + 'px',
-              height: cellSize + 'px',
-              'background-size': cellSize + 'px' + ' ' + cellSize + 'px',
-            }"
-            @click="handleClickCell(index)"
-          ></div>
+    <!-- 画布 -->
+    <section class="panel canvas-panel">
+      <div ref="viewport" class="viewport">
+        <div class="stage">
+          <SceneCanvas
+            ref="canvas"
+            :scene="currentScene"
+            :tileset="currentTileset"
+            :zoom="zoom"
+            :showGrid="showGrid"
+            :preview="preview"
+            :mode="mode"
+            :activeLayerIndex="layerIndex"
+            :selectedIndex="currentCellIndex"
+            @hover-cell="onHoverCell"
+            @click-cell="onClickCell"
+            @zoom-change="onZoomStep"
+          />
         </div>
-
-        <!-- 遮罩 -->
-        <!-- 远景 -->
+      </div>
+      <div class="statusbar">
+        <span class="status-item">坐标 {{ hoverText }}</span>
+        <span class="status-item">图层 {{ layerIndex + 1 }} / {{ layerCount }}</span>
+        <span class="status-item">块 {{ hoverTileText }}</span>
+        <span class="status-item">{{ zoomPercent }}</span>
+        <span v-if="tileLengthWarning" class="status-item warn">当前图层 tileList 长度与宽高不一致</span>
       </div>
     </section>
+
+    <!-- 属性 / 事件 -->
+    <section class="panel side-panel">
+      <div class="tabs">
+        <button class="tab" :class="{ active: rightTab === 'scene' }" @click="rightTab = 'scene'">场景</button>
+        <button class="tab" :class="{ active: rightTab === 'event' }" @click="rightTab = 'event'">事件</button>
+      </div>
+      <template v-if="rightTab === 'scene'">
+        <div class="field-row">
+          <label>元件集</label>
+          <select v-model.number="currentScene.tilesetId" class="field-input" :disabled="!tilesetList.length">
+            <option v-if="!tilesetList.length" :value="0">（先在元件编辑器里新建）</option>
+            <option v-for="(tileset, index) in tilesetList" :key="'ts-' + index" :value="index">
+              {{ tileset.name || '元件集 ' + (index + 1) }}
+            </option>
+          </select>
+        </div>
+        <div class="field-row">
+          <label>宽（格）</label>
+          <input
+            v-model.number="currentScene.width"
+            class="num-input"
+            type="number"
+            :min="1"
+            :max="maxSize"
+            @change="onResizeScene"
+          />
+        </div>
+        <div class="field-row">
+          <label>高（格）</label>
+          <input
+            v-model.number="currentScene.height"
+            class="num-input"
+            type="number"
+            :min="1"
+            :max="maxSize"
+            @change="onResizeScene"
+          />
+        </div>
+        <div class="field-row">
+          <label>格子</label>
+          <span class="readonly">48 × 48（跟随游戏基本设置，暂固定）</span>
+        </div>
+      </template>
+      <template v-else>
+        <div class="field-row">
+          <label>当前格</label>
+          <span class="readonly">{{ cellText }}</span>
+        </div>
+        <div class="field-row">
+          <label>事件</label>
+          <span class="readonly">事件系统未实现</span>
+        </div>
+        <button class="wide-button" disabled>新建事件</button>
+      </template>
+    </section>
+
+    <Teleport to="#editor-tools">
+      <span class="divider"></span>
+      <div class="tool-group">
+        <button
+          class="tool-button"
+          :class="{ active: mode === 'map' }"
+          title="地图模式：只显示地图，不显示事件格"
+          @click="mode = 'map'"
+        >
+          <Icon name="map" />
+        </button>
+        <button
+          class="tool-button"
+          :class="{ active: mode === 'event' }"
+          title="事件模式：淡化地图，显示事件格"
+          @click="mode = 'event'"
+        >
+          <Icon name="zap" />
+        </button>
+      </div>
+      <span class="divider"></span>
+      <div class="tool-group">
+        <button
+          v-for="n in layerCount"
+          :key="'layer-' + n"
+          class="tool-button layer-button"
+          :class="{ active: layerIndex === n - 1 }"
+          :title="'图层 ' + n"
+          @click="layerIndex = n - 1"
+        >
+          {{ n }}
+        </button>
+      </div>
+      <span class="divider"></span>
+      <div class="tool-group">
+        <button
+          v-for="item in tools"
+          :key="item.id"
+          class="tool-button"
+          :class="{ active: tool === item.id }"
+          :title="item.label"
+          :disabled="preview"
+          @click="tool = item.id"
+        >
+          <Icon :name="item.icon" />
+        </button>
+      </div>
+      <span class="divider"></span>
+      <div class="tool-group">
+        <button class="tool-button" :class="{ active: showGrid }" title="显示网格" @click="showGrid = !showGrid">
+          <Icon name="grid" />
+        </button>
+        <button class="tool-button" :class="{ active: preview }" title="预览模式" @click="preview = !preview">
+          <Icon name="play" />
+        </button>
+      </div>
+      <span class="divider"></span>
+      <div class="tool-group">
+        <button class="tool-button" title="缩小" @click="zoomStep(-1)"><Icon name="zoom-out" /></button>
+        <button class="tool-button zoom-text" title="重置为 100%" @click="zoom = 1">{{ zoomPercent }}</button>
+        <button class="tool-button" title="放大" @click="zoomStep(1)"><Icon name="zoom-in" /></button>
+        <button class="tool-button" title="适应窗口" @click="zoomFit"><Icon name="fit" /></button>
+      </div>
+    </Teleport>
+  </div>
+  <div v-else class="empty-state">
+    <span>项目里还没有场景。</span>
+    <button @click="onInsertScene">新建场景</button>
   </div>
 </template>
 
 <script>
 import settings from '@/settings'
 import SelectionList from '@/components/SelectionList.vue'
+import SceneCanvas from '@/components/SceneCanvas.vue'
+import Icon from '@/components/Icon.vue'
+
+const ZOOM_MIN = 0.25
+const ZOOM_MAX = 4
+
 export default {
   name: 'Scene',
-  components: { SelectionList },
-  props: {
-    innerH: {
-      type: Number,
-      required: true,
-    },
-    innerW: {
-      type: Number,
-      required: true,
-    },
-  },
+  components: { SelectionList, SceneCanvas, Icon },
   data() {
     return {
+      scene: null,
+      sceneTemplate: null,
+      tilesetList: [],
       maxScene: 0,
       maxSize: 0,
       currentSceneIndex: 0,
-      currentLayerIndex: 0,
       currentCellIndex: 0,
-      editMode: 'layer', // event事件,preview预览,layer图层
-      cellSize: 32,
-      scene: null,
-      sceneTemplate: null,
-      tmpScene: null,
-      ctx: null,
-      canvas: null,
+      layerIndex: 0,
+      mode: 'map',
+      tool: 'brush',
+      showGrid: true,
+      preview: false,
+      zoom: 1,
+      rightTab: 'scene',
+      hover: null,
+      lastWidth: 0,
+      lastHeight: 0,
       dataChanged: false,
       commitTimer: null,
+      tools: [
+        { id: 'brush', icon: 'pencil', label: '画笔（B）' },
+        { id: 'eraser', icon: 'eraser', label: '橡皮（E）' },
+        { id: 'bucket', icon: 'bucket', label: '油漆桶（G）' },
+        { id: 'pipette', icon: 'pipette', label: '吸管（I）' },
+      ],
     }
-  },
-  mounted() {
-    this.cellSize = 48 // 暂固定 48×48，之后跟随「游戏基本设置」的图块尺寸
-    this.maxSize = settings.MaxTileMapSize
-    this.maxScene = settings.MaxSceneQuantity
-    this.sceneTemplate = settings.sceneTemplate
-    this.loadData()
-    if (this.scene !== null) {
-      let that = this
-      that.$nextTick(function () {
-        that.canvas = that.$refs.canvas
-        that.ctx = that.canvas.getContext('2d')
-      })
-    }
-    this.$options.unwatchData = this.$watch('scene', this.handleSceneChange, { deep: true })
-  },
-  beforeDestroy() {
-    if (this.$options.unwatchData) this.$options.unwatchData()
-    if (this.dataChanged) this.saveData()
   },
   computed: {
     currentScene() {
-      return this.scene[this.currentSceneIndex]
+      if (!this.scene || !this.scene.length) return null
+      return this.scene[this.currentSceneIndex] || null
     },
     currentLayer() {
-      return this.currentScene.layer[this.currentLayerIndex]
+      if (!this.currentScene) return null
+      return this.currentScene.layer[this.layerIndex] || null
     },
-    currentCell() {
-      return this.currentLayer.tileList[this.currentCellIndex]
+    currentTileset() {
+      if (!this.currentScene) return null
+      return this.tilesetList[this.currentScene.tilesetId] || null
     },
-    currentX() {},
-    currentY() {},
+    layerCount() {
+      return this.currentScene ? this.currentScene.layer.length : 0
+    },
+    zoomPercent() {
+      return Math.round(this.zoom * 100) + '%'
+    },
+    hoverText() {
+      return this.hover ? `(${this.hover.x}, ${this.hover.y})` : '—'
+    },
+    hoverTileText() {
+      if (!this.hover) return '—'
+      const number = this.hover.tile || 0
+      return number ? '#' + number : '空'
+    },
+    cellText() {
+      if (!this.hover) return '—'
+      return `(${this.hover.x}, ${this.hover.y})`
+    },
+    tileLengthWarning() {
+      const layer = this.currentLayer
+      if (!layer || !Array.isArray(layer.tileList) || !this.currentScene) return false
+      return layer.tileList.length !== this.currentScene.width * this.currentScene.height
+    },
+  },
+  watch: {
+    currentSceneIndex() {
+      this.syncSceneState()
+    },
+  },
+  mounted() {
+    this.maxScene = settings.MaxSceneQuantity
+    this.maxSize = settings.MaxTileMapSize
+    this.sceneTemplate = settings.sceneTemplate
+    this.loadData()
+    this.zoomFit()
+    window.addEventListener('keydown', this.onKeydown)
+    this.$options.unwatchData = this.$watch('scene', this.handleSceneChange, { deep: true })
+  },
+  beforeDestroy() {
+    window.removeEventListener('keydown', this.onKeydown)
+    if (this.$options.unwatchData) this.$options.unwatchData()
+    if (this.dataChanged) this.saveData()
   },
   methods: {
-    drawCell() {},
-    drawOtherLayer(){
-
-    },
-    drawCurrentLayer(){
-
-    },
-    handleClickCell(index) {
-      this.currentCellIndex = index
-      if (this.editMode === 'layer') {
-        this.drawCell()
-      } else if (this.editMode === 'event') {
-
-      }
-    },
-    getIsCellActive(index) {
-      return this.currentCellIndex === index && this.editMode === 'event'
-    },
-    getIsCellHover(index) {
-      return this.editMode === 'layer'
-    },
-    getMapWidthCell() {
-      let str = ''
-      for (let i = 0; i < this.currentScene.width; i++) {
-        str += 'auto '
-      }
-      return str
-    },
-    onClickScene(index, name) {
-      this.currentSceneIndex = index
-    },
-    onCopyScene(index, name) {
-      this.tmpScene = JSON.stringify(this.currentScene)
-    },
-    onPasteScene(index, name) {
-      const id = this.currentScene.id
-      this.scene[this.currentSceneIndex] = JSON.parse(this.tmpScene)
-      this.scene[this.currentSceneIndex].id = id
-    },
-    onDelScene(index, name) {
-      if (this.scene.length > 1) {
-        if (this.currentSceneIndex === this.scene.length - 1) {
-          this.currentSceneIndex -= 1
-        }
-        this.scene.pop()
-      }
-    },
-    onSelectUpScene(index, name) {
-      if (this.currentSceneIndex > 0) {
-        this.currentSceneIndex -= 1
-      }
-    },
-    onSelectDownScene(index, name) {
-      if (this.currentSceneIndex < this.scene.length - 1) {
-        this.currentSceneIndex += 1
-      }
-    },
-    handleInputNumberWheel(e) {
-      e.preventDefault()
-      const step = Number(e.target.step) || 1
-      const min = Number(e.target.min) || -Infinity
-      const max = Number(e.target.max) || Infinity
-      if (e.target.value > min && e.deltaY > 0) {
-        e.target.value = parseInt(e.target.value) - step
-      }
-      if (e.target.value < max && e.deltaY < 0) {
-        e.target.value = parseInt(e.target.value) + step
-      }
-    },
-    handleChangeInputNumber(e) {
-      const min = Number(e.target.min) || -Infinity
-      const max = Number(e.target.max) || Infinity
-      if (e.target.value < min) {
-        e.target.value = min
-      }
-      if (e.target.value > max) {
-        e.target.value = max
-      }
-    },
-    handleSceneChange() {
-      this.dataChanged = true
-      clearTimeout(this.commitTimer)
-      this.commitTimer = setTimeout(() => this.saveData(), 200)
-    },
     loadData() {
       this.scene = this.$store.getters.scene
+      this.tilesetList = this.$store.getters.tileset
+      this.syncSceneState()
+    },
+    syncSceneState() {
+      const scene = this.currentScene
+      if (!scene) return
+      this.lastWidth = scene.width
+      this.lastHeight = scene.height
+      this.layerIndex = Math.min(this.layerIndex, Math.max(0, scene.layer.length - 1))
+      this.currentCellIndex = Math.min(this.currentCellIndex, Math.max(0, scene.width * scene.height - 1))
     },
     saveData() {
       clearTimeout(this.commitTimer)
@@ -255,6 +304,150 @@ export default {
       if (this.scene === null) return
       this.$store.commit('writeScene', this.scene)
       this.dataChanged = false
+    },
+    handleSceneChange() {
+      this.dataChanged = true
+      clearTimeout(this.commitTimer)
+      this.commitTimer = setTimeout(() => this.saveData(), 200)
+    },
+    onClickScene(index) {
+      this.currentSceneIndex = index
+    },
+    onSelectUpScene() {
+      if (this.currentSceneIndex > 0) this.currentSceneIndex -= 1
+    },
+    onSelectDownScene() {
+      if (this.currentSceneIndex < this.scene.length - 1) this.currentSceneIndex += 1
+    },
+    onInsertScene() {
+      if (this.scene.length >= this.maxScene) return
+      const at = this.currentScene ? this.currentSceneIndex + 1 : 0
+      const created = JSON.parse(JSON.stringify(this.sceneTemplate))
+      created.id = at
+      created.name = '新建地图'
+      created.tilesetId = 0
+      created.layer = created.layer.map(() => ({
+        mapImgPath: null,
+        tileList: new Array(created.width * created.height).fill(0),
+      }))
+      this.scene.splice(at, 0, created)
+      this.renumberScenes()
+      this.currentSceneIndex = at
+      this.currentCellIndex = 0
+      this.syncSceneState()
+    },
+    onCopyScene() {
+      if (!this.currentScene || this.scene.length >= this.maxScene) return
+      const at = this.currentSceneIndex + 1
+      const copied = JSON.parse(JSON.stringify(this.currentScene))
+      copied.id = at
+      this.scene.splice(at, 0, copied)
+      this.renumberScenes()
+      this.currentSceneIndex = at
+      this.currentCellIndex = 0
+      this.syncSceneState()
+    },
+    onDeleteScene() {
+      if (this.scene.length <= 1) return
+      const at = this.currentSceneIndex
+      this.scene.splice(at, 1)
+      this.renumberScenes()
+      this.remapSceneRefs(at)
+      this.currentSceneIndex = Math.min(at, this.scene.length - 1)
+      this.currentCellIndex = 0
+      this.syncSceneState()
+    },
+    renumberScenes() {
+      this.scene.forEach((scene, index) => {
+        scene.id = index
+      })
+    },
+    remapSceneRefs(removedIndex) {
+      const sources = [
+        { name: 'gameDB', list: this.$store.getters.gameDB, mutation: 'writeGameDB' },
+        { name: 'storeDB', list: this.$store.getters.storeDB, mutation: 'writeStoreDB' },
+        { name: 'systemDB', list: this.$store.getters.systemDB, mutation: 'writeSystemDB' },
+      ]
+      for (const source of sources) {
+        let changed = false
+        for (const dataClass of source.list) {
+          for (const attr of dataClass.attr) {
+            if (attr.type !== 7) continue
+            for (const item of dataClass.itemList) {
+              const value = item.value[attr.id]
+              if (value === removedIndex) {
+                item.value[attr.id] = 0
+                changed = true
+              } else if (typeof value === 'number' && value > removedIndex) {
+                item.value[attr.id] = value - 1
+                changed = true
+              }
+            }
+          }
+        }
+        if (changed) this.$store.commit(source.mutation, source.list)
+      }
+    },
+    onResizeScene() {
+      const scene = this.currentScene
+      if (!scene) return
+      const width = Math.min(this.maxSize, Math.max(1, Math.round(Number(scene.width) || 1)))
+      const height = Math.min(this.maxSize, Math.max(1, Math.round(Number(scene.height) || 1)))
+      const oldWidth = this.lastWidth || width
+      const oldHeight = this.lastHeight || height
+      scene.width = width
+      scene.height = height
+      for (const layer of scene.layer) {
+        if (!Array.isArray(layer.tileList)) continue
+        const next = new Array(width * height).fill(0)
+        for (let y = 0; y < Math.min(height, oldHeight); y++) {
+          for (let x = 0; x < Math.min(width, oldWidth); x++) {
+            next[y * width + x] = layer.tileList[y * oldWidth + x] || 0
+          }
+        }
+        layer.tileList = next
+      }
+      this.lastWidth = width
+      this.lastHeight = height
+      this.currentCellIndex = 0
+    },
+    onHoverCell(cell) {
+      this.hover = cell
+    },
+    onClickCell(cell) {
+      this.currentCellIndex = cell.index
+    },
+    zoomStep(direction) {
+      this.zoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, Math.round((this.zoom + direction * 0.25) * 100) / 100))
+    },
+    onZoomStep(direction) {
+      this.zoomStep(direction)
+    },
+    zoomFit() {
+      const scene = this.currentScene
+      const viewport = this.$refs.viewport
+      if (!scene || !viewport) return
+      const width = Math.max(1, scene.width * 48)
+      const height = Math.max(1, scene.height * 48)
+      const availableWidth = viewport.clientWidth - 32
+      const availableHeight = viewport.clientHeight - 32
+      if (availableWidth <= 0 || availableHeight <= 0) return
+      const scale = Math.min(availableWidth / width, availableHeight / height)
+      this.zoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, Math.floor(scale * 20) / 20))
+    },
+    onKeydown(event) {
+      const tag = (document.activeElement && document.activeElement.tagName) || ''
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return
+      const key = (event.key || '').toLowerCase()
+      const toolKeys = { b: 'brush', e: 'eraser', g: 'bucket', i: 'pipette' }
+      if (toolKeys[key]) {
+        this.tool = toolKeys[key]
+        return
+      }
+      if (/^[1-5]$/.test(key)) {
+        const index = Number(key) - 1
+        if (index < this.layerCount) this.layerIndex = index
+      }
     },
   },
 }
@@ -265,7 +458,7 @@ export default {
   position: absolute;
   inset: 0;
   display: grid;
-  grid-template-columns: 280px minmax(0, 1fr);
+  grid-template-columns: 260px minmax(0, 1fr) 300px;
   gap: 10px;
   padding: 10px;
   min-height: 0;
@@ -274,7 +467,7 @@ export default {
 .panel {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   min-height: 0;
   padding: 12px;
   background: var(--bg-1);
@@ -285,6 +478,7 @@ export default {
 }
 
 .panel-head {
+  flex: 0 0 auto;
   color: var(--text-muted);
   font-size: 13px;
   font-weight: 600;
@@ -292,6 +486,7 @@ export default {
 }
 
 .field-row {
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -299,60 +494,196 @@ export default {
 
 .field-row label {
   position: static;
-  width: 44px;
+  width: 64px;
   color: var(--text-muted);
-  font-size: 14px;
+  font-size: 13px;
   text-align: right;
   white-space: nowrap;
 }
 
-.field-row label.w-70 {
-  width: 70px;
+.field-input,
+.num-input {
+  position: static;
 }
 
 .field-input {
-  position: static;
   flex: 1;
   min-width: 0;
 }
 
 .num-input {
-  position: static;
-  width: 60px;
+  width: 80px;
 }
 
-.boundary {
-  position: relative;
+.readonly {
+  color: var(--text-dim);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.actions {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.actions button {
+  position: static;
+  height: 26px;
+  font-size: 13px;
+}
+
+.canvas-panel {
+  gap: 8px;
+}
+
+.viewport {
   flex: 1 1 0;
   min-height: 0;
   overflow: auto;
-  padding: 0;
-  margin: 0;
+  background: var(--bg-0);
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background-color: var(--bg-2);
+  border-radius: 8px;
 }
 
-.grid {
-  border: 2px solid rgba(255, 255, 255, 0);
-  box-sizing: border-box;
-  padding: 0;
-  margin: 0;
-  user-select: none;
+.stage {
+  display: flex;
+  min-width: 100%;
+  min-height: 100%;
+  width: max-content;
+  padding: 16px;
 }
 
-.grid-active {
-  border: 2px dashed var(--accent);
+.canvas-panel :deep(.canvas-wrap) {
+  margin: auto;
 }
 
-.grid-hover:hover {
-  border: 2px dashed rgba(255, 255, 255, 0.22);
+.statusbar {
+  flex: 0 0 22px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: var(--text-dim);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
 }
 
-.map {
+.status-item.warn {
+  color: #e8a34a;
+}
+
+.side-panel {
+  gap: 10px;
+}
+
+.tabs {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  background: var(--bg-0);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.tab {
+  position: static;
+  flex: 1;
+  height: 24px;
+  font-size: 13px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--text-muted);
+}
+
+.tab:hover {
+  background: var(--bg-3);
+  color: var(--text);
+}
+
+.tab.active {
+  background: var(--accent-soft);
+  border-color: rgba(79, 140, 255, 0.35);
+  color: var(--accent-hover);
+}
+
+.wide-button {
+  position: static;
+  height: 26px;
+  font-size: 13px;
+}
+
+.empty-state {
   position: absolute;
-  margin: 2px;
-  background-color: var(--bg-2);
-  background-image: repeating-conic-gradient(var(--bg-3) 0 25%, transparent 0 50%);
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.empty-state button {
+  position: static;
+  height: 28px;
+  padding: 0 14px;
+}
+
+/* Teleport 到全局工具栏的内容 */
+.divider {
+  width: 1px;
+  height: 18px;
+  margin: 0 4px;
+  background: var(--border);
+}
+
+.tool-group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.tool-button {
+  position: static;
+  width: 30px;
+  height: 26px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.tool-button:hover:not(:disabled) {
+  background: var(--bg-3);
+  color: var(--text);
+}
+
+.tool-button.active {
+  background: var(--accent-soft);
+  border-color: rgba(79, 140, 255, 0.35);
+  color: var(--accent-hover);
+}
+
+.tool-button:disabled {
+  opacity: 0.35;
+}
+
+.layer-button {
+  width: 24px;
+  font-weight: 600;
+}
+
+.zoom-text {
+  width: 46px;
+  font-size: 12px;
 }
 </style>
