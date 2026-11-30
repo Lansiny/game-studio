@@ -47,6 +47,7 @@
             :selectedIndex="currentCellIndex"
             :tool="tool"
             :currentTile="currentTile"
+            :visibleLayers="visibleLayers"
             @hover-cell="onHoverCell"
             @click-cell="onClickCell"
             @zoom-change="onZoomStep"
@@ -61,6 +62,10 @@
       <div class="statusbar">
         <span class="status-item">坐标 {{ hoverText }}</span>
         <span class="status-item">图层 {{ layerIndex + 1 }} / {{ layerCount }}</span>
+        <span class="status-item block-status">
+          <span v-if="currentChipStyle" class="block-chip" :style="currentChipStyle"></span>
+          当前块 {{ currentTile ? '#' + currentTile : '—' }}
+        </span>
         <span class="status-item">块 {{ hoverTileText }}</span>
         <span class="status-item">{{ zoomPercent }}</span>
         <span v-if="tileLengthWarning" class="status-item warn">当前图层 tileList 长度与宽高不一致</span>
@@ -109,6 +114,31 @@
         <div class="field-row">
           <label>格子</label>
           <span class="readonly">48 × 48（跟随游戏基本设置，暂固定）</span>
+        </div>
+        <div class="layer-block">
+          <div class="layer-block-head">
+            <span>图层可见性</span>
+            <button class="link-button" @click="toggleSoloLayer">
+              {{ soloActive ? '显示全部' : '仅显示当前层' }}
+            </button>
+          </div>
+          <div
+            v-for="n in layerCount"
+            :key="'vl-' + n"
+            class="layer-row"
+            :class="{ active: layerIndex === n - 1, hidden: !isLayerVisible(n - 1) }"
+            @click="selectLayer(n - 1)"
+          >
+            <button
+              class="eye-button"
+              :title="isLayerVisible(n - 1) ? '隐藏图层' : '显示图层'"
+              @click.stop="toggleLayerVisible(n - 1)"
+            >
+              <Icon :name="isLayerVisible(n - 1) ? 'eye' : 'eye-off'" />
+            </button>
+            <span class="layer-name">图层 {{ n }}</span>
+            <span v-if="!isLayerVisible(n - 1)" class="layer-note">已隐藏</span>
+          </div>
         </div>
       </template>
       <template v-else-if="rightTab === 'tile'">
@@ -172,7 +202,7 @@
           class="tool-button layer-button"
           :class="{ active: layerIndex === n - 1 }"
           :title="'图层 ' + n"
-          @click="layerIndex = n - 1"
+          @click="selectLayer(n - 1)"
         >
           {{ n }}
         </button>
@@ -255,6 +285,7 @@ export default {
       currentSceneIndex: 0,
       currentCellIndex: 0,
       layerIndex: 0,
+      visibleLayers: [],
       mode: 'map',
       tool: 'brush',
       currentTile: 1,
@@ -304,34 +335,24 @@ export default {
     paletteTiles() {
       const tileset = this.currentTileset
       if (!tileset || !tileset.image || !tileset.columns || !tileset.rows) return []
-      const tileWidth = Math.max(1, tileset.tileWidth || 48)
-      const tileHeight = Math.max(1, tileset.tileHeight || 48)
-      const margin = Math.max(0, tileset.margin || 0)
-      const spacing = Math.max(0, tileset.spacing || 0)
-      const scale = PALETTE_CELL / tileWidth
-      const sheetWidth = margin * 2 + tileset.columns * tileWidth + Math.max(0, tileset.columns - 1) * spacing
-      const sheetHeight = margin * 2 + tileset.rows * tileHeight + Math.max(0, tileset.rows - 1) * spacing
-      const backgroundSize = sheetWidth * scale + 'px ' + sheetHeight * scale + 'px'
       const list = []
       for (let row = 0; row < tileset.rows; row++) {
         for (let column = 0; column < tileset.columns; column++) {
-          list.push({
-            number: row * tileset.columns + column + 1,
-            style: {
-              width: PALETTE_CELL + 'px',
-              height: PALETTE_CELL + 'px',
-              backgroundImage: 'url("' + this.tilesetSrc + '")',
-              backgroundSize,
-              backgroundPosition:
-                -(margin + column * (tileWidth + spacing)) * scale +
-                'px ' +
-                -(margin + row * (tileHeight + spacing)) * scale +
-                'px',
-            },
-          })
+          const number = row * tileset.columns + column + 1
+          list.push({ number, style: this.tileBackground(tileset, number, PALETTE_CELL) })
         }
       }
       return list
+    },
+    currentChipStyle() {
+      return this.tileBackground(this.currentTileset, this.currentTile, 16)
+    },
+    soloActive() {
+      if (this.layerCount <= 1) return false
+      for (let index = 0; index < this.layerCount; index++) {
+        if (index !== this.layerIndex && this.visibleLayers[index] !== false) return false
+      }
+      return true
     },
     hoverText() {
       return this.hover ? `(${this.hover.x}, ${this.hover.y})` : '—'
@@ -382,6 +403,7 @@ export default {
       this.lastWidth = scene.width
       this.lastHeight = scene.height
       this.layerIndex = Math.min(this.layerIndex, Math.max(0, scene.layer.length - 1))
+      this.visibleLayers = scene.layer.map((layer, index) => this.visibleLayers[index] !== false)
       this.currentCellIndex = Math.min(this.currentCellIndex, Math.max(0, scene.width * scene.height - 1))
       this.clearHistory()
     },
@@ -404,6 +426,57 @@ export default {
     },
     onClickScene(index) {
       this.currentSceneIndex = index
+    },
+    tileBackground(tileset, number, cellSize) {
+      if (!tileset || !tileset.image || !number) return null
+      const tileWidth = Math.max(1, tileset.tileWidth || 48)
+      const tileHeight = Math.max(1, tileset.tileHeight || 48)
+      const columns = Math.max(1, tileset.columns || 1)
+      const rows = Math.max(1, tileset.rows || 1)
+      const margin = Math.max(0, tileset.margin || 0)
+      const spacing = Math.max(0, tileset.spacing || 0)
+      const scale = cellSize / tileWidth
+      const sheetWidth = margin * 2 + columns * tileWidth + Math.max(0, columns - 1) * spacing
+      const sheetHeight = margin * 2 + rows * tileHeight + Math.max(0, rows - 1) * spacing
+      const index = number - 1
+      const column = index % columns
+      const row = Math.floor(index / columns)
+      if (row < 0 || row >= rows) return null
+      return {
+        width: cellSize + 'px',
+        height: cellSize + 'px',
+        backgroundImage: 'url("' + this.tilesetSrc + '")',
+        backgroundSize: sheetWidth * scale + 'px ' + sheetHeight * scale + 'px',
+        backgroundPosition:
+          -(margin + column * (tileWidth + spacing)) * scale + 'px ' + -(margin + row * (tileHeight + spacing)) * scale + 'px',
+      }
+    },
+    isLayerVisible(index) {
+      return this.visibleLayers[index] !== false
+    },
+    selectLayer(index) {
+      if (index < 0 || index >= this.layerCount) return
+      this.layerIndex = index
+      if (!this.isLayerVisible(index)) this.visibleLayers[index] = true
+    },
+    toggleLayerVisible(index) {
+      this.visibleLayers[index] = !this.isLayerVisible(index)
+    },
+    toggleSoloLayer() {
+      if (this.soloActive) {
+        this.visibleLayers = this.visibleLayers.map(() => true)
+        return
+      }
+      this.visibleLayers = this.visibleLayers.map((visible, index) => index === this.layerIndex)
+    },
+    clearSelectedCell() {
+      const layer = this.currentLayer
+      if (!layer || !Array.isArray(layer.tileList)) return
+      const index = this.currentCellIndex
+      if (index < 0 || index >= layer.tileList.length || layer.tileList[index] === 0) return
+      this.onStrokeStart()
+      layer.tileList[index] = 0
+      this.onStrokeEnd()
     },
     onSelectUpScene() {
       if (this.currentSceneIndex > 0) this.currentSceneIndex -= 1
@@ -587,8 +660,31 @@ export default {
     zoomStep(direction) {
       this.zoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, Math.round((this.zoom + direction * 0.25) * 100) / 100))
     },
-    onZoomStep(direction) {
-      this.zoomStep(direction)
+    onZoomStep(payload) {
+      const direction = typeof payload === 'number' ? payload : payload.direction
+      const next = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, Math.round((this.zoom + direction * 0.25) * 100) / 100))
+      if (!payload || typeof payload !== 'object' || !Number.isFinite(payload.clientX)) {
+        this.zoom = next
+        return
+      }
+      this.zoomAtClient(payload.clientX, payload.clientY, next)
+    },
+    zoomAtClient(clientX, clientY, next) {
+      const viewport = this.$refs.viewport
+      if (!viewport) {
+        this.zoom = next
+        return
+      }
+      const rect = viewport.getBoundingClientRect()
+      const x = clientX - rect.left
+      const y = clientY - rect.top
+      const contentX = (viewport.scrollLeft + x) / this.zoom
+      const contentY = (viewport.scrollTop + y) / this.zoom
+      this.zoom = next
+      this.$nextTick(() => {
+        viewport.scrollLeft = contentX * this.zoom - x
+        viewport.scrollTop = contentY * this.zoom - y
+      })
     },
     zoomFit() {
       const scene = this.currentScene
@@ -623,7 +719,26 @@ export default {
       }
       if (/^[1-5]$/.test(key)) {
         const index = Number(key) - 1
-        if (index < this.layerCount) this.layerIndex = index
+        if (index < this.layerCount) this.selectLayer(index)
+        return
+      }
+      if (key === 'delete' || key === 'backspace') {
+        event.preventDefault()
+        this.clearSelectedCell()
+        return
+      }
+      if (key.indexOf('arrow') === 0) {
+        const scene = this.currentScene
+        if (!scene) return
+        event.preventDefault()
+        const width = Math.max(1, scene.width)
+        const total = width * scene.height
+        let index = this.currentCellIndex
+        if (key === 'arrowleft' && index % width > 0) index -= 1
+        if (key === 'arrowright' && index % width < width - 1) index += 1
+        if (key === 'arrowup' && index >= width) index -= width
+        if (key === 'arrowdown' && index + width < total) index += width
+        this.currentCellIndex = Math.max(0, Math.min(total - 1, index))
       }
     },
   },
@@ -696,6 +811,103 @@ export default {
   color: var(--text-dim);
   font-size: 12px;
   line-height: 1.5;
+}
+
+.layer-block {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 2px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.layer-block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.link-button {
+  position: static;
+  height: 22px;
+  padding: 0 6px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--accent);
+  font-size: 12px;
+}
+
+.link-button:hover {
+  background: var(--bg-3);
+}
+
+.layer-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 26px;
+  padding: 0 6px;
+  border-radius: 6px;
+  color: var(--text-muted);
+  font-size: 13px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.layer-row:hover {
+  background: var(--bg-2);
+}
+
+.layer-row.active {
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+}
+
+.layer-row.hidden .layer-name {
+  color: var(--text-dim);
+  text-decoration: line-through;
+}
+
+.eye-button {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  background: transparent;
+  border: 1px solid transparent;
+}
+
+.layer-name {
+  flex: 1;
+}
+
+.layer-note {
+  color: var(--text-dim);
+  font-size: 11px;
+}
+
+.block-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.block-chip {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
 }
 
 .actions {

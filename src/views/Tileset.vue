@@ -48,6 +48,8 @@
         <button title="适应当前区域" :disabled="!hasImage" @click="zoomFit">适应</button>
         <span class="toolbar-divider"></span>
         <button title="重新读取图片" :disabled="!hasImage" @click="reloadImage">重新加载</button>
+        <span class="toolbar-divider"></span>
+        <span class="selection-text">已选 {{ selectedTile ? '#' + selectedTile : '—' }}</span>
       </div>
       <div ref="scroll" class="preview-scroll">
         <div v-if="!hasImage" class="preview-empty">{{ emptyText }}</div>
@@ -62,7 +64,14 @@
             @error="onImageError"
           />
           <div class="grid-overlay">
-            <div v-for="tile in gridTiles" :key="tile.index" class="grid-tile" :style="tile.style">
+            <div
+              v-for="tile in gridTiles"
+              :key="tile.index"
+              class="grid-tile"
+              :class="{ selected: selectedTile === tile.index + 1 }"
+              :style="tile.style"
+              @click="selectTile(tile.index + 1)"
+            >
               <span class="grid-index">{{ tile.index + 1 }}</span>
             </div>
           </div>
@@ -103,6 +112,11 @@
           <label>块数</label>
           <span class="readonly-value">{{ layout.rows * layout.columns }}</span>
         </div>
+        <div class="prop-row">
+          <label>引用</label>
+          <span class="readonly-value">{{ usedByScenes }} 个场景</span>
+        </div>
+        <div v-if="fitWarning" class="hint-block warn">{{ fitWarning }}</div>
         <div class="hint-block">块尺寸暂固定 48×48，可选尺寸等「游戏基本设置」再做。</div>
         <div class="hint-block">通行度、动画帧暂未开放；编号从 1 开始，0 留给空的格子。</div>
       </template>
@@ -132,6 +146,7 @@ export default {
       imageFailed: false,
       imageKey: 0,
       zoom: 1,
+      selectedTile: 0,
       dataChanged: false,
       commitTimer: null,
     }
@@ -197,6 +212,29 @@ export default {
     },
     zoomPercent() {
       return Math.round(this.zoom * 100) + '%'
+    },
+    usedByScenes() {
+      const scenes = this.$store.getters.scene || []
+      return scenes.filter(scene => scene.tilesetId === this.currentIndex).length
+    },
+    fitWarning() {
+      const tileset = this.currentTileset
+      const layout = this.layout
+      if (!tileset || !this.imageNaturalWidth || !this.imageNaturalHeight) return ''
+      if (!layout.columns || !layout.rows) return '图片放不下一个完整的块，检查边距、间距和块尺寸。'
+      const tileWidth = Math.max(1, Number(tileset.tileWidth) || 1)
+      const tileHeight = Math.max(1, Number(tileset.tileHeight) || 1)
+      const margin = Math.max(0, Number(tileset.margin) || 0)
+      const spacing = Math.max(0, Number(tileset.spacing) || 0)
+      const usedWidth = margin * 2 + layout.columns * tileWidth + Math.max(0, layout.columns - 1) * spacing
+      const usedHeight = margin * 2 + layout.rows * tileHeight + Math.max(0, layout.rows - 1) * spacing
+      const restWidth = this.imageNaturalWidth - usedWidth
+      const restHeight = this.imageNaturalHeight - usedHeight
+      if (restWidth <= 0 && restHeight <= 0) return ''
+      const parts = []
+      if (restWidth > 0) parts.push('右侧 ' + restWidth + 'px')
+      if (restHeight > 0) parts.push('底部 ' + restHeight + 'px')
+      return '图片有 ' + parts.join('、') + ' 没有切进块里，检查边距、间距和列数。'
     },
     emptyText() {
       if (!this.currentTileset) return '点左侧「新建」添加一个元件集。'
@@ -309,6 +347,12 @@ export default {
       this.imageNaturalHeight = 0
       this.imageFailed = false
       this.imageKey += 1
+      this.selectedTile = 0
+    },
+    selectTile(number) {
+      const total = this.layout.rows * this.layout.columns
+      if (number < 1 || number > total) return
+      this.selectedTile = number
     },
     fit() {
       const tileset = this.currentTileset
@@ -354,6 +398,19 @@ export default {
       this.imageNaturalWidth = event.target.naturalWidth
       this.imageNaturalHeight = event.target.naturalHeight
       this.recalcLayout()
+      this.autoFitIfNeeded()
+    },
+    autoFitIfNeeded() {
+      this.$nextTick(() => {
+        const element = this.$refs.scroll
+        if (!element || !this.imageNaturalWidth || !this.imageNaturalHeight) return
+        const availableWidth = element.clientWidth - 32
+        const availableHeight = element.clientHeight - 32
+        if (availableWidth <= 0 || availableHeight <= 0) return
+        if (this.imageNaturalWidth * this.zoom <= availableWidth) return
+        const scale = Math.min(availableWidth / this.imageNaturalWidth, availableHeight / this.imageNaturalHeight)
+        this.zoom = Math.max(0.25, Math.min(1, Math.floor(scale * 20) / 20))
+      })
     },
     onImageError() {
       this.imageFailed = true
@@ -555,12 +612,25 @@ export default {
 .grid-tile {
   position: absolute;
   box-sizing: border-box;
+  pointer-events: auto;
+  cursor: pointer;
   border: 1px solid rgba(79, 140, 255, 0.5);
 }
 
 .grid-tile:hover {
   border-color: rgba(255, 255, 255, 0.9);
   background: rgba(255, 255, 255, 0.08);
+}
+
+.grid-tile.selected {
+  border-color: var(--accent);
+  background: rgba(79, 140, 255, 0.18);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.selection-text {
+  color: var(--accent-hover);
+  font-size: 12px;
 }
 
 .grid-index {
@@ -616,5 +686,9 @@ export default {
   color: var(--text-dim);
   font-size: 12px;
   line-height: 1.7;
+}
+
+.hint-block.warn {
+  color: #e8a34a;
 }
 </style>

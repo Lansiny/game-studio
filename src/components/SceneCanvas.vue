@@ -72,6 +72,10 @@ export default {
       type: Number,
       default: 1,
     },
+    visibleLayers: {
+      type: Array,
+      default: () => [],
+    },
   },
   data() {
     return {
@@ -137,6 +141,12 @@ export default {
         this.scheduleDraw()
       },
     },
+    visibleLayers: {
+      deep: true,
+      handler() {
+        this.scheduleDraw()
+      },
+    },
   },
   mounted() {
     this.loadImages()
@@ -199,7 +209,9 @@ export default {
 
       const scene = this.scene
       const layers = scene.layer || []
-      for (const layer of layers) {
+      for (let index = 0; index < layers.length; index++) {
+        if (this.visibleLayers[index] === false) continue
+        const layer = layers[index]
         if (!Array.isArray(layer.tileList)) {
           const image = layer.mapImgPath ? this.images[layer.mapImgPath] : null
           if (image && image.naturalWidth) {
@@ -350,7 +362,11 @@ export default {
     onWheel(event) {
       if (!event.ctrlKey) return
       event.preventDefault()
-      this.$emit('zoom-change', event.deltaY > 0 ? -1 : 1)
+      this.$emit('zoom-change', {
+        direction: event.deltaY > 0 ? -1 : 1,
+        clientX: event.clientX,
+        clientY: event.clientY,
+      })
     },
     tileAt(index) {
       const layer = (this.scene.layer || [])[this.activeLayerIndex]

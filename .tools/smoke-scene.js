@@ -315,6 +315,111 @@ async function run() {
   })()`)
   log('paint', JSON.stringify(result.paint))
 
+  result.enhance = await win.webContents.executeJavaScript(`(async () => {
+    const proxy = document.querySelector('.app-shell').__vueParentComponent.proxy
+    const view = proxy.$refs.Scene
+    const tick = () => new Promise(resolve => proxy.$nextTick(resolve))
+    const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
+    const countOpaque = () => {
+      const canvas = document.querySelector('.map-canvas')
+      const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data
+      let opaque = 0
+      for (let i = 3; i < data.length; i += 4) if (data[i] > 0) opaque += 1
+      return opaque
+    }
+    view.zoom = 1
+    view.layerIndex = 0
+    view.mode = 'map'
+    view.rightTab = 'scene'
+    view.visibleLayers = [true, true, true, true, true]
+    view.currentScene.layer[0].tileList.fill(5)
+    view.clearHistory()
+    await tick()
+    await sleep(120)
+    view.$refs.canvas.draw()
+    const beforeOpaque = countOpaque()
+
+    const rows = document.querySelectorAll('.layer-row')
+    rows[0].querySelector('.eye-button').click()
+    await tick()
+    view.$refs.canvas.draw()
+    const hiddenFlag = view.visibleLayers[0]
+    const hiddenOpaque = countOpaque()
+    rows[0].querySelector('.eye-button').click()
+    await tick()
+    view.$refs.canvas.draw()
+    const shownOpaque = countOpaque()
+
+    view.layerIndex = 1
+    const soloButton = document.querySelector('.layer-block .link-button')
+    soloButton.click()
+    await tick()
+    const solo = view.visibleLayers.slice()
+    soloButton.click()
+    await tick()
+    const restored = view.visibleLayers.slice()
+
+    view.layerIndex = 0
+    view.currentCellIndex = 4
+    view.currentScene.layer[0].tileList[4] = 5
+    view.clearHistory()
+    await tick()
+    view.$refs.canvas.draw()
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete', bubbles: true }))
+    await tick()
+    const afterDelete = view.currentScene.layer[0].tileList[4]
+    const undoAfterDelete = view.undoStack.length
+    view.currentCellIndex = 4
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
+    const right = view.currentCellIndex
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }))
+    const down = view.currentCellIndex
+
+    view.currentTile = 3
+    await tick()
+    const chip = !!document.querySelector('.block-chip')
+
+    view.zoom = 1
+    await tick()
+    const wrap = document.querySelector('.canvas-wrap')
+    const rect = wrap.getBoundingClientRect()
+    wrap.dispatchEvent(
+      new WheelEvent('wheel', {
+        bubbles: true,
+        cancelable: true,
+        ctrlKey: true,
+        deltaY: -100,
+        clientX: rect.left + 10,
+        clientY: rect.top + 10,
+      })
+    )
+    await tick()
+    const wheelZoom = view.zoom
+    view.zoom = 1
+    await tick()
+    return { beforeOpaque, hiddenOpaque, shownOpaque, hiddenFlag, solo, restored, afterDelete, undoAfterDelete, right, down, chip, wheelZoom }
+  })()`)
+  log('enhance', JSON.stringify(result.enhance))
+
+  result.clearCell = await win.webContents.executeJavaScript(`(async () => {
+    const proxy = document.querySelector('.app-shell').__vueParentComponent.proxy
+    proxy.currentWindow = 'toAbout'
+    await new Promise(resolve => proxy.$nextTick(resolve))
+    proxy.currentWindow = 'toScene'
+    await new Promise(resolve => proxy.$nextTick(resolve))
+    await new Promise(resolve => setTimeout(resolve, 400))
+    const view = proxy.$refs.Scene
+    view.currentScene.layer[0].tileList.fill(5)
+    view.currentCellIndex = 4
+    view.layerIndex = 0
+    view.clearHistory()
+    view.clearSelectedCell()
+    await new Promise(resolve => proxy.$nextTick(resolve))
+    const list = view.currentScene.layer[0].tileList
+    return { zeros: list.reduce((acc, value, index) => (value === 0 ? acc.concat(index) : acc), []), undo: view.undoStack.length }
+  })()`)
+  log('clearCell', JSON.stringify(result.clearCell))
+
   result.sceneOps = await win.webContents.executeJavaScript(`(async () => {
     const proxy = document.querySelector('.app-shell').__vueParentComponent.proxy
     const view = proxy.$refs.Scene
@@ -351,6 +456,21 @@ async function run() {
       result.paint.picked === 9 &&
       result.paint.eventBlocked,
     sceneOps: result.sceneOps.sceneCount === 1 && result.sceneOps.ids.join(',') === '0' && result.sceneOps.refValue === 0,
+    layers:
+      result.enhance.beforeOpaque > 100 &&
+      result.enhance.hiddenFlag === false &&
+      result.enhance.hiddenOpaque === 0 &&
+      result.enhance.shownOpaque > 100 &&
+      result.enhance.solo.join(',') === 'false,true,false,false,false' &&
+      result.enhance.restored.every(Boolean),
+    keys:
+      result.enhance.afterDelete === 0 &&
+      result.enhance.undoAfterDelete === 1 &&
+      result.enhance.right === 5 &&
+      result.enhance.down === 8 &&
+      result.enhance.chip &&
+      result.enhance.wheelZoom === 1.25,
+    clearCell: result.clearCell.zeros.join(',') === '4' && result.clearCell.undo === 1,
   }
   if (typeof result.layout.opaque === 'number') {
     checks.pixel = result.layout.opaque > 500
