@@ -215,7 +215,23 @@ async function run() {
     await new Promise(resolve => setTimeout(resolve, 1600))
     const view = proxy.$refs.Tileset
     view.mode = 'passability'
+    view.zoom = 0.75
     await new Promise(resolve => proxy.$nextTick(resolve))
+    const img = document.querySelector('.preview-img')
+    const stage = document.querySelector('.preview-stage')
+    const imgRect = img.getBoundingClientRect()
+    const stageRect = stage.getBoundingClientRect()
+    const cells = Array.from(document.querySelectorAll('.grid-tile')).map(el => el.getBoundingClientRect())
+    const scale = {
+      imgWidth: Math.round(imgRect.width),
+      stageWidth: Math.round(stageRect.width),
+      cellWidth: Math.round(cells[0].width),
+      columnStep: Math.round(cells[1].left - cells[0].left),
+      rowStep: Math.round(cells[8].top - cells[0].top),
+      lastRight: Math.round(cells[31].right - imgRect.left),
+      lastBottom: Math.round(cells[31].bottom - imgRect.top),
+      natural: view.imageNaturalWidth + 'x' + view.imageNaturalHeight,
+    }
     const grids = document.querySelectorAll('.grid-tile').length
     const indexes = Array.from(document.querySelectorAll('.grid-index')).map(node => node.textContent)
     const first = view.gridTiles[0]
@@ -225,6 +241,7 @@ async function run() {
     const chip = document.querySelector('.dir-center').style.backgroundImage
     const propText = document.querySelectorAll('.ts-layout .panel')[2].textContent.replace(/\\s+/g, ' ').trim()
     return {
+      scale,
       grids,
       firstIndex: indexes[0],
       lastIndex: indexes[indexes.length - 1],
@@ -256,6 +273,13 @@ async function run() {
       result.scene.interior.hash !== result.scene.isolated.hash &&
       result.scene.corner.hash !== result.scene.isolated.hash,
     paint: result.paint.painted === 5 && result.paint.undo === 1,
+    scale:
+      result.tileset.scale.imgWidth === result.tileset.scale.stageWidth &&
+      result.tileset.scale.cellWidth === 72 &&
+      result.tileset.scale.columnStep === 72 &&
+      result.tileset.scale.rowStep === 108 &&
+      Math.abs(result.tileset.scale.lastRight - 768 * 0.75) <= 1 &&
+      Math.abs(result.tileset.scale.lastBottom - 576 * 0.75) <= 1,
     tileset:
       result.tileset.grids === 32 &&
       result.tileset.firstIndex === '1' &&
