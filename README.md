@@ -8,13 +8,13 @@ RPG 游戏数据编辑器（Windows 桌面端，Electron + Vue 3）。
 
 参考对象是 **Wolf RPG Editor**，三级数据库正是它最大的特征。
 
-技术栈：Electron 45 / Vue 3.5（Options API）/ Vuex 4 / vue-cli 5（webpack 5）/ Sass。
+技术栈：Electron 45 / Vue 3.5（Options API）/ Vuex 4 / vue-cli 5（webpack 5）。数据层（`settings` / `store`）用 TypeScript 编写并做严格类型检查，界面层保持 JS + JSDoc 类型引用。
 
 ## 里程碑
 
 | 里程碑 | 交付物 | 状态 |
 | -------- | ---------------------------------------------------------------------- | -------- |
-| **M0 修缮与交接** | 依赖升级、已知缺陷修复、`docs/` 需求与设计文档、工程化（类型提示 / 原子写 / 构建目标） | 已完成 |
+| **M0 修缮与交接** | 依赖升级、已知缺陷修复、`docs/` 需求与设计文档、工程化（数据层 TypeScript / 原子写 / 构建目标） | 已完成 |
 | **M1 项目生命周期** | 新建项目（复制 `template/` 并改名）、关闭项目确认、未保存标记、编辑器选项 | 未开始 |
 | **M2 场景编辑器** | 网格绘制与图层合成、工具栏（画笔 / 橡皮 / 油漆桶 / 选择）、缩放滚动、格子事件 | 进行中（仅骨架） |
 | **M3 地图元件编辑器** | 图块集导入与切分、通行度、动画帧，供 M2 渲染瓦片 | 未开始 |
@@ -46,6 +46,7 @@ RPG 游戏数据编辑器（Windows 桌面端，Electron + Vue 3）。
 yarn install          # 依赖已配好 npmmirror 源与 electron 镜像
 yarn electron:serve   # 开发态（启动 webpack dev server + Electron 窗口）
 yarn build            # 只编译渲染进程
+yarn typecheck        # 只做 TypeScript 类型检查（数据层）
 yarn electron:build   # 打包（当前不维护）
 ```
 

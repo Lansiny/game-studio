@@ -5,9 +5,9 @@
 | 层         | 选型                                                     |
 | ---------- | -------------------------------------------------------- |
 | 外壳       | Electron 45（单窗口）                                    |
-| 渲染层     | Vue 3.5，全部使用 Options API（`data` / `computed` / `mounted` / `methods`） |
-| 状态       | Vuex 4，单一 store，业务数据以 **JSON 字符串**存于 `state.data` |
-| 构建       | vue-cli 5（webpack 5）、`vue-cli-plugin-electron-builder` |
+| 渲染层     | Vue 3.5，组件全部使用 Options API 且保持 JS，通过 JSDoc 引用类型 |
+| 状态       | Vuex 4，单一 store（TypeScript，strict），业务数据以 **JSON 字符串**存于 `state.data` |
+| 构建       | vue-cli 5（webpack 5）+ TypeScript（ts-loader）、`vue-cli-plugin-electron-builder` |
 | 样式       | 原生 CSS（`src/style/`），不再引入 scss |
 
 Node 版本下限由 Electron 45 决定：`>= 22.12.0`（见 `package.json` 的 `engines`）。
@@ -27,9 +27,13 @@ Node 版本下限由 Electron 45 决定：`>= 22.12.0`（见 `package.json` 的 
 ```
 src/
   background.js          主进程入口（webpack target: electron-main）
-  main.js                渲染进程入口：createApp -> use(store) -> mount
+  main.ts                渲染进程入口：createApp -> use(store) -> mount
   App.vue                应用外壳：菜单 + 视图切换 + 全局快捷键
-  settings.js            常量与数据模板（上限、dataClassTemplate、sceneTemplate）
+  settings.ts            常量与数据模板（上限、dataClassTemplate、sceneTemplate）
+  types.d.ts             数据模型类型（TS 与 JSDoc 共用）
+  shims-vue.d.ts         *.vue 模块声明
+  shims-env.d.ts         window.require 声明
+  shims-assets.d.ts      样式 / 图片模块声明
   layout/Menu.vue        自绘菜单栏（无原生菜单）
   views/
     Database.vue         数据库编辑器（GameDB / StoreDB / SystemDB 三合一，靠 currentDB 区分）
@@ -40,7 +44,7 @@ src/
   components/
     Box.vue              带标题的绝对定位面板
     SelectionList.vue    列表控件（选择 / 剪贴板 / 键盘导航）
-  store/index.js         打开 / 保存 / 关闭项目与全部文件读写
+  store/index.ts         打开 / 保存 / 关闭项目与全部文件读写（TypeScript）
   types.d.ts             数据模型类型（JSDoc 引用，不参与构建）
   style/                 reset.css + style.css（CSS 变量）
 ```
@@ -80,13 +84,13 @@ toAbout（初始） | toScene | toGameDB | toStoreDB | toSystemDB | toCommonEven
 ## 启动流程
 
 1. `src/background.js` 创建窗口 —— 开发态加载 dev server，生产态加载 `app://`。
-2. 渲染进程 `src/main.js` 挂载 `App.vue`；`App.vue` 先 `document.title = settings.defaultTitle`，`currentWindow = 'toAbout'`。
+2. 渲染进程 `src/main.ts` 挂载 `App.vue`；`App.vue` 先 `document.title = settings.defaultTitle`，`currentWindow = 'toAbout'`。
 3. 用户「打开项目」→ `store.dispatch('openProject')`：经 IPC 弹系统对话框 → 递归扫描项目目录成文件清单 → 按固定文件名取 `Data/*.json`、按 `Map_NNNN.json` 拼场景数组 → `commit('loadProject')` → `isOpened = true`，标题改为 `systemConfig.gameTitle - Game Studio`。
 
 ## 工程约定
 
-- **写盘是原子的**：`store/index.js` 的 `writeFileAtomic` 先写 `<目标>.tmp` 再 `rename`，中途失败不会留下半个 JSON。
-- **编辑器类型提示**：根目录 `jsconfig.json` 配了 `@/*` 路径，`src/types.d.ts` 定义 `DataClass` / `Attr` / `DataItem` / `Scene` / `SystemConfig`。在 JSDoc 里写 `import('@/types').DataClass` 即可获得补全；`types.d.ts` 不进入构建。
+- **写盘是原子的**：`store/index.ts` 的 `writeFileAtomic` 先写 `<目标>.tmp` 再 `rename`，中途失败不会留下半个 JSON。
+- **数据类型**：根目录 `tsconfig.json` 开了 `strict`，配 `@/*` 路径与 `allowJs`。数据层（`settings.ts` / `store/index.ts` / `main.ts`）是 TypeScript；界面组件保持 JS，用 JSDoc `import('@/types').DataClass` 取类型。`yarn typecheck` 实际执行 `tsc --noEmit`。
 - **构建目标只面向 Electron**：`.browserslistrc` 只写 `Chrome >= 150`（Electron 45 的 Chromium 是 156）；`package.json` 用 `resolutions` 钉住新版 `caniuse-lite`，避免旧数据把目标解析成空集。
 - **打包只出 x64**：Electron 44 起不再发布 32 位 Windows 二进制，`vue.config.js` 的 `arch` 只留 `x64`。
 
