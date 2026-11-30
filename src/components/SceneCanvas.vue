@@ -1,7 +1,7 @@
 <template>
   <div
     class="canvas-wrap"
-    :class="{ 'mode-event': mode === 'event' }"
+    :class="{ 'mode-event': mode === 'event', panning: panning }"
     :style="{ width: styleWidth, height: styleHeight }"
     @mousedown="onMouseDown"
     @mouseup="onMouseUp"
@@ -9,6 +9,7 @@
     @mouseleave="onMouseLeave"
     @click="onClick"
     @wheel="onWheel"
+    @auxclick.prevent
     @contextmenu.prevent
   >
     <canvas ref="canvas" class="map-canvas" :style="{ width: styleWidth, height: styleHeight }"></canvas>
@@ -85,6 +86,10 @@ export default {
       cellSize: CELL_SIZE,
       drawing: null,
       drawTimer: 0,
+      panning: false,
+      panState: null,
+      panMoveHandler: null,
+      panUpHandler: null,
     }
   },
   computed: {
@@ -151,6 +156,9 @@ export default {
   mounted() {
     this.loadImages()
     this.scheduleDraw()
+  },
+  beforeDestroy() {
+    this.endPan()
   },
   methods: {
     scheduleDraw() {
@@ -265,6 +273,7 @@ export default {
       return { x, y, index: y * this.scene.width + x }
     },
     onMouseMove(event) {
+      if (this.panning) return
       const cell = this.cellFromEvent(event)
       const next = cell ? cell.index : -1
       if (next !== this.hoverIndex) {
@@ -285,6 +294,11 @@ export default {
       }
     },
     onMouseDown(event) {
+      if (event.button === 1) {
+        event.preventDefault()
+        this.startPan(event)
+        return
+      }
       const cell = this.cellFromEvent(event)
       if (!cell || !this.canPaint()) return
       if (event.button === 2) {
@@ -360,13 +374,50 @@ export default {
       if (cell) this.$emit('click-cell', { x: cell.x, y: cell.y, index: cell.index })
     },
     onWheel(event) {
-      if (!event.ctrlKey) return
       event.preventDefault()
+      const delta = event.deltaY !== 0 ? event.deltaY : event.deltaX
+      if (!delta) return
       this.$emit('zoom-change', {
-        direction: event.deltaY > 0 ? -1 : 1,
+        direction: delta > 0 ? -1 : 1,
         clientX: event.clientX,
         clientY: event.clientY,
       })
+    },
+    scrollParent() {
+      return this.$el && this.$el.closest ? this.$el.closest('.viewport') : null
+    },
+    startPan(event) {
+      const viewport = this.scrollParent()
+      if (!viewport) return
+      this.panning = true
+      this.panState = {
+        x: event.clientX,
+        y: event.clientY,
+        left: viewport.scrollLeft,
+        top: viewport.scrollTop,
+      }
+      this.hoverIndex = -1
+      this.$emit('hover-cell', null)
+      this.panMoveHandler = this.onPanMove.bind(this)
+      this.panUpHandler = this.endPan.bind(this)
+      window.addEventListener('mousemove', this.panMoveHandler)
+      window.addEventListener('mouseup', this.panUpHandler)
+    },
+    onPanMove(event) {
+      if (!this.panning || !this.panState) return
+      const viewport = this.scrollParent()
+      if (!viewport) return
+      viewport.scrollLeft = this.panState.left - (event.clientX - this.panState.x)
+      viewport.scrollTop = this.panState.top - (event.clientY - this.panState.y)
+    },
+    endPan() {
+      if (!this.panning) return
+      this.panning = false
+      this.panState = null
+      if (this.panMoveHandler) window.removeEventListener('mousemove', this.panMoveHandler)
+      if (this.panUpHandler) window.removeEventListener('mouseup', this.panUpHandler)
+      this.panMoveHandler = null
+      this.panUpHandler = null
     },
     tileAt(index) {
       const layer = (this.scene.layer || [])[this.activeLayerIndex]
@@ -387,6 +438,10 @@ export default {
   image-rendering: pixelated;
   cursor: crosshair;
   user-select: none;
+}
+
+.canvas-wrap.panning {
+  cursor: grabbing;
 }
 
 .map-canvas {

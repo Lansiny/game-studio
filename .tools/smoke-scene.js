@@ -401,6 +401,58 @@ async function run() {
   })()`)
   log('enhance', JSON.stringify(result.enhance))
 
+  result.pan = await win.webContents.executeJavaScript(`(async () => {
+    const proxy = document.querySelector('.app-shell').__vueParentComponent.proxy
+    const view = proxy.$refs.Scene
+    const tick = () => new Promise(resolve => proxy.$nextTick(resolve))
+    view.currentScene.width = 20
+    view.currentScene.height = 15
+    view.onResizeScene()
+    view.zoom = 2
+    await tick()
+    const viewport = document.querySelector('.viewport')
+    const wrap = document.querySelector('.canvas-wrap')
+    viewport.scrollLeft = 100
+    viewport.scrollTop = 80
+    const rect = wrap.getBoundingClientRect()
+    wrap.dispatchEvent(
+      new MouseEvent('mousedown', {
+        bubbles: true,
+        cancelable: true,
+        button: 1,
+        buttons: 4,
+        clientX: rect.left + 50,
+        clientY: rect.top + 50,
+      })
+    )
+    const panning = view.$refs.canvas.panning
+    window.dispatchEvent(
+      new MouseEvent('mousemove', { bubbles: true, clientX: rect.left + 20, clientY: rect.top + 10, buttons: 4 })
+    )
+    const afterPan = { left: viewport.scrollLeft, top: viewport.scrollTop }
+    window.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, button: 1 }))
+    await tick()
+    const stopped = view.$refs.canvas.panning
+    view.zoom = 1
+    await tick()
+    const rect2 = wrap.getBoundingClientRect()
+    wrap.dispatchEvent(
+      new WheelEvent('wheel', {
+        bubbles: true,
+        cancelable: true,
+        deltaY: -100,
+        clientX: rect2.left + 10,
+        clientY: rect2.top + 10,
+      })
+    )
+    await tick()
+    const plainWheelZoom = view.zoom
+    view.zoom = 1
+    await tick()
+    return { panning, stopped, afterPan, plainWheelZoom }
+  })()`)
+  log('pan', JSON.stringify(result.pan))
+
   result.clearCell = await win.webContents.executeJavaScript(`(async () => {
     const proxy = document.querySelector('.app-shell').__vueParentComponent.proxy
     proxy.currentWindow = 'toAbout'
@@ -471,6 +523,12 @@ async function run() {
       result.enhance.chip &&
       result.enhance.wheelZoom === 1.25,
     clearCell: result.clearCell.zeros.join(',') === '4' && result.clearCell.undo === 1,
+    pan:
+      result.pan.panning === true &&
+      result.pan.stopped === false &&
+      result.pan.afterPan.left === 130 &&
+      result.pan.afterPan.top === 120 &&
+      result.pan.plainWheelZoom === 1.25,
   }
   if (typeof result.layout.opaque === 'number') {
     checks.pixel = result.layout.opaque > 500

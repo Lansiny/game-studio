@@ -27,7 +27,9 @@
 | `currentTile`      | number | `1`    | 画笔写入的块编号                         |
 | `visibleLayers`    | Array  | `[]`   | 逐层可见性；下标对应图层，`false` 不画   |
 
-事件：`hover-cell`（`{x, y, index, tile}` 或 `null`）、`click-cell`（`{x, y, index}`）、`zoom-change`（`{ direction, clientX, clientY }`，Ctrl+滚轮）、`paint-cell`（`{index, tile}`）、`fill-region`（`{indices, tile}`）、`pick-tile`（块编号）、`stroke-start` / `stroke-end`（一次笔画的首尾，父组件用它记撤销快照）。
+事件：`hover-cell`（`{x, y, index, tile}` 或 `null`）、`click-cell`（`{x, y, index}`）、`zoom-change`（`{ direction, clientX, clientY }`，滚轮 / Ctrl+滚轮）、`paint-cell`（`{index, tile}`）、`fill-region`（`{indices, tile}`）、`pick-tile`（块编号）、`stroke-start` / `stroke-end`（一次笔画的首尾，父组件用它记撤销快照）。
+
+- 中键按住拖拽由组件内部处理：找最近的 `.viewport` 滚动容器，按位移改 `scrollLeft` / `scrollTop`，拖拽期间临时监听 window 的 `mousemove` / `mouseup`。
 
 - 画布内部尺寸 = `width*48 × height*48`，`zoom` 只改 `style` 宽高。
 - 图片按 `Assets` 相对路径转成 `file://` URL 后用 `new Image()` 加载，加载完自动重绘。
