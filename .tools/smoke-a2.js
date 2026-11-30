@@ -54,7 +54,7 @@ function prepareProject() {
     {
       id: 0,
       name: '地面自动图块',
-      image: 'Graphic\\Tilesets\\rmmv_tilesets\\outside_ground.png',
+      image: 'Graphic\\Tilesets\\rmmv_tilesets\\A2_outside.png',
       tileWidth: 48,
       tileHeight: 48,
       margin: 0,

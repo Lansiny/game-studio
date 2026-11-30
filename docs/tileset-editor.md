@@ -12,7 +12,7 @@
 {
   "id": 0,
   "name": "野外",
-  "image": "Graphic\\Tilesets\\rmmv_tilesets\\outside_objects.png", // Assets 下相对路径，用 \ 分隔
+  "image": "Graphic\\Tilesets\\rmmv_tilesets\\B_outside.png", // Assets 下相对路径，用 \ 分隔
   "tileWidth": 48,                      // 单块像素宽
   "tileHeight": 48,                     // 单块像素高
   "margin": 0,                          // 图片四周留白
@@ -99,19 +99,19 @@ index = row * columns + column
 
 ## 素材分类与命名
 
-`Assets/Graphic/Tilesets/rmmv_tilesets/` 是 RPG Maker MV 的 48×48 示例素材，文件名统一为 `<主题>_<用途>.png`：
+`Assets/Graphic/Tilesets/rmmv_tilesets/` 是 RPG Maker MV 的 48×48 示例素材，文件名统一为 `<标记>_<主题>.png`，标记在前、主题在后：
 
-| 用途             | 后缀             | RMMV 类别 | 说明                                                   |
-| ---------------- | ---------------- | --------- | ------------------------------------------------------ |
-| 动画自动图块     | `_animated`      | A1        | 水、岩浆等带动画；和 A2 是同一套四角拼法，动画要运行时调 |
-| 地面 / 墙体      | `_ground`        | A2        | 自动图块，静态，室内外用                               |
-| 屋顶与外墙       | `_roof`          | A3        | 房屋用，通常在室外                                     |
-| 迷宫墙体         | `_maze_wall`     | A4        | 常与 A1 / A2 搭配，室内外都有                          |
-| 普通地板         | `_floor`         | A5        | 不自动过渡，按块直接贴                                 |
-| 场景物件         | `_objects`       | B         | 不分室内外                                             |
-| 场景物件（上层） | `_objects_upper` | C         | 不分室内外                                             |
+| 标记 | 用途             | 说明                                                     |
+| ---- | ---------------- | -------------------------------------------------------- |
+| A1   | 动画自动图块     | 水、岩浆等带动画；和 A2 共用四角拼法，动画要运行时调      |
+| A2   | 地面 / 墙体      | 自动图块，静态，室内外用；编辑器已支持                    |
+| A3   | 屋顶与外墙       | 房屋用，通常在室外；计划用 `WALL_AUTOTILE_TABLE` 的 16 图案 |
+| A4   | 迷宫墙体         | 常与 A1 / A2 搭配，室内外都有                             |
+| A5   | 普通地板         | 不自动过渡，按块直接贴                                   |
+| B    | 场景物件         | 不分室内外                                               |
+| C    | 场景物件（上层） | 不分室内外                                               |
 
-主题前缀：`dungeon_`、`inside_`、`outside_`、`world_`、`scifi_inside_`、`scifi_outside_`。例：`outside_roof.png`、`dungeon_maze_wall.png`。
+主题：`dungeon`、`inside`、`outside`、`world`、`scifi_inside`、`scifi_outside`。例：`A2_outside.png`、`B_dungeon.png`、`A3_scifi_outside.png`。
 
 ## 未实现
 

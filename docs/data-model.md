@@ -122,7 +122,7 @@
 {
   "id": 0,
   "name": "野外",
-  "image": "Graphic\\Tilesets\\rmmv_tilesets\\outside_objects.png",
+  "image": "Graphic\\Tilesets\\rmmv_tilesets\\B_outside.png",
   "tileWidth": 48,
   "tileHeight": 48,
   "margin": 0,
