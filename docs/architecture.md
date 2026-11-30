@@ -14,11 +14,12 @@ Node 版本下限由 Electron 45 决定：`>= 22.12.0`（见 `package.json` 的 
 
 ## 进程与权限模型
 
-- **主进程**：`src/background.js`。创建 1280×720 窗口（最小尺寸同）、去掉应用菜单、注册 `app://` 协议、注册两条 IPC 通道。
+- **主进程**：`src/background.js`。创建 1280×720 窗口（最小尺寸同）、维护原生菜单、注册 `app://` 协议、注册三条 IPC 通道。
 - **无 preload 脚本**。`webPreferences` 为 `nodeIntegration: true` + `contextIsolation: false` + `webSecurity: false`，因此渲染进程里直接 `window.require('fs' | 'path' | 'electron')`。
-- **IPC 两条**：
-  - `ipcRenderer.send('open-devtools')` → 主进程切换 DevTools（无返回）。
-  - `ipcRenderer.invoke('dialog:open', options)` → 主进程弹系统文件/目录对话框，返回选中路径数组（取消时为 `[]`）。所有系统对话框都走这条通道，渲染进程不再使用 `@electron/remote`。
+- **IPC 三条**：
+  - `menu-action`（主 → 渲染）：菜单项被点击，载荷是 handle 字符串（`openProject` / `closeProject` / `toScene` …）。
+  - `menu-state`（渲染 → 主）：项目打开 / 关闭后通知主进程重建菜单，切换各菜单项的可用状态。
+  - `dialog:open`（渲染 → 主，`invoke`）：系统文件 / 目录对话框，返回选中路径数组（取消时为 `[]`）。
 - 文件读写仍然由渲染进程直接调 `fs`，不经过 IPC。
 - 开发态由 `vue-cli-service electron:serve` 起 webpack dev server，主进程用 `WEBPACK_DEV_SERVER_URL` 加载；生产态 `createProtocol('app')` + `app://./index.html`。
 
@@ -27,14 +28,14 @@ Node 版本下限由 Electron 45 决定：`>= 22.12.0`（见 `package.json` 的 
 ```
 src/
   background.js          主进程入口（webpack target: electron-main）
+  menu.js                原生菜单模板（buildMenuTemplate）
   main.ts                渲染进程入口：createApp -> use(store) -> mount
-  App.vue                应用外壳：菜单 + 视图切换 + 全局快捷键
+  App.vue                应用外壳：视图切换 + 菜单动作分发
   settings.ts            常量与数据模板（上限、dataClassTemplate、sceneTemplate）
   types.d.ts             数据模型类型（TS 与 JSDoc 共用）
   shims-vue.d.ts         *.vue 模块声明
   shims-env.d.ts         window.require 声明
   shims-assets.d.ts      样式 / 图片模块声明
-  layout/Menu.vue        自绘菜单栏（无原生菜单）
   views/
     Database.vue         数据库编辑器（GameDB / StoreDB / SystemDB 三合一，靠 currentDB 区分）
     Scene.vue            场景编辑器
@@ -45,7 +46,6 @@ src/
     Box.vue              带标题的绝对定位面板
     SelectionList.vue    列表控件（选择 / 剪贴板 / 键盘导航）
   store/index.ts         打开 / 保存 / 关闭项目与全部文件读写（TypeScript）
-  types.d.ts             数据模型类型（JSDoc 引用，不参与构建）
   style/                 reset.css + style.css（CSS 变量）
 ```
 
@@ -79,7 +79,7 @@ state.data = { scene, gameDB, storeDB, systemDB, commonEvent, tileset, systemCon
 toAbout（初始） | toScene | toGameDB | toStoreDB | toSystemDB | toCommonEvent | toTileset
 ```
 
-菜单项的可用状态由 `App.vue` 的 `menu` 数据里的 `disabled` 控制，打开项目后 `changeMenuDisabledStatus('open')` 全量解锁；关闭项目时 `changeMenuDisabledStatus('close')` 按白名单（新建/打开/重载/DevTools/退出/编辑器选项/说明/关于）重新加锁。
+菜单由主进程维护：`src/menu.js` 的 `buildMenuTemplate({ isOpened, ... })` 拼模板，`background.js` 的 `applyMenu(isOpened)` 负责重建。打开项目后渲染进程发 `menu-state: true`，解锁「全部保存 / 关闭项目 / 窗口」等菜单项；关闭项目时发 `false`，退回初始状态。
 
 ## 启动流程
 
@@ -98,13 +98,13 @@ toAbout（初始） | toScene | toGameDB | toStoreDB | toSystemDB | toCommonEven
 
 | 位置     | 键                       | 行为                                     |
 | -------- | ------------------------ | ---------------------------------------- |
-| 全局     | F5                       | `location.reload()`                      |
-| 全局     | F12                      | 开关 DevTools（发 IPC 给主进程）         |
-| 全局     | Ctrl+O                   | 打开项目                                 |
-| 全局     | Ctrl+S                   | 全部保存（仅在 `isOpened` 时生效）       |
+| 菜单     | Ctrl+O                   | 打开项目（accel 由菜单项提供）           |
+| 菜单     | Ctrl+S                   | 全部保存（打开项目后可用）               |
+| 菜单     | F5                       | 重新加载页面                             |
+| 菜单     | F12                      | 开关 DevTools                            |
 | 列表控件 | Ctrl+X / Ctrl+C / Ctrl+V | 剪切 / 复制 / 粘贴                       |
 | 列表控件 | Ctrl+D                   | 清空选中项                               |
 | 列表控件 | Insert / Delete          | 在选中项后插入 / 删除选中项              |
 | 列表控件 | ↑ / ↓                    | 上下移动选中项                           |
 
-全局快捷键监听挂在 `window` 上且从不移除；只判断 `ctrlKey`，没有 `metaKey`（macOS 无效）。
+菜单快捷键由 Electron 的 `accelerator` 提供，渲染进程不再监听 `window` 的 keydown；列表快捷键仍绑在 `SelectionList` 的 `li` 上。

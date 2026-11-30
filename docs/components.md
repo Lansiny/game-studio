@@ -36,18 +36,9 @@
 - 显示文本：对象取 `item[label]`，字符串直接用；都是空的则显示 `<空>`。`title` 悬停显示全名。
 - `ondblclick` 目前没有调用方。
 
-## Menu
+## 菜单
 
-自绘菜单栏（主进程用 `Menu.setApplicationMenu(null)` 去掉了原生菜单）。
-
-| prop   | 类型  | 说明                                                                 |
-| ------ | ----- | -------------------------------------------------------------------- |
-| `menu` | array | `[{ label, submenu: [{ label, handle, type, disabled } \| { type: 'divider' }] }]` |
-
-- `type`：`'action'` 立即执行 / `'openWindow'` 切视图后由父组件处理 / `'divider'` 分隔线。
-- 事件：`clickMenuItem(handle, type, disabled)`，`disabled` 为真时父组件直接忽略。
-- 下拉宽度 = `120 + 8 * 最长标签字符数`。
-- 点击展开，展开时鼠标滑过其它顶级菜单会跟随切换；有一个 `z-index: 999` 的透明遮罩用来点击关闭。
+菜单不是组件：使用 Electron 原生菜单，模板与状态在主进程（`src/menu.js` + `background.js`）。渲染进程只负责用 `ipcRenderer.on('menu-action')` 接收点击、用 `ipcRenderer.send('menu-state', isOpened)` 通知主进程重建菜单。
 
 ## 其他
 

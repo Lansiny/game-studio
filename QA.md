@@ -27,6 +27,7 @@
 - ⚠️ 渲染进程保持直连 Node（`nodeIntegration`），**但已移除 `@electron/remote`**：系统文件 / 目录对话框改走 `ipcRenderer.invoke('dialog:open')`（原 Q4 选 A，2026-11-30 用户改为现在就改）。
 - ✅ 不做严格 lint：删除 `.eslintrc.js`，只保留 `.prettierrc`（原 Q5，选 B）。
 - ✅ 数据层使用 TypeScript（2026-11-30 拍板）：`settings` / `store` / 入口改为 `.ts` 并开启 `strict`，界面组件保持 JS + JSDoc 类型引用。
+- ✅ 菜单使用 Electron 原生菜单（2026-11-30 拍板）：主进程维护模板，渲染进程经 `menu-action` / `menu-state` 通信，删除自绘 `Menu.vue`。
 - ✅ 未保存保护放在 M1 做：脏标记 + 关闭/退出前确认（原 Q6，选 A）。
 - ✅ 打包链路搁置到 M6 整体重做（原 Q9，选 A）。
 

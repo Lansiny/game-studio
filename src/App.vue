@@ -1,7 +1,5 @@
 <template>
   <div id="app">
-    <Menu :menu="menu" @clickMenuItem="handleClickMenuItem"></Menu>
-
     <div class="container">
       <!-- 场景 -->
       <Scene v-if="currentWindow === 'toScene'" ref="Scene" :innerH="innerH" :innerW="innerW" />
@@ -21,79 +19,34 @@
 
 <script>
 import settings from '@/settings'
-import Menu from '@/layout/Menu.vue'
 
 import Scene from '@/views/Scene.vue'
 import Database from '@/views/Database.vue'
 import CommonEvent from '@/views/CommonEvent.vue'
 import Tileset from '@/views/Tileset.vue'
 import About from '@/views/About.vue'
+
+const { ipcRenderer } = window.require('electron')
+
 export default {
   name: 'App',
-  components: { Menu, Scene, Database, CommonEvent, Tileset, About },
+  components: { Scene, Database, CommonEvent, Tileset, About },
   data() {
     return {
-      isOpened: false,
       innerH: 0,
       innerW: 0,
       currentWindow: 'toAbout',
-      menu: [
-        {
-          label: '项目',
-          submenu: [
-            { label: '新建项目', handle: 'newProject', type: 'action', disabled: false },
-            { label: '打开项目（Ctrl + O）', handle: 'openProject', type: 'action', disabled: false },
-            { label: '全部保存（Ctrl + S）', handle: 'saveAll', type: 'action', disabled: true },
-            { label: '关闭项目', handle: 'closeProject', type: 'action', disabled: true },
-            { type: 'divider' },
-            { label: '编辑器选项', handle: 'settings', type: 'openWindow', disabled: false },
-            { type: 'divider' },
-            { label: '退出', handle: 'exit', type: 'action', disabled: false },
-          ],
-        },
-        {
-          label: '窗口',
-          submenu: [
-            { label: '场景编辑器', handle: 'toScene', type: 'openWindow', disabled: true },
-            { label: '游戏数据库', handle: 'toGameDB', type: 'openWindow', disabled: true },
-            { label: '储存数据库', handle: 'toStoreDB', type: 'openWindow', disabled: true },
-            { label: '系统数据库', handle: 'toSystemDB', type: 'openWindow', disabled: true },
-            { label: '公共事件编辑器', handle: 'toCommonEvent', type: 'openWindow', disabled: true },
-            { label: '地图元件编辑器', handle: 'toTileset', type: 'openWindow', disabled: true },
-          ],
-        },
-        {
-          label: '游戏',
-          submenu: [
-            { label: '游戏测试', handle: 'gameTest', type: 'action', disabled: true },
-            { type: 'divider' },
-            { label: '游戏基本设置', handle: 'systemConfig', type: 'openWindow', disabled: true },
-            { label: '游戏部署', handle: 'gameGenerate', type: 'openWindow', disabled: true },
-          ],
-        },
-        {
-          label: '帮助',
-          submenu: [
-            { label: '说明手册', handle: 'guide', type: 'action', disabled: false },
-            { label: '关于', handle: 'toAbout', type: 'openWindow', disabled: false },
-            { type: 'divider' },
-            { label: '开发者工具（F12）', handle: 'devTools', type: 'action', disabled: false },
-          ],
-        },
-      ],
     }
   },
   mounted() {
     this.handleResize()
     document.title = settings.defaultTitle
-    window.addEventListener('keydown', e => {
-      if (e.key === 'F5') location.reload()
-      else if (e.key === 'F12') this.$store.commit('devTools')
-      else if (e.ctrlKey && e.key === 'o') this.handleClickMenuItem('openProject', 'action', false)
-      else if (e.ctrlKey && e.key === 's') this.saveAll()
-    })
-
     window.addEventListener('resize', this.handleResize)
+    ipcRenderer.on('menu-action', this.onMenuAction)
+  },
+  beforeDestroy() {
+    window.removeEventListener('resize', this.handleResize)
+    ipcRenderer.removeListener('menu-action', this.onMenuAction)
   },
   methods: {
     saveAll() {
@@ -107,56 +60,23 @@ export default {
         this.$store.commit('saveProject')
       }
     },
-    async handleClickMenuItem(handle, type, disabled = true) {
-      if (!disabled) {
-        if (type === 'action') {
-          if (handle === 'newProject') {
-            // if (this.$store.state.isOpened) {
-            //   this.changeMenuDisabledStatus('open')
-            // }
-          } else if (handle === 'openProject') {
-            await this.$store.dispatch('openProject')
-            if (this.$store.state.isOpened) {
-              this.changeMenuDisabledStatus('open')
-              this.currentWindow = 'toScene'
-            }
-          } else if (handle === 'closeProject') {
-            this.$store.commit('closeProject')
-            if (!this.$store.state.isOpened) {
-              this.changeMenuDisabledStatus('close')
-              this.currentWindow = 'toAbout'
-            }
-          } else if (handle === 'devTools') this.$store.commit('devTools')
-          else if (handle === 'exit') this.$store.commit('exit')
-          else if (handle === 'saveAll') this.saveAll()
-        } else if (type === 'openWindow') this.currentWindow = handle
-      }
-    },
-    changeMenuDisabledStatus(type) {
-      const flag = {
-        newProject: true,
-        openProject: true,
-        reload: true,
-        devTools: true,
-        exit: true,
-        settings: true,
-        guide: true,
-        toAbout: true,
-      }
-      if (type === 'open') {
-        for (let i = 0; i < this.menu.length; i++) {
-          for (let j = 0; j < this.menu[i].submenu.length; j++) {
-            this.menu[i].submenu[j].disabled = false
-          }
+    async onMenuAction(event, handle) {
+      if (handle === 'openProject') {
+        const opened = await this.$store.dispatch('openProject')
+        if (opened) {
+          this.currentWindow = 'toScene'
+          ipcRenderer.send('menu-state', true)
         }
-      } else if (type === 'close') {
-        for (let i = 0; i < this.menu.length; i++) {
-          for (let j = 0; j < this.menu[i].submenu.length; j++) {
-            if (!flag[this.menu[i].submenu[j].handle]) {
-              this.menu[i].submenu[j].disabled = true
-            }
-          }
-        }
+      } else if (handle === 'closeProject') {
+        this.$store.commit('closeProject')
+        this.currentWindow = 'toAbout'
+        ipcRenderer.send('menu-state', false)
+      } else if (handle === 'saveAll') {
+        this.saveAll()
+      } else if (handle === 'newProject') {
+        this.$store.commit('newProject')
+      } else if (handle.startsWith('to')) {
+        this.currentWindow = handle
       }
     },
     handleResize() {

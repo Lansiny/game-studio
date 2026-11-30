@@ -118,12 +118,6 @@ export default createStore<RootState>({
     writeSystemConfig: (state: RootState, systemConfig: SystemConfig) => {
       state.data.systemConfig = JSON.stringify(systemConfig)
     },
-    exit(state: RootState) {
-      window.close()
-    },
-    devTools(state: RootState) {
-      ipcRenderer.send('open-devtools')
-    },
     newProject(state: RootState) {
       // TODO 项目创建功能
       console.log('该功能未完成，目前仅能打开 /template 目录下的模板项目.')

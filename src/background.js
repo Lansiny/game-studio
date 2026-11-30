@@ -2,11 +2,44 @@
 
 const { app, protocol, BrowserWindow, Menu, ipcMain, dialog } = require('electron')
 const { createProtocol } = require('vue-cli-plugin-electron-builder/lib')
+const { buildMenuTemplate } = require('./menu')
 const path = require('path')
 const isDevelopment = process.env.NODE_ENV !== 'production'
 
 // Scheme must be registered before the app is ready
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { secure: true, standard: true } }])
+
+let mainWindow = null
+
+const sendAction = handle => {
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send('menu-action', handle)
+  }
+}
+
+const toggleDevTools = () => {
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.toggleDevTools()
+  }
+}
+
+const reloadWindow = () => {
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.reload()
+  }
+}
+
+// 项目打开 / 关闭后重建菜单，切换各菜单项的可用状态
+const applyMenu = isOpened => {
+  const template = buildMenuTemplate({
+    isOpened,
+    sendAction,
+    toggleDevTools,
+    reload: reloadWindow,
+    quit: () => app.quit(),
+  })
+  Menu.setApplicationMenu(Menu.buildFromTemplate(template))
+}
 
 // 渲染进程需要系统文件对话框；其余文件读写仍由渲染进程直接调 fs
 ipcMain.handle('dialog:open', (event, options = {}) => {
@@ -15,8 +48,12 @@ ipcMain.handle('dialog:open', (event, options = {}) => {
   return result || []
 })
 
+ipcMain.on('menu-state', (event, isOpened) => {
+  applyMenu(Boolean(isOpened))
+})
+
 async function createWindow() {
-  const win = new BrowserWindow({
+  mainWindow = new BrowserWindow({
     icon: path.join(__dirname, '../icon.ico'),
     resizable: true,
     center: true,
@@ -31,28 +68,24 @@ async function createWindow() {
     },
   })
 
-  ipcMain.on('open-devtools', (event, arg) => {
-    if (win.webContents.isDevToolsOpened() && !process.env.IS_TEST) {
-      win.webContents.closeDevTools()
-    } else {
-      win.webContents.openDevTools({ mode: 'detach' })
-    }
-  })
-
-  Menu.setApplicationMenu(null)
+  applyMenu(false)
 
   // 加载网页，如果是开发模式则加载服务器的url
   if (process.env.WEBPACK_DEV_SERVER_URL) {
-    await win.loadURL(process.env.WEBPACK_DEV_SERVER_URL)
+    await mainWindow.loadURL(process.env.WEBPACK_DEV_SERVER_URL)
     // await win.loadURL('https://webglreport.com/?v=1')
-    win.webContents.openDevTools({ mode: 'detach' })
+    mainWindow.webContents.openDevTools({ mode: 'detach' })
   } else {
     createProtocol('app')
-    win.loadURL('app://./index.html')
+    mainWindow.loadURL('app://./index.html')
   }
 
-  win.once('ready-to-show', () => {
-    win.show()
+  mainWindow.once('ready-to-show', () => {
+    mainWindow.show()
+  })
+
+  mainWindow.on('closed', () => {
+    mainWindow = null
   })
 }
 
