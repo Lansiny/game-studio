@@ -22,6 +22,8 @@
 </template>
 
 <script>
+import { drawAutotile, isAutotileTileset } from '@/tileset/autotile'
+
 const CELL_SIZE = 48
 
 function fileUrl(prefixPath, relativePath) {
@@ -235,6 +237,10 @@ export default {
       if (!tileset || !tileset.image) return
       const image = this.images[tileset.image]
       if (!image || !image.naturalWidth) return
+      if (isAutotileTileset(tileset)) {
+        this.drawAutotileLayer(ctx, layer, image)
+        return
+      }
       const columns = Math.max(1, tileset.columns || 1)
       const width = Math.max(1, this.scene.width || 1)
       const limit = Math.min(layer.tileList.length, this.totalCells)
@@ -262,6 +268,41 @@ export default {
           this.cellSize
         )
       }
+    },
+    // A2 自动图块：每个格子同一组编号的邻居决定 4 个 24×24 象限的拼法。
+    drawAutotileLayer(ctx, layer, image) {
+      const tileset = this.tileset
+      const width = Math.max(1, this.scene.width || 1)
+      const limit = Math.min(layer.tileList.length, this.totalCells)
+      for (let index = 0; index < limit; index++) {
+        const number = layer.tileList[index]
+        if (!number) continue
+        const left = (index % width) * this.cellSize
+        const top = Math.floor(index / width) * this.cellSize
+        drawAutotile(ctx, image, tileset, number, left, top, this.autotileMask(layer, index, number))
+      }
+    },
+    autotileMask(layer, index, number) {
+      const width = Math.max(1, this.scene.width || 1)
+      const height = Math.max(1, this.scene.height || 1)
+      const x = index % width
+      const y = Math.floor(index / width)
+      const same = (dx, dy) => {
+        const nx = x + dx
+        const ny = y + dy
+        if (nx < 0 || ny < 0 || nx >= width || ny >= height) return false
+        return (layer.tileList[ny * width + nx] || 0) === number
+      }
+      let mask = 0
+      if (same(0, -1)) mask |= 1
+      if (same(1, -1)) mask |= 2
+      if (same(1, 0)) mask |= 4
+      if (same(1, 1)) mask |= 8
+      if (same(0, 1)) mask |= 16
+      if (same(-1, 1)) mask |= 32
+      if (same(-1, 0)) mask |= 64
+      if (same(-1, -1)) mask |= 128
+      return mask
     },
     cellFromEvent(event) {
       const rect = this.$el.getBoundingClientRect()

@@ -108,7 +108,7 @@
 }
 ```
 
-- `tileList` 长度 = `width * height`，元素是瓦片编号：`0` 表示空，`n`（≥1）对应所用元件集的第 `n - 1` 块（编号按行优先，见下）。
+- `tileList` 长度 = `width * height`，元素是瓦片编号：`0` 表示空，`n`（≥1）对应所用元件集的第 `n - 1` 块（编号按行优先，见下）；元件集是 A2 时对应第 `n - 1` 组。
 - `tilesetId` 是 `Data/Tileset.json` 数组的下标，只在 `isTileMap === 1` 时有意义。
 - 场景格子尺寸暂固定 48×48，之后跟随「游戏基本设置」的图块尺寸；场景本身不存格尺寸，与元件集的块尺寸是两回事（目前恰好都是 48）。
 - `mapImgPath` 是 `Assets` 下相对路径；`isTileMap === 0` 时按层各用一张整图。
@@ -123,12 +123,13 @@
   "id": 0,
   "name": "野外",
   "image": "Graphic\\Tilesets\\rmmv_tilesets\\outside_objects.png",
-  "tileWidth": 32,
-  "tileHeight": 32,
+  "tileWidth": 48,
+  "tileHeight": 48,
   "margin": 0,
   "spacing": 0,
-  "columns": 8,
-  "rows": 8,
+  "columns": 16,
+  "rows": 12,
+  "kind": 0,
   "passability": [0, 0, 9, 15],
   "animation": []
 }
@@ -136,7 +137,8 @@
 
 - 块编号行优先：`index = row * columns + column`；场景 `tileList` 存 `index + 1`（0 留给空）。
 - `image` 相对 `Assets/`，用 `\` 分隔，推荐放在 `Graphic\Tilesets\`。
-- `rows` 由图片高度与切分参数推算；`passability` 长度 = `rows * columns`，每项是四方向阻挡掩码：`1` 下、`2` 左、`4` 右、`8` 上，`0` 四面可走、`15` 四面全堵。`animation` 是预留字段。
+- `rows` 由图片高度与切分参数推算；`passability` 长度 = `rows * columns`（A2 按组，长度 = 组数），每项是四方向阻挡掩码：`1` 下、`2` 左、`4` 右、`8` 上，`0` 四面可走、`15` 四面全堵。`animation` 是预留字段。
+- `kind`：`0` 普通元件（B/C 物件），`2` 地面自动图块（A2，2×3 图块为一组，768×576 图集 = 8×4 = 32 组）；`tileList` 存组编号，显示时按邻居拼四角。
 - 模板项目的 `Tileset.json` 是空数组。
 - 模板里的示例素材在 `Assets/Graphic/Tilesets/rmmv_tilesets/`，是 RPG Maker MV 的 48×48 图集，按 `<主题>_<用途>.png` 命名；各类别的含义见 `tileset-editor.md` 的「素材分类与命名」。
 

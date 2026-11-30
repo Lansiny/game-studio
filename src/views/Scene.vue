@@ -64,9 +64,9 @@
         <span class="status-item">图层 {{ layerIndex + 1 }} / {{ layerCount }}</span>
         <span class="status-item block-status">
           <span v-if="currentChipStyle" class="block-chip" :style="currentChipStyle"></span>
-          当前块 {{ currentTile ? '#' + currentTile : '—' }}
+          {{ isAutotile ? '当前组' : '当前块' }} {{ currentTile ? '#' + currentTile : '—' }}
         </span>
-        <span class="status-item">块 {{ hoverTileText }}</span>
+        <span class="status-item">{{ isAutotile ? '组' : '块' }} {{ hoverTileText }}</span>
         <span class="status-item">通行 {{ hoverPassabilityText }}</span>
         <span class="status-item">{{ zoomPercent }}</span>
         <span v-if="tileLengthWarning" class="status-item warn">当前图层 tileList 长度与宽高不一致</span>
@@ -144,8 +144,10 @@
       </template>
       <template v-else-if="rightTab === 'tile'">
         <div class="palette-head">
-          <span>当前块 {{ currentTile > 0 ? '#' + currentTile : '—' }}</span>
-          <span v-if="currentTileset">{{ currentTileset.columns }} × {{ currentTileset.rows }}</span>
+          <span>{{ isAutotile ? '当前组' : '当前块' }} {{ currentTile > 0 ? '#' + currentTile : '—' }}</span>
+          <span v-if="currentTileset">
+            {{ isAutotile ? autotileGroups.count + ' 组' : currentTileset.columns + ' × ' + currentTileset.rows }}
+          </span>
         </div>
         <div v-if="paletteTiles.length" class="palette-wrap">
           <div class="palette-grid">
@@ -155,7 +157,7 @@
               class="palette-tile"
               :class="{ active: currentTile === tile.number }"
               :style="tile.style"
-              :title="'块 #' + tile.number"
+              :title="(isAutotile ? '自动图块组 #' : '块 #') + tile.number"
               @click="selectTile(tile.number)"
             ></button>
           </div>
@@ -260,6 +262,7 @@ import settings from '@/settings'
 import SelectionList from '@/components/SelectionList.vue'
 import SceneCanvas from '@/components/SceneCanvas.vue'
 import Icon from '@/components/Icon.vue'
+import { groupLayout, groupOrigin, isAutotileTileset } from '@/tileset/autotile'
 
 const ZOOM_MIN = 0.25
 const ZOOM_MAX = 4
@@ -333,9 +336,23 @@ export default {
       if (!this.currentTileset || !this.currentTileset.image) return ''
       return assetUrl(this.$store.state.prefixPath, this.currentTileset.image)
     },
+    isAutotile() {
+      return isAutotileTileset(this.currentTileset)
+    },
+    autotileGroups() {
+      return groupLayout(this.currentTileset)
+    },
     paletteTiles() {
       const tileset = this.currentTileset
       if (!tileset || !tileset.image || !tileset.columns || !tileset.rows) return []
+      if (isAutotileTileset(tileset)) {
+        const groups = groupLayout(tileset)
+        const list = []
+        for (let number = 1; number <= groups.count; number++) {
+          list.push({ number, style: this.groupBackground(tileset, number, PALETTE_CELL) })
+        }
+        return list
+      }
       const list = []
       for (let row = 0; row < tileset.rows; row++) {
         for (let column = 0; column < tileset.columns; column++) {
@@ -346,6 +363,12 @@ export default {
       return list
     },
     currentChipStyle() {
+      if (this.isAutotile) {
+        return (
+          this.groupBackground(this.currentTileset, this.currentTile, 16) ||
+          this.tileBackground(this.currentTileset, this.currentTile, 16)
+        )
+      }
       return this.tileBackground(this.currentTileset, this.currentTile, 16)
     },
     soloActive() {
@@ -391,6 +414,9 @@ export default {
     currentSceneIndex() {
       this.syncSceneState()
     },
+    currentTileset() {
+      this.clampCurrentTile()
+    },
   },
   mounted() {
     this.maxScene = settings.MaxSceneQuantity
@@ -420,7 +446,16 @@ export default {
       this.layerIndex = Math.min(this.layerIndex, Math.max(0, scene.layer.length - 1))
       this.visibleLayers = scene.layer.map((layer, index) => this.visibleLayers[index] !== false)
       this.currentCellIndex = Math.min(this.currentCellIndex, Math.max(0, scene.width * scene.height - 1))
+      this.clampCurrentTile()
       this.clearHistory()
+    },
+    clampCurrentTile() {
+      const tileset = this.currentTileset
+      if (!tileset) return
+      const max = isAutotileTileset(tileset)
+        ? groupLayout(tileset).count
+        : Math.max(0, (tileset.columns || 0) * (tileset.rows || 0))
+      if (this.currentTile < 1 || this.currentTile > max) this.currentTile = max > 0 ? 1 : 0
     },
     clearHistory() {
       this.undoStack = []
@@ -464,6 +499,28 @@ export default {
         backgroundSize: sheetWidth * scale + 'px ' + sheetHeight * scale + 'px',
         backgroundPosition:
           -(margin + column * (tileWidth + spacing)) * scale + 'px ' + -(margin + row * (tileHeight + spacing)) * scale + 'px',
+      }
+    },
+    // A2 自动图块：一组 2×3 块，缩略图按组宽等比缩放。
+    groupBackground(tileset, number, cellWidth) {
+      if (!tileset || !tileset.image || !number) return null
+      const origin = groupOrigin(tileset, number)
+      if (!origin) return null
+      const tileWidth = Math.max(1, tileset.tileWidth || 48)
+      const tileHeight = Math.max(1, tileset.tileHeight || 48)
+      const columns = Math.max(1, tileset.columns || 1)
+      const rows = Math.max(1, tileset.rows || 1)
+      const margin = Math.max(0, tileset.margin || 0)
+      const spacing = Math.max(0, tileset.spacing || 0)
+      const sheetWidth = margin * 2 + columns * tileWidth + Math.max(0, columns - 1) * spacing
+      const sheetHeight = margin * 2 + rows * tileHeight + Math.max(0, rows - 1) * spacing
+      const scale = cellWidth / origin.width
+      return {
+        width: cellWidth + 'px',
+        height: Math.round(origin.height * scale) + 'px',
+        backgroundImage: 'url("' + this.tilesetSrc + '")',
+        backgroundSize: sheetWidth * scale + 'px ' + sheetHeight * scale + 'px',
+        backgroundPosition: -origin.x * scale + 'px ' + -origin.y * scale + 'px',
       }
     },
     isLayerVisible(index) {

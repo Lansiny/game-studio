@@ -108,6 +108,13 @@
           <button class="btn-inline" @click="selectImage">选择</button>
         </div>
         <div class="prop-row">
+          <label>类别</label>
+          <select v-model.number="currentTileset.kind" class="kind-select" @change="onKindChange">
+            <option :value="0">普通（B/C 物件）</option>
+            <option :value="2">地面自动图块（A2）</option>
+          </select>
+        </div>
+        <div class="prop-row">
           <label>块尺寸</label>
           <span class="readonly-value">{{ currentTileset.tileWidth }} × {{ currentTileset.tileHeight }}</span>
         </div>
@@ -128,8 +135,10 @@
           <span class="readonly-value">{{ layout.rows }}（自动）</span>
         </div>
         <div class="prop-row">
-          <label>块数</label>
-          <span class="readonly-value">{{ layout.rows * layout.columns }}</span>
+          <label>{{ isAutotile ? '组数' : '块数' }}</label>
+          <span class="readonly-value">
+            {{ totalCount }}<template v-if="isAutotile">（每组 2×3 块）</template>
+          </span>
         </div>
         <div class="prop-row">
           <label>引用</label>
@@ -140,7 +149,7 @@
             <span>通行度</span>
             <span class="passability-value">{{ selectedPassabilityText }}</span>
           </div>
-          <div class="dir-pad">
+          <div class="dir-pad" :class="{ autotile: isAutotile }">
             <button class="dir dir-up" :class="{ blocked: isDirectionBlocked(8) }" title="上方" @click="toggleDirection(8)">
               ↑
             </button>
@@ -163,7 +172,10 @@
         </div>
         <div v-if="fitWarning" class="hint-block warn">{{ fitWarning }}</div>
         <div class="hint-block">块尺寸暂固定 48×48，可选尺寸等「游戏基本设置」再做。</div>
-        <div class="hint-block">通行度、动画帧暂未开放；编号从 1 开始，0 留给空的格子。</div>
+        <div class="hint-block">
+          A2 自动图块按 2×3 图块为一组、编号从 1 开始，场景里画的是组编号，相邻同类自动拼接；普通元件按单块编号。
+        </div>
+        <div class="hint-block">动画帧暂未开放；0 留给空的格子。</div>
       </template>
       <div v-else class="preview-empty">还没有元件集，点左侧「新建」。</div>
     </section>
@@ -173,6 +185,7 @@
 <script>
 import settings from '@/settings'
 import SelectionList from '@/components/SelectionList.vue'
+import { groupLayout, groupOrigin, isAutotileTileset } from '@/tileset/autotile'
 
 const path = window.require('path')
 const { ipcRenderer } = window.require('electron')
@@ -225,11 +238,44 @@ export default {
       const columns = Math.min(Math.max(1, tileset.columns || fit.columns), Math.max(1, fit.columns))
       return { columns, rows: fit.rows }
     },
+    isAutotile() {
+      return isAutotileTileset(this.currentTileset)
+    },
+    totalCount() {
+      const tileset = this.currentTileset
+      if (!tileset) return 0
+      if (isAutotileTileset(tileset)) return groupLayout(tileset).count
+      return (this.layout.rows || 0) * (this.layout.columns || 0)
+    },
     gridTiles() {
       const tileset = this.currentTileset
       const layout = this.layout
       if (!tileset || !this.hasImage || !layout.columns || !layout.rows) return []
       const zoom = this.zoom
+      if (isAutotileTileset(tileset)) {
+        const groups = groupLayout(tileset)
+        const tiles = []
+        for (let row = 0; row < groups.rows; row++) {
+          for (let column = 0; column < groups.columns; column++) {
+            const number = row * groups.columns + column + 1
+            const origin = groupOrigin(tileset, number)
+            if (!origin) continue
+            if (origin.x + origin.width > this.imageNaturalWidth) continue
+            if (origin.y + origin.height > this.imageNaturalHeight) continue
+            tiles.push({
+              index: number - 1,
+              mask: this.passabilityAt(number),
+              style: {
+                left: origin.x * zoom + 'px',
+                top: origin.y * zoom + 'px',
+                width: origin.width * zoom + 'px',
+                height: origin.height * zoom + 'px',
+              },
+            })
+          }
+        }
+        return tiles
+      }
       const tiles = []
       for (let row = 0; row < layout.rows; row++) {
         for (let column = 0; column < layout.columns; column++) {
@@ -258,6 +304,10 @@ export default {
       if (!this.currentTileset.image) return '未选择图片'
       if (this.imageFailed) return '图片加载失败'
       if (!this.imageNaturalWidth) return '读取中…'
+      if (this.isAutotile) {
+        const groups = groupLayout(this.currentTileset)
+        return `${this.imageNaturalWidth}×${this.imageNaturalHeight} · ${groups.columns} 列 × ${groups.rows} 行 · ${groups.count} 组`
+      }
       return `${this.imageNaturalWidth}×${this.imageNaturalHeight} · ${this.layout.columns} 列 × ${this.layout.rows} 行 · ${
         this.layout.columns * this.layout.rows
       } 块`
@@ -303,6 +353,19 @@ export default {
     selectedTileStyle() {
       const tileset = this.currentTileset
       if (!tileset || !tileset.image || !this.selectedTile || !this.imageNaturalWidth) return null
+      if (isAutotileTileset(tileset)) {
+        const origin = groupOrigin(tileset, this.selectedTile)
+        if (!origin) return null
+        const cell = 32
+        const scale = cell / origin.width
+        return {
+          width: cell + 'px',
+          height: Math.round(origin.height * scale) + 'px',
+          backgroundImage: 'url("' + this.imageSrc + '")',
+          backgroundSize: this.imageNaturalWidth * scale + 'px ' + this.imageNaturalHeight * scale + 'px',
+          backgroundPosition: -origin.x * scale + 'px ' + -origin.y * scale + 'px',
+        }
+      }
       const cell = 34
       const tileWidth = Math.max(1, tileset.tileWidth || 48)
       const tileHeight = Math.max(1, tileset.tileHeight || 48)
@@ -444,8 +507,16 @@ export default {
       this.selectedTile = 0
       this.painting = false
     },
+    onKindChange() {
+      const tileset = this.currentTileset
+      if (!tileset) return
+      if (!Number.isFinite(Number(tileset.kind))) tileset.kind = 0
+      this.selectedTile = 0
+      this.painting = false
+      this.buildPassability()
+    },
     selectTile(number) {
-      const total = this.layout.rows * this.layout.columns
+      const total = this.totalCount
       if (number < 1 || number > total) return
       this.selectedTile = number
     },
@@ -457,7 +528,7 @@ export default {
     setPassability(number, mask) {
       const tileset = this.currentTileset
       if (!tileset || !number) return
-      const total = this.layout.rows * this.layout.columns
+      const total = this.totalCount
       if (number < 1 || number > total) return
       if (!Array.isArray(tileset.passability)) tileset.passability = []
       while (tileset.passability.length < total) tileset.passability.push(0)
@@ -518,7 +589,8 @@ export default {
     buildPassability() {
       const tileset = this.currentTileset
       if (!tileset) return
-      const total = (tileset.rows || 0) * (tileset.columns || 0)
+      const total = this.totalCount
+      if (!Array.isArray(tileset.passability)) tileset.passability = []
       if (tileset.passability.length !== total) {
         const next = new Array(total).fill(0)
         for (let i = 0; i < Math.min(total, tileset.passability.length); i++) next[i] = tileset.passability[i]
@@ -946,6 +1018,16 @@ export default {
 
 .num-input {
   width: 90px;
+}
+
+.kind-select {
+  position: static;
+  width: 100%;
+  height: 26px;
+}
+
+.dir-pad.autotile {
+  grid-template-rows: 26px 48px 26px;
 }
 
 .readonly-value {

@@ -24,7 +24,7 @@
 | `activeLayerIndex` | number | `0`    | 状态栏取块编号用的当前层                 |
 | `selectedIndex`    | number | `-1`   | 选中的格子下标                           |
 | `tool`             | string | `'brush'` | `'brush'` / `'eraser'` / `'bucket'` / `'pipette'` |
-| `currentTile`      | number | `1`    | 画笔写入的块编号                         |
+| `currentTile`      | number | `1`    | 画笔写入的块编号（A2 时是组编号）        |
 | `visibleLayers`    | Array  | `[]`   | 逐层可见性；下标对应图层，`false` 不画   |
 
 事件：`hover-cell`（`{x, y, index, tile}` 或 `null`）、`click-cell`（`{x, y, index}`）、`zoom-change`（`{ direction, clientX, clientY }`，滚轮 / Ctrl+滚轮）、`paint-cell`（`{index, tile}`）、`fill-region`（`{indices, tile}`）、`pick-tile`（块编号）、`stroke-start` / `stroke-end`（一次笔画的首尾，父组件用它记撤销快照）。
@@ -34,6 +34,7 @@
 - 画布内部尺寸 = `width*48 × height*48`，`zoom` 只改 `style` 宽高。
 - 图片按 `Assets` 相对路径转成 `file://` URL 后用 `new Image()` 加载，加载完自动重绘。
 - 图层从下往上画；`tileList` 为 `null` 时画整张 `mapImgPath`。
+- 元件集 `kind === 2` 时走 `src/tileset/autotile.js`：按同组邻居算 8 位掩码，查 `FLOOR_AUTOTILE_TABLE` 的 48 个图案，把 4 个 24×24 小角拼成 48×48；其余类别按单块切图。
 - 网格、hover、选中框是 canvas 上方的覆盖层。
 - 只有网格模式、地图模式、非预览时接受绘制；右键拖拽固定擦除；油漆桶在组件内按四邻接算区域后一次性发 `fill-region`。
 

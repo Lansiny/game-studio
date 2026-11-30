@@ -83,7 +83,9 @@ export interface Tileset {
   columns: number
   /** 行数，由图片尺寸推算 */
   rows: number
-  /** 每块通行度：0 可通行 / 1 不可通行；暂未开放编辑 */
+  /** 类别：0 普通（B/C 物件）；2 地面自动图块（A2，2×3 图块为一组） */
+  kind: number
+  /** 每块通行度：阻挡掩码，1 下 / 2 左 / 4 右 / 8 上；0 四面可走，15 四面全堵。A2 时按组存 */
   passability: number[]
   /** 动画帧组，预留 */
   animation: unknown[]

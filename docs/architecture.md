@@ -6,11 +6,13 @@
 | ---------- | -------------------------------------------------------- |
 | 外壳       | Electron 45（单窗口）                                    |
 | 渲染层     | Vue 3.5，组件全部使用 Options API 且保持 JS，通过 JSDoc 引用类型 |
-| 状态       | Vuex 4，单一 store（TypeScript，strict），业务数据以 **JSON 字符串**存于 `state.data` |
+| 状态       | Vuex 4，单一 store（TypeScript，strict），业务数据以**对象**存于 `state.data`，getter 返回深拷贝，mutation 置脏标记 |
 | 构建       | vue-cli 5（webpack 5）+ TypeScript（ts-loader）、`vue-cli-plugin-electron-builder` |
 | 样式       | 原生 CSS（`src/style/`），不再引入 scss |
 
 Node 版本下限由 Electron 45 决定：`>= 22.12.0`（见 `package.json` 的 `engines`）。
+
+素材格式与 RPG Maker MV 一致（48×48 图块，A1–A5/B/C 分类）。游戏运行时（M4）的渲染与移动可参考 RPG Maker MZ 的实现：`js/rmmz_core.js` 的 `Tilemap`（自动图块图案表、图层合成）、`js/rmmz_objects.js` 的 `Game_Map`（通行判定、坐标换算）。本地参考项目在 `E:\Workspace\RMMZ\Project1`，不进仓库。
 
 ## 进程与权限模型
 
@@ -46,6 +48,8 @@ src/
   components/
     Icon.vue             内联 SVG 图标（工具栏 / 按钮用）
     SceneCanvas.vue      场景画布：图层绘制、网格、缩放、hover / click
+  tileset/
+    autotile.js          A2 自动图块：邻居掩码、48 图案表、四角拼图
     SelectionList.vue    列表控件（选择 / 剪贴板 / 键盘导航）
   store/index.ts         打开 / 新建 / 保存 / 关闭项目与全部文件读写（TypeScript）
   style/                 reset.css + style.css（CSS 变量）

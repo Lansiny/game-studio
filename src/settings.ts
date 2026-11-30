@@ -60,6 +60,7 @@ export default {
     spacing: 0,
     columns: 16,
     rows: 16,
+    kind: 0,
     passability: [],
     animation: [],
   } satisfies Tileset,
