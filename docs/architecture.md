@@ -49,7 +49,7 @@ src/
     Icon.vue             内联 SVG 图标（工具栏 / 按钮用）
     SceneCanvas.vue      场景画布：图层绘制、网格、缩放、hover / click
   tileset/
-    autotile.js          自动图块：邻居掩码、A2 地面 48 图案 / A3 墙面 16 图案、四角拼图
+    autotile.js          自动图块：邻居掩码、A2/A3/A4 分组与图案表、四角拼图
     SelectionList.vue    列表控件（选择 / 剪贴板 / 键盘导航）
   store/index.ts         打开 / 新建 / 保存 / 关闭项目与全部文件读写（TypeScript）
   style/                 reset.css + style.css（CSS 变量）

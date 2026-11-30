@@ -3,6 +3,10 @@
 
 export const AUTOTILE_KIND_A2 = 2
 export const AUTOTILE_KIND_A3 = 3
+export const AUTOTILE_KIND_A4 = 4
+
+// A4 迷宫墙：图集按「墙顶 3 行 / 墙侧 2 行」交替分带，墙顶用地面图案、墙侧用墙面图案。
+export const A4_BAND_HEIGHTS = [3, 2, 3, 2, 3, 2]
 
 // 每个 A2 自动图块在素材里占 2 列 × 3 行图块（96 × 144）。
 export const A2_GROUP_COLUMNS = 2
@@ -144,7 +148,38 @@ export function wallPatternFromBitmask(mask) {
 
 export function isAutotileTileset(tileset) {
   if (!tileset) return false
-  return tileset.kind === AUTOTILE_KIND_A2 || tileset.kind === AUTOTILE_KIND_A3
+  return (
+    tileset.kind === AUTOTILE_KIND_A2 ||
+    tileset.kind === AUTOTILE_KIND_A3 ||
+    tileset.kind === AUTOTILE_KIND_A4
+  )
+}
+
+// A4 的图集分带：每带 3 行（墙顶）或 2 行（墙侧），顺序固定。
+export function a4Bands(tileset) {
+  if (!tileset) return []
+  const totalRows = Math.max(0, Number(tileset.rows) || 0)
+  const bands = []
+  let top = 0
+  for (let index = 0; index < A4_BAND_HEIGHTS.length; index++) {
+    const height = A4_BAND_HEIGHTS[index]
+    if (top + height > totalRows) break
+    bands.push({ index, top, height, wall: index % 2 === 1 })
+    top += height
+  }
+  return bands
+}
+
+function a4GroupInfo(tileset, number) {
+  const layout = groupLayout(tileset)
+  const columns = layout.columns
+  const bands = a4Bands(tileset)
+  if (!columns) return null
+  const index = number - 1
+  const bandIndex = Math.floor(index / columns)
+  const band = bands[bandIndex]
+  if (!band) return null
+  return { band, column: index % columns }
 }
 
 // 每组的图块尺寸：A2 是 2×3，A3 是 2×2。
@@ -155,9 +190,14 @@ export function groupSize(tileset) {
   return { columns: A2_GROUP_COLUMNS, rows: A2_GROUP_ROWS }
 }
 
-// 自动图块按组切分，组编号按行优先、从 1 开始。
+// 自动图块按组切分，组编号按行优先、从 1 开始。A4 按「带」编号（每带一行组）。
 export function groupLayout(tileset) {
   if (!tileset) return { columns: 0, rows: 0, count: 0 }
+  if (tileset.kind === AUTOTILE_KIND_A4) {
+    const columns = Math.max(0, Math.floor((Number(tileset.columns) || 0) / 2))
+    const bands = a4Bands(tileset)
+    return { columns, rows: bands.length, count: columns * bands.length }
+  }
   const size = groupSize(tileset)
   const columns = Math.max(0, Math.floor((Number(tileset.columns) || 0) / size.columns))
   const rows = Math.max(0, Math.floor((Number(tileset.rows) || 0) / size.rows))
@@ -168,14 +208,24 @@ export function groupLayout(tileset) {
 export function groupOrigin(tileset, number) {
   const layout = groupLayout(tileset)
   if (!layout.columns || number < 1 || number > layout.count) return null
-  const size = groupSize(tileset)
-  const index = number - 1
-  const column = index % layout.columns
-  const row = Math.floor(index / layout.columns)
   const tileWidth = Math.max(1, Number(tileset.tileWidth) || 48)
   const tileHeight = Math.max(1, Number(tileset.tileHeight) || 48)
   const margin = Math.max(0, Number(tileset.margin) || 0)
   const spacing = Math.max(0, Number(tileset.spacing) || 0)
+  if (tileset.kind === AUTOTILE_KIND_A4) {
+    const info = a4GroupInfo(tileset, number)
+    if (!info) return null
+    return {
+      x: margin + info.column * 2 * (tileWidth + spacing),
+      y: margin + info.band.top * (tileHeight + spacing),
+      width: 2 * tileWidth,
+      height: info.band.height * tileHeight,
+    }
+  }
+  const size = groupSize(tileset)
+  const index = number - 1
+  const column = index % layout.columns
+  const row = Math.floor(index / layout.columns)
   return {
     x: margin + column * size.columns * (tileWidth + spacing),
     y: margin + row * size.rows * (tileHeight + spacing),
@@ -189,7 +239,14 @@ export function drawAutotile(ctx, image, tileset, number, dx, dy, bitmask) {
   if (!image || !image.naturalWidth) return
   const origin = groupOrigin(tileset, number)
   if (!origin) return
-  const isWall = tileset.kind === AUTOTILE_KIND_A3
+  let isWall
+  if (tileset.kind === AUTOTILE_KIND_A4) {
+    const info = a4GroupInfo(tileset, number)
+    if (!info) return
+    isWall = info.band.wall
+  } else {
+    isWall = tileset.kind === AUTOTILE_KIND_A3
+  }
   const table = isWall ? WALL_AUTOTILE_TABLE : FLOOR_AUTOTILE_TABLE
   const pattern = table[isWall ? wallPatternFromBitmask(bitmask) : patternFromBitmask(bitmask)]
   if (!pattern) return

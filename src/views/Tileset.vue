@@ -113,6 +113,7 @@
             <option :value="0">普通（B/C 物件）</option>
             <option :value="2">地面自动图块（A2）</option>
             <option :value="3">屋顶与外墙（A3）</option>
+            <option :value="4">迷宫墙体（A4）</option>
           </select>
         </div>
         <div class="prop-row">
@@ -247,12 +248,16 @@ export default {
       return (this.layout.rows || 0) * (this.layout.columns || 0)
     },
     groupSizeText() {
+      if (this.currentTileset && this.currentTileset.kind === 4) return '墙顶 2×3 / 墙侧 2×2'
       const size = groupSize(this.currentTileset)
       return size.columns + '×' + size.rows + ' 块'
     },
     groupNote() {
       if (this.currentTileset && this.currentTileset.kind === 3) {
         return 'A3 屋顶 / 外墙按 2×2 图块（96×96）为一组、编号从 1 开始；场景里画的是组编号，四边按 16 种墙面图案拼接。'
+      }
+      if (this.currentTileset && this.currentTileset.kind === 4) {
+        return 'A4 迷宫墙按「墙顶 3 行 / 墙侧 2 行」交替分带，每带 2 图块宽为一组、编号从 1 开始；墙顶用地面图案、墙侧用墙面图案。'
       }
       return 'A2 自动图块按 2×3 图块为一组、编号从 1 开始，场景里画的是组编号，相邻同类自动拼接；普通元件按单块编号。'
     },

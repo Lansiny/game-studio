@@ -34,7 +34,7 @@
 - 画布内部尺寸 = `width*48 × height*48`，`zoom` 只改 `style` 宽高。
 - 图片按 `Assets` 相对路径转成 `file://` URL 后用 `new Image()` 加载，加载完自动重绘。
 - 图层从下往上画；`tileList` 为 `null` 时画整张 `mapImgPath`。
-- 元件集 `kind === 2` / `3` 时走 `src/tileset/autotile.js`：按同组邻居算 8 位掩码；A2 查 `FLOOR_AUTOTILE_TABLE` 的 48 个图案（2×3 组），A3 查 `WALL_AUTOTILE_TABLE` 的 16 个图案（2×2 组），把 4 个 24×24 小角拼成 48×48；其余类别按单块切图。
+- 元件集 `kind === 2` / `3` / `4` 时走 `src/tileset/autotile.js`：按同组邻居算 8 位掩码；A2 查 `FLOOR_AUTOTILE_TABLE` 的 48 个图案（2×3 组），A3 查 `WALL_AUTOTILE_TABLE` 的 16 个图案（2×2 组），A4 按墙顶 / 墙侧分带分别用两张表；把 4 个 24×24 小角拼成 48×48。其余类别按单块切图。
 - 网格、hover、选中框是 canvas 上方的覆盖层。
 - 只有网格模式、地图模式、非预览时接受绘制；右键拖拽固定擦除；油漆桶在组件内按四邻接算区域后一次性发 `fill-region`。
 
