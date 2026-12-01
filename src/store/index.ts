@@ -66,12 +66,46 @@ function createEmptyData(): ProjectData {
   }
 }
 
-/** 老项目的 SystemConfig 缺字段时按模板补齐；图块尺寸只接受 32 / 48 */
+/** 老项目的 SystemConfig 缺字段时按模板补齐，并把旧字段迁到新字段 */
 function normalizeSystemConfig(raw: Partial<SystemConfig> | null | undefined): SystemConfig {
-  const config: SystemConfig = { ...JSON.parse(JSON.stringify(settings.systemConfigTemplate)), ...(raw || {}) }
+  const template = JSON.parse(JSON.stringify(settings.systemConfigTemplate)) as SystemConfig
+  const source = (raw || {}) as Record<string, unknown>
+  const config = { ...template } as SystemConfig & Record<string, unknown>
+  for (const key of Object.keys(source)) {
+    if (key in template) config[key] = source[key]
+  }
+
   if (config.tileWidth !== 32 && config.tileWidth !== 48) config.tileWidth = 48
   if (config.tileHeight !== 32 && config.tileHeight !== 48) config.tileHeight = 48
-  return config
+
+  // 旧字段 maxFPS / minFPS / moveSpeed 迁移
+  const legacyFPS = Number(source.fps ?? source.maxFPS)
+  config.fps = legacyFPS === 30 ? 30 : 60
+  const legacySpeedMap: Record<number, number> = { 1: 0, 2: 1, 4: 2, 6: 3, 8: 4, 12: 5 }
+  const legacyLevel = legacySpeedMap[Number(source.moveSpeed)]
+  const clampLevel = (value: unknown, fallback: number) => {
+    const parsed = Number(value)
+    if (!Number.isFinite(parsed)) return fallback
+    return Math.min(5, Math.max(0, Math.round(parsed)))
+  }
+  config.playerSpeedLevel = clampLevel(source.playerSpeedLevel ?? legacyLevel, 2)
+  config.eventSpeedLevel = clampLevel(source.eventSpeedLevel ?? legacyLevel, 2)
+
+  config.playerStep = Number(config.playerStep) === 0.5 ? 0.5 : 1
+  config.eventStep = Number(config.eventStep) === 0.5 ? 0.5 : 1
+
+  const fonts = Array.isArray(config.fontFamilies) ? config.fontFamilies.filter(Boolean).map(String) : []
+  while (fonts.length < 4) fonts.push(template.fontFamilies[fonts.length])
+  config.fontFamilies = fonts.slice(0, 4)
+
+  config.gameVersion = typeof config.gameVersion === 'string' && config.gameVersion.trim() ? config.gameVersion.trim() : template.gameVersion
+  config.width = Math.min(3840, Math.max(320, Math.round(Number(config.width) || 768)))
+  config.height = Math.min(2160, Math.max(240, Math.round(Number(config.height) || 576)))
+
+  delete config.maxFPS
+  delete config.minFPS
+  delete config.moveSpeed
+  return config as SystemConfig
 }
 
 /** 先写临时文件再改名，避免中途失败留下半个文件 */
@@ -188,7 +222,11 @@ export default createStore<RootState>({
       state.dirty = true
     },
     writeSystemConfig: (state: RootState, systemConfig: SystemConfig) => {
-      state.data.systemConfig = normalizeSystemConfig(systemConfig)
+      const next = normalizeSystemConfig(systemConfig)
+      if (JSON.stringify(next) === JSON.stringify(state.data.systemConfig)) {
+        return
+      }
+      state.data.systemConfig = next
       state.dirty = true
     },
     loadProject(state: RootState, { prefixPath, assetsPath, dataPath, projectStatus, data }: LoadProjectPayload) {

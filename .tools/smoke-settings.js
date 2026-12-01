@@ -138,6 +138,8 @@ async function run() {
     const config = view.config
     return {
       title: config.gameTitle,
+      version: config.gameVersion,
+      fps: config.fps,
       tileWidth: config.tileWidth,
       tileHeight: config.tileHeight,
       startSceneId: config.startSceneId,
@@ -145,7 +147,12 @@ async function run() {
       startY: config.startY,
       playerClass: config.playerClass,
       playerItem: config.playerItem,
-      moveSpeed: config.moveSpeed,
+      playerStep: config.playerStep,
+      eventStep: config.eventStep,
+      fonts: config.fontFamilies.slice(),
+      playerSpeedLevel: config.playerSpeedLevel,
+      eventSpeedLevel: config.eventSpeedLevel,
+      speedOptions: view.speedOptions.length,
       fields: document.querySelectorAll('.text-input, .num-input, .select-input').length,
       tabs: document.querySelectorAll('.app-toolbar .tab').length,
       preview: document.querySelector('.preview-screen').textContent.trim(),
@@ -163,14 +170,19 @@ async function run() {
     const view = proxy.$refs.Settings
     const config = view.config
     config.gameTitle = '设置冒烟改'
+    config.gameVersion = '1.2.3'
     config.width = 960
     config.height = 720
-    config.maxFPS = 120
+    config.fps = 30
     config.tileWidth = 32
     config.tileHeight = 32
     config.startX = 1
     config.startY = 1
-    config.moveSpeed = 6
+    config.playerStep = 0.5
+    config.eventStep = 1
+    config.playerSpeedLevel = 0
+    config.eventSpeedLevel = 5
+    config.fontFamilies = ['F1', 'F2', 'F3', 'F4']
     config.playerClass = 0
     config.playerItem = 1
     view.clampAll()
@@ -180,12 +192,17 @@ async function run() {
       dirty: proxy.$store.getters.isDirty,
       store: {
         gameTitle: storeConfig.gameTitle,
+        gameVersion: storeConfig.gameVersion,
         width: storeConfig.width,
         height: storeConfig.height,
-        maxFPS: storeConfig.maxFPS,
+        fps: storeConfig.fps,
         tileWidth: storeConfig.tileWidth,
         startX: storeConfig.startX,
-        moveSpeed: storeConfig.moveSpeed,
+        playerStep: storeConfig.playerStep,
+        eventStep: storeConfig.eventStep,
+        playerSpeedLevel: storeConfig.playerSpeedLevel,
+        eventSpeedLevel: storeConfig.eventSpeedLevel,
+        fonts: storeConfig.fontFamilies.slice(),
         playerItem: storeConfig.playerItem,
       },
     }
@@ -215,37 +232,55 @@ async function run() {
   const fileConfig = JSON.parse(fs.readFileSync(path.join(tmp, 'Data', 'SystemConfig.json'), 'utf-8'))
   result.file = {
     gameTitle: fileConfig.gameTitle,
+    gameVersion: fileConfig.gameVersion,
     width: fileConfig.width,
     height: fileConfig.height,
-    maxFPS: fileConfig.maxFPS,
+    fps: fileConfig.fps,
     tileWidth: fileConfig.tileWidth,
     tileHeight: fileConfig.tileHeight,
     startX: fileConfig.startX,
     startY: fileConfig.startY,
     playerItem: fileConfig.playerItem,
-    moveSpeed: fileConfig.moveSpeed,
+    playerStep: fileConfig.playerStep,
+    eventStep: fileConfig.eventStep,
+    playerSpeedLevel: fileConfig.playerSpeedLevel,
+    eventSpeedLevel: fileConfig.eventSpeedLevel,
+    fonts: fileConfig.fontFamilies,
     hasDefaults: fileConfig.playerClass === 0 && fileConfig.startSceneId === 0,
   }
   log('file', JSON.stringify(result.file))
 
   const checks = {
     normalized:
+      result.normalized.version === '0.1.0' &&
+      result.normalized.fps === 60 &&
       result.normalized.tileWidth === 48 &&
       result.normalized.tileHeight === 48 &&
       result.normalized.startSceneId === 0 &&
-      result.normalized.moveSpeed === 4 &&
+      result.normalized.playerStep === 1 &&
+      result.normalized.eventStep === 1 &&
+      result.normalized.playerSpeedLevel === 2 &&
+      result.normalized.eventSpeedLevel === 2 &&
+      result.normalized.fonts.length === 4 &&
+      result.normalized.fonts[0] === 'Microsoft YaHei UI' &&
+      result.normalized.speedOptions === 6 &&
       result.normalized.playerClass === 0 &&
-      result.normalized.fields >= 10 &&
+      result.normalized.fields >= 16 &&
       result.normalized.tabs === 7 &&
       result.normalized.gridText === '16 × 12 格',
     edited:
       result.edited.dirty === true &&
       result.edited.store.gameTitle === '设置冒烟改' &&
+      result.edited.store.gameVersion === '1.2.3' &&
       result.edited.store.width === 960 &&
-      result.edited.store.maxFPS === 120 &&
+      result.edited.store.fps === 30 &&
       result.edited.store.tileWidth === 32 &&
       result.edited.store.startX === 1 &&
-      result.edited.store.moveSpeed === 6 &&
+      result.edited.store.playerStep === 0.5 &&
+      result.edited.store.eventStep === 1 &&
+      result.edited.store.playerSpeedLevel === 0 &&
+      result.edited.store.eventSpeedLevel === 5 &&
+      result.edited.store.fonts.join(',') === 'F1,F2,F3,F4' &&
       result.edited.store.playerItem === 1,
     saved:
       result.saved.dirty === false &&
@@ -255,14 +290,20 @@ async function run() {
       result.saved.toolbarTabs === 7,
     file:
       result.file.gameTitle === '设置冒烟改' &&
+      result.file.gameVersion === '1.2.3' &&
       result.file.width === 960 &&
       result.file.height === 720 &&
+      result.file.fps === 30 &&
       result.file.tileWidth === 32 &&
       result.file.tileHeight === 32 &&
       result.file.startX === 1 &&
       result.file.startY === 1 &&
       result.file.playerItem === 1 &&
-      result.file.moveSpeed === 6 &&
+      result.file.playerStep === 0.5 &&
+      result.file.eventStep === 1 &&
+      result.file.playerSpeedLevel === 0 &&
+      result.file.eventSpeedLevel === 5 &&
+      result.file.fonts.join(',') === 'F1,F2,F3,F4' &&
       result.file.hasDefaults,
   }
 

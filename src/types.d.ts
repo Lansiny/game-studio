@@ -60,12 +60,14 @@ export interface Scene {
 
 export interface SystemConfig {
   gameTitle: string
-  /** 游戏画面尺寸（像素） */
+  /** 游戏版本号，显示用 */
+  gameVersion: string
+  /** 游戏画面尺寸（像素），只能从常见分辨率里选 */
   width: number
   height: number
-  maxFPS: number
-  minFPS: number
-  /** 图块像素尺寸，编辑器渲染与运行时共用 */
+  /** 帧率：30 或 60 */
+  fps: number
+  /** 图块像素尺寸，编辑器渲染与运行时共用；只支持 32 / 48 */
   tileWidth: number
   tileHeight: number
   /** 运行时起始位置：场景下标 + 格坐标 */
@@ -75,8 +77,14 @@ export interface SystemConfig {
   /** 玩家角色：GameDB 的数据类下标与数据项下标 */
   playerClass: number
   playerItem: number
-  /** 角色移动速度（格/秒） */
-  moveSpeed: number
+  /** 玩家 / 事件的移动步幅：0.5 半格，1 一格 */
+  playerStep: number
+  eventStep: number
+  /** 字体候选，第一个是主字体，后三个备用 */
+  fontFamilies: string[]
+  /** 玩家 / 事件的默认移动速度档位（SystemDB「移动速度」类的数据项下标 0..5） */
+  playerSpeedLevel: number
+  eventSpeedLevel: number
 }
 
 export interface Tileset {

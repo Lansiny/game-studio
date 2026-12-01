@@ -863,5 +863,74 @@
         }
       }
     ]
+  },
+  {
+    "id": 20,
+    "label": "移动速度",
+    "note": "六个速度档位，事件编辑器与游戏基本设置引用",
+    "namingMode": 0,
+    "copyClass": 0,
+    "attr": [
+      {
+        "id": 0,
+        "label": "速度",
+        "note": "格/秒",
+        "type": 1,
+        "defaultValue": 4,
+        "constraintDir": "",
+        "quoteClass": 0,
+        "options": []
+      }
+    ],
+    "itemList": [
+      {
+        "id": 0,
+        "label": "档位 1",
+        "note": "",
+        "value": {
+          "0": 1
+        }
+      },
+      {
+        "id": 1,
+        "label": "档位 2",
+        "note": "",
+        "value": {
+          "0": 2
+        }
+      },
+      {
+        "id": 2,
+        "label": "档位 3",
+        "note": "",
+        "value": {
+          "0": 4
+        }
+      },
+      {
+        "id": 3,
+        "label": "档位 4",
+        "note": "",
+        "value": {
+          "0": 6
+        }
+      },
+      {
+        "id": 4,
+        "label": "档位 5",
+        "note": "",
+        "value": {
+          "0": 8
+        }
+      },
+      {
+        "id": 5,
+        "label": "档位 6",
+        "note": "",
+        "value": {
+          "0": 12
+        }
+      }
+    ]
   }
 ]

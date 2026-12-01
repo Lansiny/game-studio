@@ -52,10 +52,10 @@ export default {
   // 游戏基本设置空模板；新项目复制 template/ 后缺的字段按这里补
   systemConfigTemplate: {
     gameTitle: '',
+    gameVersion: '0.1.0',
     width: 768,
     height: 576,
-    maxFPS: 60,
-    minFPS: 12,
+    fps: 60,
     tileWidth: 48,
     tileHeight: 48,
     startSceneId: 0,
@@ -63,7 +63,11 @@ export default {
     startY: 0,
     playerClass: 0,
     playerItem: 0,
-    moveSpeed: 4,
+    playerStep: 1,
+    eventStep: 1,
+    fontFamilies: ['Microsoft YaHei UI', 'Microsoft YaHei', 'SimHei', 'sans-serif'],
+    playerSpeedLevel: 2,
+    eventSpeedLevel: 2,
   } satisfies SystemConfig,
   // 地图元件集空模板；块尺寸默认跟随游戏基本设置
   tilesetTemplate: {

@@ -149,24 +149,29 @@
 ```jsonc
 {
   "gameTitle": "新建项目",
-  "width": 768,
+  "gameVersion": "0.1.0",
+  "width": 768,          // 从常见分辨率列表里选
   "height": 576,
-  "maxFPS": 60,
-  "minFPS": 12,
-  "tileWidth": 48,      // 只支持 32 / 48
+  "fps": 60,             // 只支持 30 / 60
+  "tileWidth": 48,       // 只支持 32 / 48
   "tileHeight": 48,
-  "startSceneId": 0,    // 运行时出生场景下标
+  "startSceneId": 0,     // 运行时出生场景下标
   "startX": 0,
   "startY": 0,
-  "playerClass": 0,     // 玩家角色所在数据类（GameDB 下标）
+  "playerClass": 0,      // 玩家角色所在数据类（GameDB 下标）
   "playerItem": 0,
-  "moveSpeed": 4        // 格/秒
+  "playerStep": 1,       // 1 一格 / 0.5 半格
+  "eventStep": 1,
+  "fontFamilies": ["Microsoft YaHei UI", "Microsoft YaHei", "SimHei", "sans-serif"],
+  "playerSpeedLevel": 2, // 系统数据库「移动速度」类里的档位下标
+  "eventSpeedLevel": 2
 }
 ```
 
 - `gameTitle` 会拼到窗口标题里（`<gameTitle> - Game Studio`）。
 - 图块尺寸同时决定场景编辑器画布格子、新建元件集的默认块尺寸和运行时的图块大小。
-- 老项目缺字段时按 `src/settings.ts` 的 `systemConfigTemplate` 补默认值；`tileWidth / tileHeight` 不是 32 / 48 时按 48 处理。
+- 移动速度本身不在这里，而是定义在系统数据库的「移动速度」类里（六个档位）；这里只存玩家 / 事件的默认档位下标。
+- 老项目缺字段时按 `src/settings.ts` 的 `systemConfigTemplate` 补默认值；`tileWidth / tileHeight` 不是 32 / 48 时按 48 处理，旧的 `maxFPS / minFPS / moveSpeed` 会迁移。
 - 字段与编辑器行为的完整说明见 `game-settings.md`。
 
 ## 模板项目里的数据
@@ -175,7 +180,7 @@
 
 - **GameDB**：`0 角色`（全名/昵称/初始等级/最高等级/职业→引用类 1）、`1 职业`（描述）；角色 3 条、职业 3 条。
 - **StoreDB**：`0 (VN)数值`、`1 (VS)字符串`、`2 (VB)开关` —— 三种全局变量的占位类。
-- **SystemDB**：20 个类（下标 0–19），其中 12 个是空占位（只有一行空属性）。有内容的：
+- **SystemDB**：21 个类（下标 0–20），其中 12 个是空占位（只有一行空属性）。有内容的：
 
 | id  | 类名         | 属性要点                                                                 |
 | --- | ------------ | ------------------------------------------------------------------------ |
@@ -188,6 +193,7 @@
 | 9   | 遮罩列表     | 图像路径(type4, `Graphic\Cover`)                                         |
 | 10  | 字体颜色列表 | R/G/B(0~255)、A(0~1)，均为数值                                          |
 | 12  | 位置列表     | 地图ID(type7)、X(type1)、Y(type1)                                        |
+| 20  | 移动速度     | 速度(type1, 格/秒)；六个数据项 = 六个档位（默认 1/2/4/6/8/12）            |
 
 - **Tileset.json / CommonEvent.json**：空数组。
 - **Scene**：只有 `Map_0000.json` 一张 3×3、5 层的空地图。

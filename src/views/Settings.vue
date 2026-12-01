@@ -13,31 +13,35 @@
             <input v-model="config.gameTitle" class="text-input" maxlength="60" spellcheck="false" placeholder="未命名游戏" />
             <span class="hint">同时用于窗口标题</span>
           </div>
+          <div class="row">
+            <label>游戏版本</label>
+            <input v-model="config.gameVersion" class="text-input version-input" maxlength="24" spellcheck="false" placeholder="0.1.0" />
+            <span class="hint">显示用，建议语义化版本号</span>
+          </div>
 
           <div class="section-title">画面</div>
-          <div class="row">
-            <label>分辨率</label>
-            <div class="inline-inputs">
-              <input v-model.number="config.width" class="num-input" type="number" min="320" max="3840" step="1" @change="clampAll" />
-              <span class="times">×</span>
-              <input v-model.number="config.height" class="num-input" type="number" min="240" max="2160" step="1" @change="clampAll" />
-              <span class="hint">像素</span>
+          <div class="dual-row">
+            <div class="field">
+              <label>分辨率</label>
+              <select class="select-input" :value="resolutionKey" @change="onResolutionChange">
+                <option v-for="option in resolutionOptions" :key="option.key" :value="option.key">
+                  {{ option.label }}
+                </option>
+              </select>
             </div>
-          </div>
-          <div class="row">
-            <label>帧率</label>
-            <div class="inline-inputs">
-              <input v-model.number="config.maxFPS" class="num-input" type="number" min="1" max="240" step="1" @change="clampAll" />
-              <span class="hint">上限</span>
-              <input v-model.number="config.minFPS" class="num-input" type="number" min="1" max="240" step="1" @change="clampAll" />
-              <span class="hint">下限</span>
+            <div class="field">
+              <label>帧率</label>
+              <select v-model.number="config.fps" class="select-input short-select">
+                <option :value="60">60 FPS</option>
+                <option :value="30">30 FPS</option>
+              </select>
             </div>
           </div>
 
           <div class="section-title">图块</div>
           <div class="row">
             <label>图块尺寸</label>
-            <select v-model.number="config.tileWidth" class="select-input" @change="onTileChange">
+            <select v-model.number="config.tileWidth" class="select-input short-select" @change="onTileChange">
               <option :value="32">32 × 32</option>
               <option :value="48">48 × 48</option>
             </select>
@@ -83,13 +87,61 @@
               </option>
             </select>
           </div>
-          <div class="row">
-            <label>移动速度</label>
-            <div class="inline-inputs">
-              <input v-model.number="config.moveSpeed" class="num-input" type="number" min="0.5" max="20" step="0.5" @change="clampAll" />
-              <span class="hint">格 / 秒</span>
+
+          <div class="section-title">移动</div>
+          <div class="dual-row">
+            <div class="field">
+              <label>玩家步幅</label>
+              <select v-model.number="config.playerStep" class="select-input short-select">
+                <option :value="1">一格</option>
+                <option :value="0.5">半格</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>事件步幅</label>
+              <select v-model.number="config.eventStep" class="select-input short-select">
+                <option :value="1">一格</option>
+                <option :value="0.5">半格</option>
+              </select>
             </div>
           </div>
+          <div class="dual-row">
+            <div class="field">
+              <label>玩家默认速度</label>
+              <select v-model.number="config.playerSpeedLevel" class="select-input" :disabled="!speedOptions.length">
+                <option v-if="!speedOptions.length" :value="2">系统数据库缺少「移动速度」类</option>
+                <option v-for="option in speedOptions" :key="'player-speed-' + option.value" :value="option.value">
+                  {{ option.label }}
+                </option>
+              </select>
+            </div>
+            <div class="field">
+              <label>事件默认速度</label>
+              <select v-model.number="config.eventSpeedLevel" class="select-input" :disabled="!speedOptions.length">
+                <option v-if="!speedOptions.length" :value="2">系统数据库缺少「移动速度」类</option>
+                <option v-for="option in speedOptions" :key="'event-speed-' + option.value" :value="option.value">
+                  {{ option.label }}
+                </option>
+              </select>
+            </div>
+          </div>
+          <div class="hint-block">
+            速度档位定义在系统数据库的「移动速度」类里（六个数据项），事件编辑器之后按这六档选；这里只设默认档位。
+            <template v-if="!speedOptions.length">当前项目没有这个类，先在系统数据库里新建。</template>
+          </div>
+
+          <div class="section-title">字体</div>
+          <div class="font-row">
+            <div class="field">
+              <label>主字体</label>
+              <input v-model="config.fontFamilies[0]" class="text-input font-input" maxlength="40" spellcheck="false" />
+            </div>
+            <div v-for="index in 3" :key="'font-' + index" class="field">
+              <label>备用 {{ index }}</label>
+              <input v-model="config.fontFamilies[index]" class="text-input font-input" maxlength="40" spellcheck="false" />
+            </div>
+          </div>
+          <div class="hint-block">按顺序回退：主字体优先，找不到时依次用备用 1–3。</div>
 
           <div class="section-title">画面预览</div>
           <div class="preview-stage">
@@ -109,6 +161,16 @@
 </template>
 
 <script>
+const RESOLUTIONS = [
+  { width: 640, height: 480, label: '640 × 480（4:3）' },
+  { width: 768, height: 576, label: '768 × 576（4:3）' },
+  { width: 800, height: 600, label: '800 × 600（4:3）' },
+  { width: 1024, height: 768, label: '1024 × 768（4:3）' },
+  { width: 1280, height: 720, label: '1280 × 720（16:9）' },
+  { width: 1280, height: 960, label: '1280 × 960（4:3）' },
+  { width: 1920, height: 1080, label: '1920 × 1080（16:9）' },
+]
+
 export default {
   name: 'Settings',
   data() {
@@ -125,6 +187,9 @@ export default {
     gameDB() {
       return this.$store.getters.gameDB || []
     },
+    systemDB() {
+      return this.$store.getters.systemDB || []
+    },
     playerItems() {
       if (!this.config) return []
       const dataClass = this.gameDB[this.config.playerClass]
@@ -140,6 +205,44 @@ export default {
       const x = Math.min(Math.max(0, this.config.startX || 0), Math.max(0, scene.width - 1))
       const y = Math.min(Math.max(0, this.config.startY || 0), Math.max(0, scene.height - 1))
       return `有效范围 0..${Math.max(0, scene.width - 1)}, 0..${Math.max(0, scene.height - 1)}（当前 ${x}, ${y}）`
+    },
+    resolutionKey() {
+      if (!this.config) return ''
+      return `${this.config.width}x${this.config.height}`
+    },
+    resolutionOptions() {
+      const options = RESOLUTIONS.map(option => ({
+        key: `${option.width}x${option.height}`,
+        label: option.label,
+        width: option.width,
+        height: option.height,
+      }))
+      if (this.config && !options.some(option => option.key === this.resolutionKey)) {
+        options.push({
+          key: this.resolutionKey,
+          label: `当前 ${this.config.width} × ${this.config.height}`,
+          width: this.config.width,
+          height: this.config.height,
+        })
+      }
+      return options
+    },
+    speedClass() {
+      return this.systemDB.find(dataClass => (dataClass.label || '').trim() === '移动速度') || null
+    },
+    speedOptions() {
+      const dataClass = this.speedClass
+      if (!dataClass || !Array.isArray(dataClass.itemList)) return []
+      const attrs = Array.isArray(dataClass.attr) ? dataClass.attr : []
+      const speedAttr = attrs.find(attr => attr.type === 1) || attrs[0]
+      return dataClass.itemList.map((item, index) => {
+        const value = item && item.value && speedAttr ? item.value[speedAttr.id] : undefined
+        const speed = value === undefined || value === null || value === '' ? '—' : value
+        return {
+          value: index,
+          label: `${item.label || '档位 ' + (index + 1)} · ${speed} 格/秒`,
+        }
+      })
     },
     previewScale() {
       if (!this.config) return 1
@@ -180,6 +283,8 @@ export default {
   methods: {
     loadData() {
       this.config = JSON.parse(JSON.stringify(this.$store.getters.systemConfig))
+      if (!Array.isArray(this.config.fontFamilies)) this.config.fontFamilies = ['', '', '', '']
+      while (this.config.fontFamilies.length < 4) this.config.fontFamilies.push('')
     },
     onConfigChange() {
       this.dataChanged = true
@@ -204,19 +309,30 @@ export default {
         const parsed = Number(value)
         return Number.isFinite(parsed) ? parsed : fallback
       }
-      this.config.width = Math.min(3840, Math.max(320, Math.round(number(this.config.width, 768))))
-      this.config.height = Math.min(2160, Math.max(240, Math.round(number(this.config.height, 576))))
-      this.config.maxFPS = Math.min(240, Math.max(1, Math.round(number(this.config.maxFPS, 60))))
-      this.config.minFPS = Math.min(240, Math.max(1, Math.round(number(this.config.minFPS, 12))))
-      if (this.config.minFPS > this.config.maxFPS) this.config.minFPS = this.config.maxFPS
+      this.config.fps = number(this.config.fps, 60) === 30 ? 30 : 60
       this.config.tileWidth = this.config.tileWidth === 32 ? 32 : 48
       this.config.tileHeight = this.config.tileWidth
+      this.config.playerStep = number(this.config.playerStep, 1) === 0.5 ? 0.5 : 1
+      this.config.eventStep = number(this.config.eventStep, 1) === 0.5 ? 0.5 : 1
+      const clampLevel = value => Math.min(5, Math.max(0, Math.round(number(value, 2))))
+      this.config.playerSpeedLevel = clampLevel(this.config.playerSpeedLevel)
+      this.config.eventSpeedLevel = clampLevel(this.config.eventSpeedLevel)
+      this.config.gameVersion = String(this.config.gameVersion || '').trim()
+      if (!Array.isArray(this.config.fontFamilies)) this.config.fontFamilies = []
+      while (this.config.fontFamilies.length < 4) this.config.fontFamilies.push('')
+      this.config.fontFamilies = this.config.fontFamilies.slice(0, 4).map(value => String(value || '').trim())
       const scene = this.startScene
       const maxX = scene ? Math.max(0, scene.width - 1) : 0
       const maxY = scene ? Math.max(0, scene.height - 1) : 0
       this.config.startX = Math.min(maxX, Math.max(0, Math.round(number(this.config.startX, 0))))
       this.config.startY = Math.min(maxY, Math.max(0, Math.round(number(this.config.startY, 0))))
-      this.config.moveSpeed = Math.min(20, Math.max(0.5, Math.round(number(this.config.moveSpeed, 4) * 2) / 2))
+    },
+    onResolutionChange(event) {
+      if (!this.config) return
+      const [width, height] = String(event.target.value).split('x').map(Number)
+      if (!Number.isFinite(width) || !Number.isFinite(height)) return
+      this.config.width = width
+      this.config.height = height
     },
     onTileChange() {
       if (!this.config) return
@@ -316,6 +432,27 @@ export default {
   text-align: right;
 }
 
+.dual-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 16px;
+  margin-bottom: 8px;
+}
+
+.field {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+
+.field label {
+  position: static;
+  color: var(--text-muted);
+  font-size: 13px;
+  text-align: right;
+}
+
 .text-input,
 .num-input,
 .select-input {
@@ -332,12 +469,21 @@ export default {
   width: 320px;
 }
 
+.version-input {
+  width: 140px;
+}
+
 .num-input {
   width: 96px;
 }
 
 .select-input {
   min-width: 260px;
+}
+
+.short-select {
+  min-width: 0;
+  width: 180px;
 }
 
 .inline-inputs {
@@ -353,6 +499,25 @@ export default {
 .hint {
   color: var(--text-dim);
   font-size: 12px;
+}
+
+.font-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.font-row .field {
+  grid-template-columns: 1fr;
+  gap: 4px;
+}
+
+.font-row .field label {
+  text-align: left;
+}
+
+.font-input {
+  width: 100%;
 }
 
 .preview-stage {
