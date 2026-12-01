@@ -144,6 +144,8 @@ async function run() {
     result.attrLabels.includes('行走图区块') &&
     result.attrLabels.includes('方向数') &&
     result.item0[8] === 4 &&
+    result.attrLabels.includes('是否偏移') &&
+    result.item0[9] === 1 &&
     result.formatAttr.quoteDB === 'systemDB' &&
     result.formatAttr.quoteClass === 21 &&
     result.item0[5] === 'Graphic\\Characters\\rmmv_character\\Actor1.png' &&

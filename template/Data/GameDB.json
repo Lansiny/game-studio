@@ -114,6 +114,18 @@
         "options": [
           ""
         ]
+      },
+      {
+        "id": 9,
+        "label": "是否偏移",
+        "note": "开启后绘制时向上偏移 6px（让角色看起来站在地上）；关闭则按格子底边对齐。",
+        "type": 3,
+        "defaultValue": 0,
+        "constraintDir": "",
+        "quoteClass": 0,
+        "options": [
+          ""
+        ]
       }
     ],
     "itemList": [
@@ -130,7 +142,8 @@
           "5": "Graphic\\Characters\\rmmv_character\\Actor1.png",
           "6": 0,
           "7": 0,
-          "8": 4
+          "8": 4,
+          "9": 1
         }
       },
       {
@@ -146,7 +159,8 @@
           "5": "Graphic\\Characters\\rmmv_character\\Actor1.png",
           "6": 0,
           "7": 1,
-          "8": 4
+          "8": 4,
+          "9": 1
         }
       },
       {
@@ -162,7 +176,8 @@
           "5": "Graphic\\Characters\\rmmv_character\\Actor1.png",
           "6": 0,
           "7": 2,
-          "8": 4
+          "8": 4,
+          "9": 1
         }
       }
     ]

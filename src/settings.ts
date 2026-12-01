@@ -17,6 +17,8 @@ export default {
   MaxTilesetQuantity: 1000,
   // 网格地图最大尺寸,这里以格子数计量
   MaxTileMapSize: 200,
+  // 角色开启「是否偏移」时，绘制向上偏移的像素
+  characterOffsetY: 6,
   // 数据类空模板
   // namingMode 数据项命名方式: 0手动, 1参照,
   // copyClass 如果namingMode值为1,那么这里选择参考的数据类型
