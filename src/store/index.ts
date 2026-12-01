@@ -1,6 +1,6 @@
 import { createStore } from 'vuex'
 import type { ActionContext } from 'vuex'
-import type { DataClass, Scene, SystemConfig, Tileset } from '@/types'
+import type { CommonEvent, DataClass, Scene, SystemConfig, Tileset } from '@/types'
 import settings from '@/settings'
 import { normalizeSystemConfig, readProject } from '@/project/reader'
 import type { ProjectPayload } from '@/project/reader'
@@ -69,7 +69,7 @@ export default createStore<RootState>({
     gameDB: (state: RootState): DataClass[] => clone(state.data.gameDB),
     storeDB: (state: RootState): DataClass[] => clone(state.data.storeDB),
     systemDB: (state: RootState): DataClass[] => clone(state.data.systemDB),
-    commonEvent: (state: RootState): unknown[] => clone(state.data.commonEvent),
+    commonEvent: (state: RootState): CommonEvent[] => clone(state.data.commonEvent),
     tileset: (state: RootState): Tileset[] => clone(state.data.tileset),
     systemConfig: (state: RootState): SystemConfig => clone(state.data.systemConfig),
     isDirty: (state: RootState): boolean => state.dirty,
@@ -91,7 +91,7 @@ export default createStore<RootState>({
       state.data.systemDB = clone(systemDB)
       state.dirty = true
     },
-    writeCommonEvent: (state: RootState, commonEvent: unknown[] = []) => {
+    writeCommonEvent: (state: RootState, commonEvent: CommonEvent[] = []) => {
       state.data.commonEvent = clone(commonEvent)
       state.dirty = true
     },

@@ -2,6 +2,9 @@
   <div class="runtime" :style="{ width: viewW + 'px', height: viewH + 'px' }">
     <canvas ref="canvas" class="screen" :width="viewW" :height="viewH"></canvas>
     <div v-if="error" class="error">{{ error }}</div>
+    <div v-else-if="scriptErrorView" class="error">
+      脚本公共事件执行失败：{{ scriptErrorView.name }}<br />{{ scriptErrorView.message }}
+    </div>
     <div v-else-if="hud.visible" class="hud">
       <span class="scene">{{ hud.scene }}</span>
       <span>{{ hud.x }}, {{ hud.y }}</span>
@@ -9,7 +12,13 @@
       <span>{{ hud.speed }} 格/秒</span>
       <span>{{ hud.fps }} FPS</span>
     </div>
-    <div v-if="!error" class="hint">Esc 退出 · F3 调试</div>
+    <div v-if="messageView" class="message">
+      <div v-if="messageView.speaker" class="speaker">{{ messageView.speaker }}</div>
+      <div v-for="(line, index) in messageView.lines" :key="'line-' + index" class="line">{{ line }}</div>
+      <div class="message-next">确认 ▼</div>
+    </div>
+    <div class="fade" :class="{ 'fade-on': fade }"></div>
+    <div v-if="!error && !messageView" class="hint">Esc 退出 · F3 调试 · Z/回车 确认</div>
   </div>
 </template>
 
@@ -46,6 +55,10 @@ export default {
       frames: 0,
       fpsTime: 0,
       hud: { visible: true, scene: '', x: 0, y: 0, dir: '', speed: 0, fps: 0 },
+      fade: false,
+      transferring: false,
+      messageView: null,
+      scriptErrorView: null,
     }
   },
   async mounted() {
@@ -74,8 +87,9 @@ export default {
         await this.$nextTick()
         this.ctx = this.$refs.canvas.getContext('2d')
         this.game.ready = true
+        this.game.snapCamera(this.viewW, this.viewH)
         window.__game = this.game
-        window.__runtime = { game: this.game, renderer: this.renderer }
+        window.__runtime = { game: this.game, renderer: this.renderer, vm: this }
         window.__runtimeReady = true
         this.lastTime = performance.now()
         this.fpsTime = this.lastTime
@@ -89,6 +103,9 @@ export default {
       this.lastTime = time
       if (this.game && this.renderer && this.ctx) {
         this.game.update(dt)
+        if (this.game.pendingTransfer) void this.handleTransfer()
+        this.game.updateCamera(dt, this.viewW, this.viewH)
+        this.syncView()
         this.renderer.render(this.ctx, this.game)
         this.frames += 1
         if (time - this.fpsTime >= 500) {
@@ -99,6 +116,31 @@ export default {
         }
       }
       this.raf = requestAnimationFrame(this.tick)
+    },
+    wait(ms) {
+      return new Promise((resolve) => setTimeout(resolve, ms))
+    },
+    async handleTransfer() {
+      if (!this.game || !this.game.pendingTransfer || this.transferring) return
+      this.transferring = true
+      this.fade = true
+      await this.wait(240)
+      this.game.applyTransfer()
+      await this.renderer.preload(this.game)
+      this.renderer.buildWorld(this.game)
+      this.game.snapCamera(this.viewW, this.viewH)
+      this.game.sceneChanged = false
+      this.game.finishTransfer()
+      this.fade = false
+      this.transferring = false
+      this.syncHud()
+    },
+    syncView() {
+      const game = this.game
+      if (!game) return
+      const message = game.message
+      this.messageView = message ? { speaker: message.speaker, lines: message.lines.slice() } : null
+      this.scriptErrorView = game.scriptError ? { ...game.scriptError } : null
     },
     syncHud() {
       const game = this.game
@@ -116,6 +158,15 @@ export default {
       }
       if (event.key === 'F3') {
         this.hud.visible = !this.hud.visible
+        event.preventDefault()
+        return
+      }
+      if (event.key === 'Enter' || event.key === ' ' || event.key === 'z' || event.key === 'Z') {
+        if (this.game && this.game.message) {
+          this.game.confirmMessage()
+        } else if (this.game) {
+          this.game.confirmQueued = true
+        }
         event.preventDefault()
         return
       }
@@ -173,6 +224,51 @@ export default {
   color: rgba(230, 232, 236, 0.45);
   font: 12px/1.6 'Segoe UI', 'Microsoft YaHei UI', sans-serif;
   pointer-events: none;
+}
+
+.message {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+  padding: 12px 16px 24px;
+  border-radius: 8px;
+  background: rgba(12, 14, 19, 0.92);
+  border: 1px solid #2a2f3a;
+  color: #e6e8ec;
+  font: 15px/1.7 'Segoe UI', 'Microsoft YaHei UI', sans-serif;
+  pointer-events: none;
+}
+
+.message .speaker {
+  margin-bottom: 4px;
+  color: #4f8cff;
+  font-weight: 600;
+}
+
+.message .line {
+  white-space: pre-wrap;
+}
+
+.message-next {
+  position: absolute;
+  right: 14px;
+  bottom: 4px;
+  color: rgba(230, 232, 236, 0.5);
+  font-size: 12px;
+}
+
+.fade {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.fade-on {
+  opacity: 1;
 }
 
 .error {

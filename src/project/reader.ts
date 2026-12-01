@@ -1,5 +1,5 @@
 // 项目目录的读取与 SystemConfig 归一化。编辑器和游戏运行时共用这一份，避免两边解析逐渐分叉。
-import type { DataClass, Scene, SystemConfig, Tileset } from '@/types'
+import type { Command, CommonEvent, DataClass, Event, EventPage, Scene, SystemConfig, Tileset } from '@/types'
 import settings from '@/settings'
 
 const fs: typeof import('fs') = window.require('fs')
@@ -24,7 +24,7 @@ export interface ProjectData {
   gameDB: DataClass[]
   storeDB: DataClass[]
   systemDB: DataClass[]
-  commonEvent: unknown[]
+  commonEvent: CommonEvent[]
   tileset: Tileset[]
   systemConfig: SystemConfig
 }
@@ -93,6 +93,69 @@ export function normalizeSystemConfig(raw: Partial<SystemConfig> | null | undefi
   return config as SystemConfig
 }
 
+export function normalizeCommand(raw: Partial<Command> | null | undefined): Command {
+  const source = raw || {}
+  const command: Command = {
+    key: typeof source.key === 'string' ? source.key : '',
+    indent: Math.max(0, Math.floor(Number(source.indent) || 0)),
+    value: source.value && typeof source.value === 'object' ? { ...source.value } : {},
+  }
+  if (source.extra && typeof source.extra === 'object') command.extra = { ...source.extra }
+  return command
+}
+
+export function normalizeEventPage(raw: Partial<EventPage> | null | undefined): EventPage {
+  const source = raw || {}
+  const graphic = source.graphic || ({} as EventPage['graphic'])
+  return {
+    conditions: Array.isArray(source.conditions)
+      ? source.conditions.map((item) => ({
+          ...item,
+          db: item.db === 'storeDB' || item.db === 'systemDB' ? item.db : 'gameDB',
+        }))
+      : [],
+    graphic: {
+      characterName: typeof graphic.characterName === 'string' ? graphic.characterName : '',
+      characterIndex: Math.max(0, Math.floor(Number(graphic.characterIndex) || 0)),
+      direction: Number(graphic.direction) || 2,
+      pattern: Math.max(0, Math.floor(Number(graphic.pattern) || 0)),
+      tileId: Math.max(0, Math.floor(Number(graphic.tileId) || 0)),
+    },
+    trigger: [0, 1, 2, 3, 4].includes(Number(source.trigger)) ? (Number(source.trigger) as EventPage['trigger']) : 0,
+    priority: [0, 1, 2].includes(Number(source.priority)) ? (Number(source.priority) as EventPage['priority']) : 1,
+    commonEventId: Math.max(0, Math.floor(Number(source.commonEventId) || 0)),
+  }
+}
+
+export function normalizeEvent(raw: Partial<Event> | null | undefined): Event {
+  const source = raw || {}
+  return {
+    id: Number(source.id) || 0,
+    name: typeof source.name === 'string' ? source.name : '',
+    x: Math.max(0, Math.floor(Number(source.x) || 0)),
+    y: Math.max(0, Math.floor(Number(source.y) || 0)),
+    pages: Array.isArray(source.pages) ? source.pages.map(normalizeEventPage) : [],
+  }
+}
+
+export function normalizeCommonEvent(raw: Partial<CommonEvent> | null | undefined): CommonEvent {
+  const source = raw || {}
+  const script = source.script || ({} as CommonEvent['script'])
+  return {
+    id: Number(source.id) || 0,
+    name: typeof source.name === 'string' ? source.name : '',
+    kind: Number(source.kind) === 1 ? 1 : 0,
+    trigger: [0, 1, 2].includes(Number(source.trigger)) ? (Number(source.trigger) as CommonEvent['trigger']) : 0,
+    switchId: Math.max(0, Math.floor(Number(source.switchId) || 0)),
+    commands: Array.isArray(source.commands) ? source.commands.map(normalizeCommand) : [],
+    script: {
+      params: Array.isArray(script.params) ? script.params : [],
+      returns: Array.isArray(script.returns) ? script.returns : [],
+      body: typeof script.body === 'string' ? script.body : '',
+    },
+  }
+}
+
 /** 按固定结构读取一个项目目录 */
 export function readProject(prefixPath: string): ProjectPayload {
   const files = scanDir(prefixPath) as ProjectFiles
@@ -103,7 +166,9 @@ export function readProject(prefixPath: string): ProjectPayload {
     if (!match) {
       continue
     }
-    scene[Number(match[1])] = JSON.parse(fs.readFileSync(files.Scene[name] as string, 'utf-8')) as Scene
+    const parsed = JSON.parse(fs.readFileSync(files.Scene[name] as string, 'utf-8')) as Scene
+    parsed.event = Array.isArray(parsed.event) ? parsed.event.map(normalizeEvent) : []
+    scene[Number(match[1])] = parsed
   }
   return {
     prefixPath,
@@ -122,7 +187,7 @@ export function readProject(prefixPath: string): ProjectPayload {
       gameDB: readJSON('GameDB.json') as DataClass[],
       storeDB: readJSON('StoreDB.json') as DataClass[],
       systemDB: readJSON('SystemDB.json') as DataClass[],
-      commonEvent: readJSON('CommonEvent.json') as unknown[],
+      commonEvent: (readJSON('CommonEvent.json') as Partial<CommonEvent>[]).map(normalizeCommonEvent),
       tileset: readJSON('Tileset.json') as Tileset[],
       systemConfig: normalizeSystemConfig(readJSON('SystemConfig.json') as Partial<SystemConfig>),
     },

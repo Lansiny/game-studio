@@ -90,9 +90,64 @@ function prepareProject() {
       { mapImgPath: null, tileList: zeros() },
       { mapImgPath: null, tileList: zeros() },
     ],
-    event: [],
+    event: [
+      {
+        id: 1,
+        name: '测试事件',
+        x: 4,
+        y: 2,
+        pages: [
+          {
+            conditions: [],
+            graphic: { characterName: '', characterIndex: 0, direction: 2, pattern: 0, tileId: 0 },
+            trigger: 0,
+            priority: 1,
+            commonEventId: 1,
+          },
+        ],
+      },
+    ],
   }
   fs.writeFileSync(path.join(tmp, 'Scene', 'Map_0000.json'), JSON.stringify(scene))
+
+  const commonEvents = [
+    {
+      id: 1,
+      name: '欢迎',
+      kind: 0,
+      trigger: 0,
+      switchId: 0,
+      commands: [
+        { key: 'text', indent: 0, value: { 1: '旅行者', 2: '欢迎来到测试。', 3: 0, 4: 0 } },
+        { key: 'switch', indent: 0, value: { 1: 0, 2: 1 } },
+        { key: 'wait', indent: 0, value: { 1: 30 } },
+      ],
+      script: { params: [], returns: [], body: '' },
+    },
+    {
+      id: 2,
+      name: '传送',
+      kind: 0,
+      trigger: 0,
+      switchId: 0,
+      commands: [{ key: 'transfer', indent: 0, value: { 1: 0, 2: 8, 3: 1, 4: 0, 5: 2 } }],
+      script: { params: [], returns: [], body: '' },
+    },
+    {
+      id: 3,
+      name: '加一',
+      kind: 1,
+      trigger: 0,
+      switchId: 0,
+      commands: [],
+      script: {
+        params: [{ name: 'n', type: 0, default: 0 }],
+        returns: [{ name: '结果', type: 0, default: 0 }],
+        body: 'return args[0] + 1',
+      },
+    },
+  ]
+  fs.writeFileSync(path.join(tmp, 'Data', 'CommonEvent.json'), JSON.stringify(commonEvents))
 
   const config = {
     gameTitle: '运行时冒烟',
@@ -198,6 +253,38 @@ async function run() {
   result.left = await read('({ x: window.__runtime.game.player.x, y: window.__runtime.game.player.y })')
   log('left', JSON.stringify(result.left))
 
+  // 事件：行动键触发公共事件（文字 → 开关 → 等待）
+  result.debug = await read(
+    '({ commonEvents: window.__runtime.game.payload.data.commonEvent.length, events: window.__runtime.game.events.length, ce1: !!window.__runtime.game.commonEvent(1), ce3: window.__runtime.game.commonEvent(3) ? window.__runtime.game.commonEvent(3).script.body : "none", x: window.__runtime.game.player.x, y: window.__runtime.game.player.y })'
+  )
+  log('debug', JSON.stringify(result.debug))
+  await win.webContents.executeJavaScript(
+    '(() => { const g = window.__runtime.game; g.player.moving = false; g.player.progress = 0; g.player.x = 3; g.player.y = 2; g.player.dir = 2; g.confirmQueued = true; })()'
+  )
+  await sleep(300)
+  result.event = await read(
+    "({ message: window.__runtime.game.message ? window.__runtime.game.message.lines.join('|') : '', running: !!window.__runtime.game.interpreter })"
+  )
+  log('event', JSON.stringify(result.event))
+
+  await win.webContents.executeJavaScript('window.__runtime.game.confirmMessage()')
+  await sleep(900)
+  result.eventAfter = await read('({ running: !!window.__runtime.game.interpreter, switch: window.__runtime.game.getSwitch(0) })')
+  log('eventAfter', JSON.stringify(result.eventAfter))
+
+  // 脚本公共事件：带参数与返回值
+  result.script = await win.webContents.executeJavaScript(
+    '(async () => { const g = window.__runtime.game; const ce = g.commonEvent(3); return await g.runScriptCommonEvent(ce, [41], 0); })()'
+  )
+  result.scriptError = await read('window.__runtime.game.scriptError ? window.__runtime.game.scriptError.message : "none"')
+  log('script', result.script, 'scriptError', result.scriptError)
+
+  // 场所移动命令
+  await win.webContents.executeJavaScript('window.__runtime.game.startCommonEvent(2)')
+  await sleep(900)
+  result.transfer = await read('({ scene: window.__runtime.game.sceneIndex, x: window.__runtime.game.player.x, y: window.__runtime.game.player.y })')
+  log('transfer', JSON.stringify(result.transfer))
+
   result.hud = await win.webContents.executeJavaScript(
     "document.querySelector('.hud') ? document.querySelector('.hud').textContent.replace(/\\s+/g, ' ').trim() : 'none'"
   )
@@ -233,6 +320,14 @@ async function run() {
     result.up.y === 0 &&
     result.left.x === 3 &&
     result.left.y === 0 &&
+    result.event.message === '欢迎来到测试。' &&
+    result.event.running === true &&
+    result.eventAfter.running === false &&
+    result.eventAfter.switch === true &&
+    result.script === 42 &&
+    result.transfer.scene === 0 &&
+    result.transfer.x === 8 &&
+    result.transfer.y === 1 &&
     result.hud.includes('测试地图')
   console.log(ok ? 'RUNTIME_SMOKE_OK' : 'RUNTIME_SMOKE_FAIL')
   app.quit()

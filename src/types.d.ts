@@ -1,7 +1,7 @@
 // 数据模型类型。只给编辑器（Volar / TS）做补全与检查，不参与构建。
 
-/** 属性类型：0 禁用 / 1 数值 / 2 字符串 / 3 开关 / 4 资源路径 / 5 数据项选择 / 6 自定义选项 / 7 场景选择 */
-export type AttrType = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7
+/** 属性类型：0 禁用 / 1 数值 / 2 字符串 / 3 开关 / 4 资源路径 / 5 数据项选择 / 6 自定义选项 / 7 场景选择 / 8 公共事件 */
+export type AttrType = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8
 
 /** 属性取值：字符串、数值、开关（0/1）或引用下标 */
 export type AttrValue = string | number | boolean | null
@@ -40,6 +40,10 @@ export interface DataClass {
   copyClass: number
   attr: Attr[]
   itemList: DataItem[]
+  /** 事件系统用：普通数据类省略；command 事件命令定义 / switch 开关定义 / variable 变量定义 */
+  kind?: 'data' | 'command' | 'switch' | 'variable'
+  /** 仅 command：稳定标识，解释器按它找处理器，改类顺序不影响引用 */
+  key?: string
 }
 
 export interface SceneLayer {
@@ -57,7 +61,90 @@ export interface Scene {
   isTileMap: boolean | number
   tilesetId: number
   layer: SceneLayer[]
-  event: { id: number }[]
+  event: Event[]
+}
+
+/** 页面条件：source 0 开关 / 1 变量 / 2 数据项属性 */
+export interface EventCondition {
+  source: 0 | 1 | 2
+  /** source 0：系统数据库「开关」类的数据项 id */
+  switchId: number
+  /** source 1：系统数据库「变量」类的数据项 id */
+  variableId: number
+  /** source 2：数据所在数据库 / 数据类 id / 数据项 id / 属性 id */
+  db: 'gameDB' | 'storeDB' | 'systemDB'
+  classId: number
+  itemId: number
+  attrId: number
+  /** 0 等于 / 1 大于等于 / 2 小于等于 / 3 大于 / 4 小于 / 5 不等于 */
+  operator: 0 | 1 | 2 | 3 | 4 | 5
+  value: AttrValue
+}
+
+export interface EventGraphic {
+  /** Assets 下相对路径 */
+  characterName: string
+  /** 0..7，图集里的 4×2 个角色 */
+  characterIndex: number
+  /** 2 下 / 4 左 / 6 右 / 8 上 */
+  direction: number
+  /** 0..2 */
+  pattern: number
+  /** 二期：图块图形，0 表示用角色图 */
+  tileId: number
+}
+
+export interface EventPage {
+  conditions: EventCondition[]
+  graphic: EventGraphic
+  /** 0 决定键 / 1 玩家接触 / 2 事件接触 / 3 自动执行 / 4 并行处理 */
+  trigger: 0 | 1 | 2 | 3 | 4
+  /** 0 在玩家下方 / 1 同层 / 2 在玩家上方 */
+  priority: 0 | 1 | 2
+  /** 执行内容：公共事件编号，0 表示空页 */
+  commonEventId: number
+}
+
+export interface Event {
+  id: number
+  name: string
+  x: number
+  y: number
+  pages: EventPage[]
+}
+
+/** 事件命令实例：key 对应系统数据库「事件命令」类的 key，value 按该命令的属性 id 存 */
+export interface Command {
+  key: string
+  /** 分支层级，编辑器维护 */
+  indent: number
+  value: Record<number, AttrValue>
+  /** 动态参数：公共事件实参、条件分支的条件列表 */
+  extra?: Record<string, unknown>
+}
+
+export interface ScriptParam {
+  name: string
+  /** 0 数字 / 1 字符串 / 2 布尔 / 3 任意 */
+  type: 0 | 1 | 2 | 3
+  default: AttrValue
+}
+
+export interface CommonEvent {
+  id: number
+  name: string
+  /** 0 命令列表 / 1 脚本 */
+  kind: 0 | 1
+  /** 0 无 / 1 自动执行 / 2 并行处理 */
+  trigger: 0 | 1 | 2
+  /** 自动/并行时用来启停，指向「开关」类数据项，0 表示不用 */
+  switchId: number
+  commands: Command[]
+  script: {
+    params: ScriptParam[]
+    returns: ScriptParam[]
+    body: string
+  }
 }
 
 export interface SystemConfig {

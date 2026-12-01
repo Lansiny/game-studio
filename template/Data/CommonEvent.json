@@ -1,1 +1,1 @@
-[]
+[{"id":1,"name":"向导","kind":0,"trigger":0,"switchId":0,"commands":[{"key":"text","indent":0,"value":{"1":"旅行者","2":"欢迎来到 Game Studio。\n按 Z 或回车继续。","3":0,"4":0}},{"key":"wait","indent":0,"value":{"1":30}}],"script":{"params":[],"returns":[],"body":""}}]

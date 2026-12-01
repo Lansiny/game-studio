@@ -105,7 +105,23 @@
   "layer": [             // 自下而上叠放
     { "mapImgPath": null, "tileList": [0, 0, 0, 0, 0, 0, 0, 0, 0] }
   ],
-  "event": [{ "id": 0 }] // 格子事件，元素目前只有 id
+  "event": [             // 地图事件，见 docs/event-system.md
+    {
+      "id": 1,
+      "name": "向导",
+      "x": 11,
+      "y": 7,
+      "pages": [
+        {
+          "conditions": [],          // 条件列表，空 = 无条件
+          "graphic": { "characterName": "Graphic\\Characters\\rmmv_character\\Actor1.png", "characterIndex": 0, "direction": 2, "pattern": 0, "tileId": 0 },
+          "trigger": 1,              // 0 决定键 / 1 玩家接触 / 2 事件接触 / 3 自动执行 / 4 并行处理
+          "priority": 1,             // 0 在玩家下方 / 1 同层 / 2 在玩家上方
+          "commonEventId": 1         // 执行内容：公共事件编号，0 表示空页
+        }
+      ]
+    }
+  ]
 }
 ```
 
@@ -114,6 +130,30 @@
 - 场景格子尺寸暂固定 48×48，之后跟随「游戏基本设置」的图块尺寸；场景本身不存格尺寸，与元件集的块尺寸是两回事（目前恰好都是 48）。
 - `mapImgPath` 是 `Assets` 下相对路径；`isTileMap === 0` 时按层各用一张整图。
 - 场景层数没有字段约束：项目模板 `Map_0000.json` 与 `settings.sceneTemplate` 都是 **5 层**（层数由数据决定，编辑器不校验）。
+- 事件页不存命令，只存 `commonEventId`；命令放在 `Data/CommonEvent.json` 里（Wolf 式）。
+
+## 公共事件（CommonEvent）
+
+`Data/CommonEvent.json` 是 `CommonEvent[]`：
+
+```jsonc
+{
+  "id": 1,
+  "name": "向导",
+  "kind": 0,            // 0 命令列表 / 1 脚本
+  "trigger": 0,         // 0 无 / 1 自动执行 / 2 并行处理
+  "switchId": 0,        // 自动/并行时用哪个开关启停
+  "commands": [         // kind 0
+    { "key": "text", "indent": 0, "value": { "1": "旅行者", "2": "欢迎来到 Game Studio。", "3": 0, "4": 0 } },
+    { "key": "wait", "indent": 0, "value": { "1": 30 } }
+  ],
+  "script": { "params": [], "returns": [], "body": "" } // kind 1
+}
+```
+
+- 命令实例是 `{ key, indent, value, extra? }`：`key` 对应系统数据库里命令类的 `key`，`value` 按该类的属性 id 存参数。
+- 条件分支由 `if` / `else` / `endIf` 三条命令和 `indent` 组成；`extra.conditions` 存条件列表。
+- 脚本公共事件的 `script.params` / `returns` 是 `{ name, type, default }` 列表，`body` 是函数体；详见 `docs/event-system.md`。
 
 ## Tileset（地图元件集）
 
@@ -181,7 +221,7 @@
 
 - **GameDB**：`0 角色`（全名/昵称/初始等级/最高等级/职业→引用类 1/行走图(type4, `Graphic\Characters`)/行走图格式(type5→系统数据库类 21)/行走图区块(type1)）、`1 职业`（描述）；角色 3 条、职业 3 条。
 - **StoreDB**：`0 (VN)数值`、`1 (VS)字符串`、`2 (VB)开关` —— 三种全局变量的占位类。
-- **SystemDB**：22 个类（下标 0–21），其中 12 个是空占位（只有一行空属性）。有内容的：
+- **SystemDB**：32 个类（下标 0–31），其中 11 个是空占位（只有一行空属性）。有内容的：
 
 | id  | 类名         | 属性要点                                                                 |
 | --- | ------------ | ------------------------------------------------------------------------ |
@@ -196,6 +236,9 @@
 | 12  | 位置列表     | 地图ID(type7)、X(type1)、Y(type1)                                        |
 | 20  | 移动速度     | 速度(type1, 格/秒)；六个数据项 = 六个档位（默认 1/2/4/6/8/12）            |
 | 21  | 精灵图格式   | 帧宽/帧高/区块列数/区块行数/图案列数/图案行数(type1)、行走动画(type3)、方向数(type1)、是否偏移(type3)；六条预设见下 |
+| 22–29 | 事件命令   | 每个类一种命令：`kind: "command"`、`key` 稳定标识、属性即命令参数；见 `docs/event-system.md` |
+| 30  | 开关         | `kind: "switch"`，每个数据项是一个开关                                   |
+| 31  | 变量         | `kind: "variable"`，每个数据项是一个变量，属性「初始值」(type1)          |
 
 ### 角色行走图（精灵图格式）
 
@@ -231,5 +274,5 @@
 
 同一张 48×48 的图里可能混排两种素材：3 列 × 4 行是四方向行走（如 `Actor1.png`），3 列 × 1 行是原地帧动画（如 `!Flame.png` 里的火焰、`!Chest.png` 里的宝箱）。这类图需要建两条几何相同的格式（帧尺寸、区块、图案列数一致，只有「方向数 / 是否偏移 / 行走动画」不同），角色按自己用到的行为引用对应格式。
 
-- **Tileset.json**：一条「室外草地」（A2_outside，kind 2，32 组）；**CommonEvent.json**：空数组。
-- **Scene**：只有 `Map_0000.json` 一张 20×15、5 层的初始地图：第 0 层草地 + 十字沙路，第 1 层放池塘（第 32 组）和几丛灌木（第 24 组），其余层为空；出生点 (10, 7)。
+- **Tileset.json**：一条「室外草地」（A2_outside，kind 2，32 组）；**CommonEvent.json**：一个示例公共事件「向导」（文字 + 等待）。
+- **Scene**：只有 `Map_0000.json` 一张 20×15、5 层的初始地图：第 0 层草地 + 十字沙路，第 1 层放池塘（第 32 组）和几丛灌木（第 24 组），其余层为空；出生点 (10, 7)；(11, 7) 放了一个「向导」事件（玩家接触触发）。

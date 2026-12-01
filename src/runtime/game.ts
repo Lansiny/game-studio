@@ -1,7 +1,11 @@
-// 游戏运行时的核心状态：场景、玩家、移动与通行判断。渲染交给 renderer.ts。
-import type { DataClass, Scene, SystemConfig, Tileset } from '@/types'
+// 游戏运行时的核心状态：场景、玩家、事件、移动与通行判断。渲染交给 renderer.ts。
+import type { Command, CommonEvent, DataClass, EventCondition, Scene, SystemConfig, Tileset } from '@/types'
 import settings from '@/settings'
 import type { ProjectPayload } from '@/project/reader'
+import { Interpreter } from './interpreter'
+import { EventInstance } from './event'
+import { evaluateConditions, systemClass } from './conditions'
+import { runScriptCommonEvent } from './script'
 
 /** 0 下、1 左、2 右、3 上（图案行顺序） */
 export type Direction = 0 | 1 | 2 | 3
@@ -44,12 +48,32 @@ export interface PlayerState {
   speed: number
 }
 
+export interface MessageState {
+  lines: string[]
+  speaker: string
+}
+
+export interface ScriptError {
+  name: string
+  message: string
+}
+
+export interface TransferRequest {
+  sceneId: number
+  x: number
+  y: number
+  direction: number
+}
+
 const DIR_X = [0, -1, 1, 0]
 const DIR_Y = [1, 0, 0, -1]
 const DIR_NAME = ['下', '左', '右', '上']
 
 /** 图案列的循环顺序，和 RMMZ 一样是 0 → 1 → 2 → 1 */
 const PATTERN_STEPS = [0, 1, 2, 1]
+
+/** 事件图形朝向 2/4/6/8 → 图案行 0..3 */
+const EVENT_DIRECTION_ROW: Record<number, number> = { 2: 0, 4: 1, 6: 2, 8: 3 }
 
 function attrIdOf(dataClass: DataClass, label: string): number {
   const attr = dataClass.attr.find((item) => item.label === label)
@@ -69,13 +93,26 @@ export class Game {
   readonly payload: ProjectPayload
   readonly config: SystemConfig
   readonly cell: number
-  readonly sceneIndex: number
-  readonly scene: Scene | null
-  readonly tileset: Tileset | null
+  sceneIndex: number
+  scene: Scene | null
+  tileset: Tileset | null
   readonly sprite: PlayerSprite | null
   readonly input: GameInput = { up: false, down: false, left: false, right: false }
   readonly player: PlayerState
+  events: EventInstance[] = []
+  readonly switches: Record<number, boolean> = {}
+  readonly variables: Record<number, number> = {}
+  interpreter: Interpreter | null = null
+  message: MessageState | null = null
+  scriptError: ScriptError | null = null
+  pendingTransfer: TransferRequest | null = null
+  sceneChanged = false
+  confirmQueued = false
   ready = false
+
+  private messageResolve: (() => void) | null = null
+  private frameWaiters: { frames: number; resolve: () => void }[] = []
+  private transferResolve: (() => void) | null = null
 
   constructor(payload: ProjectPayload) {
     this.payload = payload
@@ -87,6 +124,7 @@ export class Game {
     this.scene = scenes[this.sceneIndex] || null
     this.tileset = this.scene ? payload.data.tileset[this.scene.tilesetId] || null : null
     this.sprite = this.resolveSprite()
+    this.initState()
 
     const width = this.scene ? Math.max(1, Number(this.scene.width) || 1) : 1
     const height = this.scene ? Math.max(1, Number(this.scene.height) || 1) : 1
@@ -107,10 +145,61 @@ export class Game {
       pattern: 1,
       speed,
     }
+    this.loadEvents()
+  }
+
+  private initState() {
+    const switchClass = systemClass(this.payload, 'switch')
+    for (const item of switchClass?.itemList || []) {
+      this.switches[item.id] = false
+    }
+    const variableClass = systemClass(this.payload, 'variable')
+    const initialAttr = variableClass ? attrIdOf(variableClass, '初始值') : -1
+    for (const item of variableClass?.itemList || []) {
+      const value = initialAttr >= 0 ? Number(item.value[initialAttr]) : 0
+      this.variables[item.id] = Number.isFinite(value) ? value : 0
+    }
+  }
+
+  private loadEvents() {
+    const raw = (this.scene?.event || []) as Scene['event']
+    this.events = raw.map((item) => new EventInstance(item))
   }
 
   get directionName(): string {
     return DIR_NAME[this.player.dir] || ''
+  }
+
+  conditionState() {
+    return { payload: this.payload, switches: this.switches, variables: this.variables }
+  }
+
+  commonEvent(id: number): CommonEvent | undefined {
+    return this.payload.data.commonEvent.find((item) => item.id === id)
+  }
+
+  commandDefinition(key: string): DataClass | null {
+    return this.payload.data.systemDB.find((item) => item.kind === 'command' && item.key === key) || null
+  }
+
+  getSwitch(id: number): boolean {
+    return Boolean(this.switches[id])
+  }
+
+  setSwitch(id: number, value: boolean) {
+    if (id >= 0) this.switches[id] = value
+  }
+
+  getVariable(id: number): number {
+    return Number(this.variables[id]) || 0
+  }
+
+  setVariable(id: number, value: number) {
+    if (id >= 0) this.variables[id] = Number(value) || 0
+  }
+
+  log(...args: unknown[]) {
+    console.log('[runtime]', ...args)
   }
 
   /** 玩家默认速度档位 → 系统数据库「移动速度」里对应数据项的「速度」值（格/秒） */
@@ -181,6 +270,28 @@ export class Game {
     return Number.isFinite(mask) ? mask : 0
   }
 
+  /** 指定格最上层的非空图块编号（0 表示没有） */
+  tileNumberAt(x: number, y: number): number {
+    let number = 0
+    for (const layer of this.scene?.layer || []) {
+      if (!layer || !layer.tileList) continue
+      const value = this.tileAt(layer, x, y)
+      if (value) number = value
+    }
+    return number
+  }
+
+  /** 指定格所有非空图块的通行度掩码并集 */
+  passabilityAt(x: number, y: number): number {
+    let mask = 0
+    for (const layer of this.scene?.layer || []) {
+      if (!layer || !layer.tileList) continue
+      const value = this.tileAt(layer, x, y)
+      if (value) mask |= this.maskOf(this.tileset, value)
+    }
+    return mask
+  }
+
   /** 移动方向 dir 时，目标格对应「进入」方向被挡的位；以及源格「离开」方向被挡的位 */
   private canPass(dir: Direction): boolean {
     if (!this.scene) return false
@@ -214,6 +325,8 @@ export class Game {
   }
 
   update(dt: number) {
+    this.tickWaiters(dt)
+    if (this.interpreter || this.pendingTransfer || this.message) return
     const player = this.player
     const step = Math.max(0, Math.min(0.1, dt))
 
@@ -225,11 +338,18 @@ export class Game {
         player.progress = 0
         player.moving = false
         player.pattern = 1
+        this.checkTouchTrigger()
       } else {
         player.pattern = PATTERN_STEPS[Math.min(PATTERN_STEPS.length - 1, Math.floor(player.progress * PATTERN_STEPS.length))]
       }
       return
     }
+
+    if (this.confirmQueued) {
+      this.confirmQueued = false
+      if (this.checkActionTrigger()) return
+    }
+    if (this.checkAutorun()) return
 
     const dir = this.pressedDirection()
     if (dir === null) {
@@ -250,6 +370,150 @@ export class Game {
     player.pattern = 0
   }
 
+  private tickWaiters(dt: number) {
+    if (!this.frameWaiters.length) return
+    const frames = Math.max(0, Math.min(0.1, dt)) * 60
+    const done: (() => void)[] = []
+    this.frameWaiters = this.frameWaiters.filter((waiter) => {
+      waiter.frames -= frames
+      if (waiter.frames <= 0) {
+        done.push(waiter.resolve)
+        return false
+      }
+      return true
+    })
+    for (const resolve of done) resolve()
+  }
+
+  private pageEventAt(x: number, y: number, trigger: number) {
+    for (const event of this.events) {
+      if (event.x !== x || event.y !== y) continue
+      const page = event.page(this)
+      if (page && page.trigger === trigger && page.commonEventId > 0) return page
+    }
+    return null
+  }
+
+  private checkActionTrigger(): boolean {
+    if (!this.scene) return false
+    const tx = this.player.x + DIR_X[this.player.dir]
+    const ty = this.player.y + DIR_Y[this.player.dir]
+    const page = this.pageEventAt(tx, ty, 0)
+    if (!page) return false
+    return this.startCommonEvent(page.commonEventId)
+  }
+
+  private checkTouchTrigger(): boolean {
+    const page = this.pageEventAt(this.player.x, this.player.y, 1)
+    if (!page) return false
+    return this.startCommonEvent(page.commonEventId)
+  }
+
+  private checkAutorun(): boolean {
+    for (const event of this.events) {
+      const page = event.page(this)
+      if (page && page.trigger === 3 && page.commonEventId > 0) {
+        return this.startCommonEvent(page.commonEventId)
+      }
+    }
+    return false
+  }
+
+  /** 启动公共事件；脚本类型直接异步执行 */
+  startCommonEvent(id: number): boolean {
+    const commonEvent = this.commonEvent(id)
+    if (!commonEvent) return false
+    if (commonEvent.kind === 1) {
+      void this.runScriptCommonEvent(commonEvent, [], 0)
+      return true
+    }
+    if (!commonEvent.commands.length) return true
+    this.interpreter = new Interpreter(this, commonEvent.commands)
+    this.interpreter.start()
+    return true
+  }
+
+  onInterpreterEnd(interpreter: Interpreter) {
+    if (this.interpreter === interpreter) this.interpreter = null
+  }
+
+  showText(lines: string[], speaker = ''): Promise<void> {
+    this.message = { lines: lines.length ? lines : [''], speaker }
+    return new Promise((resolve) => {
+      this.messageResolve = resolve
+    })
+  }
+
+  confirmMessage() {
+    if (!this.message) return
+    this.message = null
+    const resolve = this.messageResolve
+    this.messageResolve = null
+    if (resolve) resolve()
+  }
+
+  waitFrames(frames: number): Promise<void> {
+    if (frames <= 0) return Promise.resolve()
+    return new Promise((resolve) => {
+      this.frameWaiters.push({ frames, resolve })
+    })
+  }
+
+  transferTo(sceneId: number, x: number, y: number, direction = 0): Promise<void> {
+    this.pendingTransfer = { sceneId, x, y, direction }
+    return new Promise((resolve) => {
+      this.transferResolve = resolve
+    })
+  }
+
+  /** 由运行时在淡出后调用：切场景、放玩家、重建事件列表 */
+  applyTransfer() {
+    const request = this.pendingTransfer
+    if (!request) return
+    const scenes = this.payload.data.scene
+    if (!scenes.length) {
+      this.pendingTransfer = null
+      return
+    }
+    const index = Math.min(Math.max(0, request.sceneId), scenes.length - 1)
+    this.sceneIndex = index
+    this.scene = scenes[index] || null
+    this.tileset = this.scene ? this.payload.data.tileset[this.scene.tilesetId] || null : null
+    this.loadEvents()
+    const width = this.scene ? Math.max(1, Number(this.scene.width) || 1) : 1
+    const height = this.scene ? Math.max(1, Number(this.scene.height) || 1) : 1
+    this.player.x = Math.min(Math.max(0, request.x), width - 1)
+    this.player.y = Math.min(Math.max(0, request.y), height - 1)
+    this.player.moving = false
+    this.player.progress = 0
+    this.player.pattern = 1
+    if (request.direction) {
+      const row = EVENT_DIRECTION_ROW[request.direction]
+      if (row !== undefined) this.player.dir = row as Direction
+    }
+    this.sceneChanged = true
+    this.pendingTransfer = null
+  }
+
+  finishTransfer() {
+    const resolve = this.transferResolve
+    this.transferResolve = null
+    if (resolve) resolve()
+  }
+
+  async runScriptCommonEvent(commonEvent: CommonEvent, args: unknown[], storeVariableId: number) {
+    try {
+      return await runScriptCommonEvent(this, commonEvent, args, storeVariableId)
+    } catch (error) {
+      this.scriptError = {
+        name: commonEvent.name || '公共事件 ' + commonEvent.id,
+        message: error instanceof Error ? error.message : String(error),
+      }
+      this.log('脚本事件执行失败：' + commonEvent.name, error)
+      return undefined
+    }
+  }
+
   /** 玩家脚底中心的像素坐标 */
   pixel(): { x: number; y: number } {
     const player = this.player
@@ -258,8 +522,8 @@ export class Game {
     return { x: (x + 0.5) * this.cell, y: (y + 1) * this.cell }
   }
 
-  /** 相机左上角（地图小于视口时居中） */
-  camera(viewWidth: number, viewHeight: number): { x: number; y: number; mapWidth: number; mapHeight: number } {
+  /** 相机目标位置（左上角，地图小于视口时居中） */
+  private cameraTarget(viewWidth: number, viewHeight: number): { x: number; y: number; mapWidth: number; mapHeight: number } {
     const scene = this.scene
     const mapWidth = (scene ? Math.max(1, scene.width) : 1) * this.cell
     const mapHeight = (scene ? Math.max(1, scene.height) : 1) * this.cell
@@ -268,6 +532,42 @@ export class Game {
     let y = pixel.y - viewHeight / 2
     x = mapWidth <= viewWidth ? (mapWidth - viewWidth) / 2 : Math.min(Math.max(x, 0), mapWidth - viewWidth)
     y = mapHeight <= viewHeight ? (mapHeight - viewHeight) / 2 : Math.min(Math.max(y, 0), mapHeight - viewHeight)
-    return { x: Math.round(x), y: Math.round(y), mapWidth, mapHeight }
+    return { x, y, mapWidth, mapHeight }
+  }
+
+  private camX = 0
+  private camY = 0
+  private camReady = false
+
+  /** 直接对准目标，用于启动和切场景 */
+  snapCamera(viewWidth: number, viewHeight: number) {
+    const target = this.cameraTarget(viewWidth, viewHeight)
+    this.camX = target.x
+    this.camY = target.y
+    this.camReady = true
+  }
+
+  /** 相机平滑跟随：指数插值，接近目标时吸附，避免像素抖动 */
+  updateCamera(dt: number, viewWidth: number, viewHeight: number) {
+    if (!this.camReady) {
+      this.snapCamera(viewWidth, viewHeight)
+      return
+    }
+    const target = this.cameraTarget(viewWidth, viewHeight)
+    const k = 1 - Math.exp(-14 * Math.max(0, Math.min(0.1, dt)))
+    this.camX += (target.x - this.camX) * k
+    this.camY += (target.y - this.camY) * k
+    if (Math.abs(target.x - this.camX) < 0.25 && Math.abs(target.y - this.camY) < 0.25) {
+      this.camX = target.x
+      this.camY = target.y
+    }
+  }
+
+  /** 当前相机左上角（取整后用于绘制） */
+  camera(viewWidth: number, viewHeight: number): { x: number; y: number; mapWidth: number; mapHeight: number } {
+    if (!this.camReady) this.snapCamera(viewWidth, viewHeight)
+    const mapWidth = (this.scene ? Math.max(1, this.scene.width) : 1) * this.cell
+    const mapHeight = (this.scene ? Math.max(1, this.scene.height) : 1) * this.cell
+    return { x: Math.round(this.camX), y: Math.round(this.camY), mapWidth, mapHeight }
   }
 }

@@ -42,6 +42,10 @@ export class RuntimeRenderer {
       if (layer && layer.mapImgPath) urls.add(layer.mapImgPath)
     }
     if (game.sprite) urls.add(game.sprite.image)
+    for (const event of game.events) {
+      const page = event.page(game)
+      if (page && page.graphic.characterName) urls.add(page.graphic.characterName)
+    }
     await Promise.all([...urls].map((url) => this.load(url).catch(() => null)))
   }
 
@@ -142,7 +146,55 @@ export class RuntimeRenderer {
 
     const camera = game.camera(width, height)
     if (this.world) ctx.drawImage(this.world, -camera.x, -camera.y)
-    this.drawPlayer(ctx, game, camera)
+    this.drawActors(ctx, game, camera)
+  }
+
+  /** 事件与玩家按优先级和脚底 y 排序绘制 */
+  private drawActors(ctx: CanvasRenderingContext2D, game: Game, camera: { x: number; y: number }) {
+    const below: { y: number; draw: () => void }[] = []
+    const same: { y: number; draw: () => void }[] = []
+    const above: { y: number; draw: () => void }[] = []
+    for (const event of game.events) {
+      const page = event.page(game)
+      if (!page || !page.graphic.characterName) continue
+      const item = { y: event.y, draw: () => this.drawEventSprite(ctx, game, event.x, event.y, page, camera) }
+      if (page.priority === 0) below.push(item)
+      else if (page.priority === 2) above.push(item)
+      else same.push(item)
+    }
+    same.push({ y: game.player.y, draw: () => this.drawPlayer(ctx, game, camera) })
+    same.sort((a, b) => a.y - b.y)
+    for (const item of below) item.draw()
+    for (const item of same) item.draw()
+    for (const item of above) item.draw()
+  }
+
+  private drawEventSprite(
+    ctx: CanvasRenderingContext2D,
+    game: Game,
+    x: number,
+    y: number,
+    page: { graphic: { characterName: string; characterIndex: number; direction: number; pattern: number } },
+    camera: { x: number; y: number }
+  ) {
+    const image = this.images.get(page.graphic.characterName)
+    if (!image) return
+    const frame = 48
+    const patternCols = 3
+    const patternRows = 4
+    const blockCols = 4
+    const index = Math.max(0, Math.min(7, Number(page.graphic.characterIndex) || 0))
+    const blockCol = index % blockCols
+    const blockRow = Math.floor(index / blockCols)
+    const rows: Record<number, number> = { 2: 0, 4: 1, 6: 2, 8: 3 }
+    const row = rows[Number(page.graphic.direction)] ?? 0
+    const pattern = Math.max(0, Math.min(2, Number(page.graphic.pattern) || 0))
+    const sx = (blockCol * patternCols + pattern) * frame
+    const sy = (blockRow * patternRows + row) * frame
+    if (sx + frame > image.naturalWidth || sy + frame > image.naturalHeight) return
+    const dx = Math.round((x + 0.5) * game.cell - frame / 2 - camera.x)
+    const dy = Math.round((y + 1) * game.cell - frame - camera.y)
+    ctx.drawImage(image, sx, sy, frame, frame, dx, dy, frame, frame)
   }
 
   private drawPlayer(ctx: CanvasRenderingContext2D, game: Game, camera: { x: number; y: number }) {
