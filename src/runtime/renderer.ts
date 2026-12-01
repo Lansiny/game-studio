@@ -142,10 +142,10 @@ export class RuntimeRenderer {
 
     const camera = game.camera(width, height)
     if (this.world) ctx.drawImage(this.world, -camera.x, -camera.y)
-    this.drawPlayer(ctx, game)
+    this.drawPlayer(ctx, game, camera)
   }
 
-  private drawPlayer(ctx: CanvasRenderingContext2D, game: Game) {
+  private drawPlayer(ctx: CanvasRenderingContext2D, game: Game, camera: { x: number; y: number }) {
     const sprite = game.sprite
     if (!sprite) return
     const image = this.images.get(sprite.image)
@@ -164,8 +164,8 @@ export class RuntimeRenderer {
     if (sx + sprite.frameWidth > image.naturalWidth || sy + sprite.frameHeight > image.naturalHeight) return
 
     const pixel = game.pixel()
-    const dx = Math.round(pixel.x - sprite.frameWidth / 2)
-    const dy = Math.round(pixel.y - sprite.frameHeight - sprite.offsetY)
+    const dx = Math.round(pixel.x - sprite.frameWidth / 2 - camera.x)
+    const dy = Math.round(pixel.y - sprite.frameHeight - sprite.offsetY - camera.y)
     ctx.drawImage(image, sx, sy, sprite.frameWidth, sprite.frameHeight, dx, dy, sprite.frameWidth, sprite.frameHeight)
   }
 }

@@ -53,14 +53,14 @@ function prepareProject() {
     {
       id: 0,
       name: '测试图集',
-      image: 'Graphic\\Tilesets\\rmmv_tilesets\\B_outside.png',
+      image: 'Graphic\\Tilesets\\rmmv_tilesets\\A2_outside.png',
       tileWidth: 48,
       tileHeight: 48,
       margin: 0,
       spacing: 0,
       columns: 16,
-      rows: 16,
-      kind: 0,
+      rows: 12,
+      kind: 2,
       passability: [0, 15],
       animation: [],
     },
@@ -202,6 +202,10 @@ async function run() {
     "document.querySelector('.hud') ? document.querySelector('.hud').textContent.replace(/\\s+/g, ' ').trim() : 'none'"
   )
   log('hud', result.hud)
+
+  const shot = await win.webContents.capturePage()
+  fs.mkdirSync(path.join(root, '.tools', 'preview'), { recursive: true })
+  fs.writeFileSync(path.join(root, '.tools', 'preview', 'runtime-dark.png'), shot.toPNG())
 
   const sprite = result.boot.sprite
   const ok =
