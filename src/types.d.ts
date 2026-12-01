@@ -17,6 +17,8 @@ export interface Attr {
   constraintDir: string
   /** 仅 type 5：被引用的数据类下标 */
   quoteClass: number
+  /** 仅 type 5：被引用数据类所在的数据库；空表示当前数据库 */
+  quoteDB?: 'gameDB' | 'storeDB' | 'systemDB' | ''
   /** 仅 type 6：选项名称 */
   options: string[]
 }

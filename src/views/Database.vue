@@ -325,10 +325,21 @@
           </div>
           <!-- 选择数据项 -->
           <div v-show="currentAttr.type === 5" class="attr-row">
+            <label>{{ '引用数据库' }}</label>
+            <div class="attr-value">
+              <select v-model="currentAttr.quoteDB" class="w-260" @change="handleChangeQuoteDB">
+                <option value="">{{ '当前数据库' }}</option>
+                <option value="gameDB">{{ '游戏数据库(GameDB)' }}</option>
+                <option value="storeDB">{{ '储存数据库(StoreDB)' }}</option>
+                <option value="systemDB">{{ '系统数据库(SystemDB)' }}</option>
+              </select>
+            </div>
+          </div>
+          <div v-show="currentAttr.type === 5" class="attr-row">
             <label>{{ '指定数据类' }}</label>
             <div class="attr-value">
               <select v-model="currentAttr.quoteClass" class="w-260">
-                <option v-for="item in dataList" :key="'define-quote-class' + item.id" :value="item.id">
+                <option v-for="item in quoteClassList" :key="'define-quote-class' + item.id" :value="item.id">
                   {{ item.id + ' ' + item.label }}
                 </option>
               </select>
@@ -430,6 +441,8 @@ export default {
       tmpOpt: null,
       /** @type {import('@/types').DataClass[] | null} */
       dataList: null,
+      /** @type {Record<string, import('@/types').DataClass[]> | null} 三个数据库的副本，供跨库引用取列表 */
+      dbLists: null,
       /** @type {import('@/types').Scene[] | null} */
       sceneList: null,
       dataChanged: false,
@@ -466,6 +479,11 @@ export default {
     listName() {
       return this.currentMode === 0 ? 'data-item' : 'data-attr'
     },
+    quoteClassList() {
+      const db = this.currentAttr.quoteDB
+      if (!db || db === this.currentDB) return this.dataList
+      return (this.dbLists && this.dbLists[db]) || []
+    },
   },
   mounted() {
     this.loadData()
@@ -475,6 +493,11 @@ export default {
     this.maxAttrOption = settings.MaxDataAttrOptionQuantity
     this.dataClassTemplate = settings.dataClassTemplate
     this.sceneList = this.$store.getters.scene
+    this.dbLists = {
+      gameDB: this.$store.getters.gameDB,
+      storeDB: this.$store.getters.storeDB,
+      systemDB: this.$store.getters.systemDB,
+    }
     this.$options.unwatchData = this.$watch('dataList', this.handleDataListChange, { deep: true })
   },
   beforeDestroy() {
@@ -567,6 +590,8 @@ export default {
       for (const dataClass of this.dataList) {
         if (dataClass.copyClass >= from) dataClass.copyClass += delta
         for (const attr of dataClass.attr) {
+          if (attr.type !== 5) continue
+          if (attr.quoteDB && attr.quoteDB !== this.currentDB) continue
           if (attr.quoteClass >= from) attr.quoteClass += delta
         }
       }
@@ -575,6 +600,8 @@ export default {
       for (const dataClass of this.dataList) {
         if (dataClass.copyClass === at) dataClass.copyClass = 0
         for (const attr of dataClass.attr) {
+          if (attr.type !== 5) continue
+          if (attr.quoteDB && attr.quoteDB !== this.currentDB) continue
           if (attr.quoteClass === at) attr.quoteClass = 0
         }
       }
@@ -583,6 +610,7 @@ export default {
       for (const dataClass of this.dataList) {
         for (const attr of dataClass.attr) {
           if (attr.type !== 5 || attr.quoteClass !== classIndex) continue
+          if (attr.quoteDB && attr.quoteDB !== this.currentDB) continue
           for (const item of dataClass.itemList) {
             if (typeof item.value[attr.id] === 'number' && item.value[attr.id] >= from) {
               item.value[attr.id] += delta
@@ -595,6 +623,7 @@ export default {
       for (const dataClass of this.dataList) {
         for (const attr of dataClass.attr) {
           if (attr.type !== 5 || attr.quoteClass !== classIndex) continue
+          if (attr.quoteDB && attr.quoteDB !== this.currentDB) continue
           for (const item of dataClass.itemList) {
             if (item.value[attr.id] === at) item.value[attr.id] = 0
           }
@@ -666,8 +695,13 @@ export default {
       e.target.style.height = '150px'
       e.target.style.zIndex = 'auto'
     },
+    handleChangeQuoteDB() {
+      this.currentAttr.quoteClass = 0
+    },
     getQuoteItemList(attr) {
-      return this.dataList[attr.quoteClass] ? this.dataList[attr.quoteClass].itemList : []
+      const db = attr.quoteDB && attr.quoteDB !== this.currentDB ? this.dbLists && this.dbLists[attr.quoteDB] : this.dataList
+      if (!db) return []
+      return db[attr.quoteClass] ? db[attr.quoteClass].itemList : []
     },
     handleDataListChange() {
       this.dataChanged = true
