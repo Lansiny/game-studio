@@ -10,6 +10,7 @@
 | `scene-editor.md`    | 场景编辑器现状、场景数据结构、绘制流程                   |
 | `event-system.md`    | 事件系统设计：地图事件 / 公共事件、命令表、触发器、编辑器与运行时 |
 | `reference-wolf-event-commands.md` | Wolf 事件指令参考（外部资料）：分类、消息窗/图片/按键、窗口拼装做法、与我们设计的对照 |
+| `window-system.md`   | 窗口系统设计：窗口样式类、九宫格渲染、显示文字/关闭窗口命令、W1 验收 |
 | `runtime.md`         | 游戏运行时：窗口、渲染、玩家切图、移动与碰撞、HUD        |
 | `tileset-editor.md`  | 地图元件编辑器：Tileset 数据结构、界面与交互、已实现与未实现 |
 | `components.md`      | 通用组件（Icon / SceneCanvas / SelectionList）与全局样式约定 |
