@@ -102,6 +102,23 @@ function prepareProject() {
             graphic: { characterName: '', characterIndex: 0, direction: 2, pattern: 0, tileId: 0 },
             trigger: 0,
             priority: 1,
+            through: false,
+            commonEventId: 1,
+          },
+        ],
+      },
+      {
+        id: 2,
+        name: '可穿过事件',
+        x: 2,
+        y: 3,
+        pages: [
+          {
+            conditions: [],
+            graphic: { characterName: '', characterIndex: 0, direction: 2, pattern: 0, tileId: 0 },
+            trigger: 1,
+            priority: 1,
+            through: true,
             commonEventId: 1,
           },
         ],
@@ -259,8 +276,15 @@ async function run() {
   )
   log('debug', JSON.stringify(result.debug))
   await win.webContents.executeJavaScript(
-    '(() => { const g = window.__runtime.game; g.player.moving = false; g.player.progress = 0; g.player.x = 3; g.player.y = 2; g.player.dir = 2; g.confirmQueued = true; })()'
+    '(() => { const g = window.__runtime.game; g.player.moving = false; g.player.progress = 0; g.player.x = 3; g.player.y = 2; g.player.dir = 0; })()'
   )
+  await win.webContents.executeJavaScript('window.__runtime.game.input.right = true')
+  await sleep(400)
+  result.blocked = await read('({ x: window.__runtime.game.player.x, y: window.__runtime.game.player.y, dir: window.__runtime.game.player.dir })')
+  await win.webContents.executeJavaScript('window.__runtime.game.input.right = false')
+  log('blocked', JSON.stringify(result.blocked))
+
+  await win.webContents.executeJavaScript('window.__runtime.game.confirmQueued = true')
   await sleep(300)
   result.event = await read(
     "({ message: window.__runtime.game.message ? window.__runtime.game.message.lines.join('|') : '', running: !!window.__runtime.game.interpreter })"
@@ -271,6 +295,20 @@ async function run() {
   await sleep(900)
   result.eventAfter = await read('({ running: !!window.__runtime.game.interpreter, switch: window.__runtime.game.getSwitch(0) })')
   log('eventAfter', JSON.stringify(result.eventAfter))
+
+  // 可穿过事件：踩格子触发
+  await win.webContents.executeJavaScript(
+    '(() => { const g = window.__runtime.game; g.player.moving = false; g.player.progress = 0; g.player.x = 1; g.player.y = 3; g.player.dir = 2; })()'
+  )
+  await win.webContents.executeJavaScript('window.__runtime.game.input.right = true')
+  await sleep(500)
+  await win.webContents.executeJavaScript('window.__runtime.game.input.right = false')
+  result.touch = await read(
+    "({ x: window.__runtime.game.player.x, y: window.__runtime.game.player.y, message: window.__runtime.game.message ? window.__runtime.game.message.lines.join('|') : '' })"
+  )
+  await win.webContents.executeJavaScript('window.__runtime.game.confirmMessage()')
+  await sleep(800)
+  log('touch', JSON.stringify(result.touch))
 
   // 脚本公共事件：带参数与返回值
   result.script = await win.webContents.executeJavaScript(
@@ -322,8 +360,14 @@ async function run() {
     result.left.y === 0 &&
     result.event.message === '欢迎来到测试。' &&
     result.event.running === true &&
+    result.blocked.x === 3 &&
+    result.blocked.y === 2 &&
+    result.blocked.dir === 2 &&
     result.eventAfter.running === false &&
     result.eventAfter.switch === true &&
+    result.touch.x === 2 &&
+    result.touch.y === 3 &&
+    result.touch.message === '欢迎来到测试。' &&
     result.script === 42 &&
     result.transfer.scene === 0 &&
     result.transfer.x === 8 &&

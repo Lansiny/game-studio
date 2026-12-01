@@ -292,15 +292,26 @@ export class Game {
     return mask
   }
 
+  /** 目标格是否有挡住玩家的同层事件（可穿过的事件不算） */
+  private solidEventAt(x: number, y: number): boolean {
+    for (const event of this.events) {
+      if (event.x !== x || event.y !== y) continue
+      const page = event.page(this)
+      if (page && page.priority === 1 && !page.through) return true
+    }
+    return false
+  }
+
   /** 移动方向 dir 时，目标格对应「进入」方向被挡的位；以及源格「离开」方向被挡的位 */
   private canPass(dir: Direction): boolean {
     if (!this.scene) return false
-    if (this.scene.isTileMap === false || this.scene.isTileMap === 0) return true
     const x = this.player.x
     const y = this.player.y
     const nx = x + DIR_X[dir]
     const ny = y + DIR_Y[dir]
     if (nx < 0 || ny < 0 || nx >= this.scene.width || ny >= this.scene.height) return false
+    if (this.solidEventAt(nx, ny)) return false
+    if (this.scene.isTileMap === false || this.scene.isTileMap === 0) return true
 
     const incoming = [8, 4, 2, 1][dir]
     const outgoing = [1, 2, 4, 8][dir]

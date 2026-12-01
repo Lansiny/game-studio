@@ -123,6 +123,7 @@ export function normalizeEventPage(raw: Partial<EventPage> | null | undefined): 
     },
     trigger: [0, 1, 2, 3, 4].includes(Number(source.trigger)) ? (Number(source.trigger) as EventPage['trigger']) : 0,
     priority: [0, 1, 2].includes(Number(source.priority)) ? (Number(source.priority) as EventPage['priority']) : 1,
+    through: Boolean(source.through),
     commonEventId: Math.max(0, Math.floor(Number(source.commonEventId) || 0)),
   }
 }

@@ -101,6 +101,8 @@ export interface EventPage {
   trigger: 0 | 1 | 2 | 3 | 4
   /** 0 在玩家下方 / 1 同层 / 2 在玩家上方 */
   priority: 0 | 1 | 2
+  /** true 表示可穿过（玩家能踩上去）；同层且不可穿过的事件会挡住玩家 */
+  through: boolean
   /** 执行内容：公共事件编号，0 表示空页 */
   commonEventId: number
 }
