@@ -68,7 +68,7 @@
 - 窗口 / 画布尺寸取 `width × height`，帧率约束取 `fps`；图块尺寸取 `tileWidth / tileHeight`。
 - 进游戏后按 `startSceneId` 读场景，角色放在 `startX, startY`，镜头跟随。
 - 玩家和事件的移动速度 = 系统数据库「移动速度」类里对应档位的 `速度` 值；步幅 `playerStep` / `eventStep` 决定每次移动走一格还是半格（按图块格子算）。
-- 角色属性从 `GameDB[playerClass].itemList[playerItem]` 取；行走图取该角色的「行走图 / 行走图格式 / 行走图区块 / 方向数 / 是否偏移」五个字段，格式定义在系统数据库的「精灵图格式」类里（规则见 `data-model.md` 的「角色行走图」）。
+- 角色属性从 `GameDB[playerClass].itemList[playerItem]` 取；行走图取该角色的「行走图 / 行走图格式 / 行走图区块」三个字段，格式定义在系统数据库的「精灵图格式」类里（规则见 `data-model.md` 的「角色行走图」）。
 
 ## 编辑器里的约束
 

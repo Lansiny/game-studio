@@ -133,6 +133,7 @@ async function run() {
     const formats = systemDB[systemDB.length - 1]
     out.systemClassCount = systemDB.length
     out.systemLast = { label: formats.label, attrs: formats.attr.map(a => a.label), items: formats.itemList.length }
+    out.format0 = formats.itemList[0].value
     out.crystal = formats.itemList[5].value
     return out
   })()`)
@@ -142,10 +143,9 @@ async function run() {
     result.attrLabels.includes('行走图') &&
     result.attrLabels.includes('行走图格式') &&
     result.attrLabels.includes('行走图区块') &&
-    result.attrLabels.includes('方向数') &&
-    result.item0[8] === 4 &&
-    result.attrLabels.includes('是否偏移') &&
-    result.item0[9] === 1 &&
+    result.attrLabels.length === 8 &&
+    result.item0[8] === undefined &&
+    result.item0[9] === undefined &&
     result.formatAttr.quoteDB === 'systemDB' &&
     result.formatAttr.quoteClass === 21 &&
     result.item0[5] === 'Graphic\\Characters\\rmmv_character\\Actor1.png' &&
@@ -156,7 +156,13 @@ async function run() {
     result.formatValue === '0' &&
     result.systemClassCount === 22 &&
     result.systemLast.label === '精灵图格式' &&
-    result.systemLast.attrs.length === 7 &&
+    result.systemLast.attrs.length === 9 &&
+    result.systemLast.attrs.includes('方向数') &&
+    result.systemLast.attrs.includes('是否偏移') &&
+    result.format0['7'] === 4 &&
+    result.format0['8'] === 1 &&
+    result.crystal['7'] === 1 &&
+    result.crystal['8'] === 0 &&
     result.systemLast.items === 6 &&
     result.crystal['0'] === 48 &&
     result.crystal['1'] === 96 &&
