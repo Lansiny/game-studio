@@ -1,1 +1,1 @@
-[]
+[{"id":0,"name":"室外草地","image":"Graphic\\Tilesets\\rmmv_tilesets\\A2_outside.png","tileWidth":48,"tileHeight":48,"margin":0,"spacing":0,"columns":16,"rows":12,"passability":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0,0,0,0,0,0,0,15],"animation":[],"kind":2}]

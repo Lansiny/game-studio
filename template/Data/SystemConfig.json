@@ -1,1 +1,1 @@
-{ "gameTitle": "新建项目", "width": 768, "height": 576, "maxFPS": 60, "minFPS": 12 }
+{"gameTitle":"新建项目","gameVersion":"0.1.0","width":768,"height":576,"fps":60,"tileWidth":48,"tileHeight":48,"startSceneId":0,"startX":10,"startY":7,"playerClass":0,"playerItem":0,"playerStep":1,"eventStep":1,"fontFamilies":["Microsoft YaHei UI","Microsoft YaHei","SimHei","sans-serif"],"playerSpeedLevel":2,"eventSpeedLevel":2}
