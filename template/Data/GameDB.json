@@ -102,6 +102,18 @@
         "options": [
           ""
         ]
+      },
+      {
+        "id": 8,
+        "label": "方向数",
+        "note": "渲染时按朝向换行的行数：1 始终用第一行（NPC、宝箱、灯光、原地动画）；4 四方向（按朝向取行，只有可四方向移动的角色/事件才需要）。",
+        "type": 1,
+        "defaultValue": 1,
+        "constraintDir": "",
+        "quoteClass": 0,
+        "options": [
+          ""
+        ]
       }
     ],
     "itemList": [
@@ -117,7 +129,8 @@
           "4": 0,
           "5": "Graphic\\Characters\\rmmv_character\\Actor1.png",
           "6": 0,
-          "7": 0
+          "7": 0,
+          "8": 4
         }
       },
       {
@@ -132,7 +145,8 @@
           "4": 1,
           "5": "Graphic\\Characters\\rmmv_character\\Actor1.png",
           "6": 0,
-          "7": 1
+          "7": 1,
+          "8": 4
         }
       },
       {
@@ -147,7 +161,8 @@
           "4": 2,
           "5": "Graphic\\Characters\\rmmv_character\\Actor1.png",
           "6": 0,
-          "7": 2
+          "7": 2,
+          "8": 4
         }
       }
     ]

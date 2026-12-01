@@ -133,6 +133,7 @@ async function run() {
     const formats = systemDB[systemDB.length - 1]
     out.systemClassCount = systemDB.length
     out.systemLast = { label: formats.label, attrs: formats.attr.map(a => a.label), items: formats.itemList.length }
+    out.crystal = formats.itemList[5].value
     return out
   })()`)
 
@@ -141,6 +142,8 @@ async function run() {
     result.attrLabels.includes('行走图') &&
     result.attrLabels.includes('行走图格式') &&
     result.attrLabels.includes('行走图区块') &&
+    result.attrLabels.includes('方向数') &&
+    result.item0[8] === 4 &&
     result.formatAttr.quoteDB === 'systemDB' &&
     result.formatAttr.quoteClass === 21 &&
     result.item0[5] === 'Graphic\\Characters\\rmmv_character\\Actor1.png' &&
@@ -152,7 +155,13 @@ async function run() {
     result.systemClassCount === 22 &&
     result.systemLast.label === '精灵图格式' &&
     result.systemLast.attrs.length === 7 &&
-    result.systemLast.items === 6
+    result.systemLast.items === 6 &&
+    result.crystal['0'] === 48 &&
+    result.crystal['1'] === 96 &&
+    result.crystal['2'] === 4 &&
+    result.crystal['3'] === 8 &&
+    result.crystal['4'] === 3 &&
+    result.crystal['5'] === 1
   console.log(ok ? 'CHARACTER_CONFIG_SMOKE_OK' : 'CHARACTER_CONFIG_SMOKE_FAIL')
   app.quit()
   process.exit(ok ? 0 : 1)
