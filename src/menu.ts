@@ -50,7 +50,7 @@ export function buildMenuTemplate({ isOpened, sendAction, toggleDevTools, reload
     {
       label: '游戏',
       submenu: [
-        { label: '游戏测试', enabled: false },
+        { label: '游戏测试', accelerator: 'F5', enabled: isOpened, click: () => sendAction('gameTest') },
         { type: 'separator' },
         { label: '游戏基本设置', enabled: isOpened, click: () => sendAction('toSettings') },
         { label: '游戏部署', enabled: false },
@@ -62,7 +62,7 @@ export function buildMenuTemplate({ isOpened, sendAction, toggleDevTools, reload
         { label: '说明手册', enabled: false },
         { label: '关于', click: () => sendAction('toAbout') },
         { type: 'separator' },
-        { label: '重新加载页面', accelerator: 'F5', click: () => reload() },
+        { label: '重新加载页面', accelerator: 'CmdOrCtrl+R', click: () => reload() },
         { label: '开发者工具', accelerator: 'F12', click: () => toggleDevTools() },
       ],
     },

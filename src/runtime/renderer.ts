@@ -1,0 +1,171 @@
+// 游戏运行时的绘制：把整张地图画进离屏 canvas，每帧按相机裁一块出来。
+import type { Scene, Tileset } from '@/types'
+import { drawAutotile, isAutotileTileset } from '@/tileset/autotile'
+import type { Game } from './game'
+
+const path: typeof import('path') = window.require('path')
+
+type Layer = Scene['layer'][number]
+
+export class RuntimeRenderer {
+  readonly prefixPath: string
+  readonly images = new Map<string, HTMLImageElement>()
+  world: HTMLCanvasElement | null = null
+
+  constructor(prefixPath: string) {
+    this.prefixPath = prefixPath
+  }
+
+  private assetUrl(relative: string): string {
+    const absolute = path.join(this.prefixPath, 'Assets', relative)
+    return 'file:///' + encodeURI(absolute.replace(/\\/g, '/'))
+  }
+
+  load(relative: string): Promise<HTMLImageElement> {
+    const cached = this.images.get(relative)
+    if (cached) return Promise.resolve(cached)
+    return new Promise((resolve, reject) => {
+      const image = new Image()
+      image.onload = () => {
+        this.images.set(relative, image)
+        resolve(image)
+      }
+      image.onerror = () => reject(new Error('图片加载失败：' + relative))
+      image.src = this.assetUrl(relative)
+    })
+  }
+
+  async preload(game: Game) {
+    const urls = new Set<string>()
+    if (game.tileset && game.tileset.image) urls.add(game.tileset.image)
+    for (const layer of game.scene?.layer || []) {
+      if (layer && layer.mapImgPath) urls.add(layer.mapImgPath)
+    }
+    if (game.sprite) urls.add(game.sprite.image)
+    await Promise.all([...urls].map((url) => this.load(url).catch(() => null)))
+  }
+
+  /** 把整张地图画进离屏 canvas，之后每帧只 blit */
+  buildWorld(game: Game) {
+    const scene = game.scene
+    if (!scene) return
+    const cell = game.cell
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.max(1, scene.width * cell)
+    canvas.height = Math.max(1, scene.height * cell)
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+    ctx.imageSmoothingEnabled = false
+
+    const tileset = game.tileset
+    const tilesetImage = tileset ? this.images.get(tileset.image) : undefined
+    for (const layer of scene.layer || []) {
+      if (!layer) continue
+      if (layer.mapImgPath) {
+        const image = this.images.get(layer.mapImgPath)
+        if (image) ctx.drawImage(image, 0, 0)
+        continue
+      }
+      if (!layer.tileList || !tileset || !tilesetImage) continue
+      this.drawTileLayer(ctx, scene, layer, tileset, tilesetImage, cell)
+    }
+    this.world = canvas
+  }
+
+  private drawTileLayer(
+    ctx: CanvasRenderingContext2D,
+    scene: Scene,
+    layer: Layer,
+    tileset: Tileset,
+    image: HTMLImageElement,
+    cell: number
+  ) {
+    const width = Math.max(1, Number(scene.width) || 1)
+    const height = Math.max(1, Number(scene.height) || 1)
+    const columns = Math.max(1, Number(tileset.columns) || 1)
+    const tileWidth = Math.max(1, Number(tileset.tileWidth) || 48)
+    const tileHeight = Math.max(1, Number(tileset.tileHeight) || 48)
+    const margin = Math.max(0, Number(tileset.margin) || 0)
+    const spacing = Math.max(0, Number(tileset.spacing) || 0)
+    const tiles = layer.tileList as number[]
+    const limit = Math.min(tiles.length, width * height)
+
+    for (let index = 0; index < limit; index++) {
+      const number = Number(tiles[index]) || 0
+      if (!number) continue
+      const dx = (index % width) * cell
+      const dy = Math.floor(index / width) * cell
+      if (isAutotileTileset(tileset)) {
+        drawAutotile(ctx, image, tileset, number, dx, dy, this.autotileMask(scene, layer, index, number), cell)
+        continue
+      }
+      const column = (number - 1) % columns
+      const row = Math.floor((number - 1) / columns)
+      const sx = margin + column * (tileWidth + spacing)
+      const sy = margin + row * (tileHeight + spacing)
+      if (sx + tileWidth > image.naturalWidth || sy + tileHeight > image.naturalHeight) continue
+      ctx.drawImage(image, sx, sy, tileWidth, tileHeight, dx, dy, cell, cell)
+    }
+  }
+
+  private autotileMask(scene: Scene, layer: Layer, index: number, number: number): number {
+    const width = Math.max(1, Number(scene.width) || 1)
+    const height = Math.max(1, Number(scene.height) || 1)
+    const tiles = layer.tileList as number[]
+    const x = index % width
+    const y = Math.floor(index / width)
+    const same = (dx: number, dy: number) => {
+      const nx = x + dx
+      const ny = y + dy
+      if (nx < 0 || ny < 0 || nx >= width || ny >= height) return false
+      return (Number(tiles[ny * width + nx]) || 0) === number
+    }
+    let mask = 0
+    if (same(0, -1)) mask |= 1
+    if (same(1, -1)) mask |= 2
+    if (same(1, 0)) mask |= 4
+    if (same(1, 1)) mask |= 8
+    if (same(0, 1)) mask |= 16
+    if (same(-1, 1)) mask |= 32
+    if (same(-1, 0)) mask |= 64
+    if (same(-1, -1)) mask |= 128
+    return mask
+  }
+
+  render(ctx: CanvasRenderingContext2D, game: Game) {
+    const width = ctx.canvas.width
+    const height = ctx.canvas.height
+    ctx.imageSmoothingEnabled = false
+    ctx.fillStyle = '#000000'
+    ctx.fillRect(0, 0, width, height)
+    if (!game.scene) return
+
+    const camera = game.camera(width, height)
+    if (this.world) ctx.drawImage(this.world, -camera.x, -camera.y)
+    this.drawPlayer(ctx, game)
+  }
+
+  private drawPlayer(ctx: CanvasRenderingContext2D, game: Game) {
+    const sprite = game.sprite
+    if (!sprite) return
+    const image = this.images.get(sprite.image)
+    if (!image) return
+    const player = game.player
+
+    const row = sprite.directionCount === 4 ? player.dir : 0
+    const patternRow = Math.min(row, sprite.patternRows - 1)
+    const column = sprite.animated ? Math.min(player.pattern, sprite.patternCols - 1) : Math.min(1, sprite.patternCols - 1)
+    const blockCol = sprite.block % sprite.blockCols
+    const blockRow = Math.floor(sprite.block / sprite.blockCols)
+    if (blockRow >= sprite.blockRows) return
+
+    const sx = (blockCol * sprite.patternCols + column) * sprite.frameWidth
+    const sy = (blockRow * sprite.patternRows + patternRow) * sprite.frameHeight
+    if (sx + sprite.frameWidth > image.naturalWidth || sy + sprite.frameHeight > image.naturalHeight) return
+
+    const pixel = game.pixel()
+    const dx = Math.round(pixel.x - sprite.frameWidth / 2)
+    const dy = Math.round(pixel.y - sprite.frameHeight - sprite.offsetY)
+    ctx.drawImage(image, sx, sy, sprite.frameWidth, sprite.frameHeight, dx, dy, sprite.frameWidth, sprite.frameHeight)
+  }
+}

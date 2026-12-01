@@ -1,0 +1,130 @@
+// 项目目录的读取与 SystemConfig 归一化。编辑器和游戏运行时共用这一份，避免两边解析逐渐分叉。
+import type { DataClass, Scene, SystemConfig, Tileset } from '@/types'
+import settings from '@/settings'
+
+const fs: typeof import('fs') = window.require('fs')
+const path: typeof import('path') = window.require('path')
+
+/** 文件树：目录是子树，文件是绝对路径 */
+export interface FileTree {
+  [name: string]: string | FileTree
+}
+
+/** 项目根目录的固定结构 */
+interface ProjectFiles extends FileTree {
+  Data: FileTree
+  Scene: FileTree
+  Assets: FileTree
+  'game.project': string
+}
+
+/** 业务数据在 store 里以对象保存，写盘时才序列化 */
+export interface ProjectData {
+  scene: Scene[]
+  gameDB: DataClass[]
+  storeDB: DataClass[]
+  systemDB: DataClass[]
+  commonEvent: unknown[]
+  tileset: Tileset[]
+  systemConfig: SystemConfig
+}
+
+export interface ProjectPayload {
+  prefixPath: string
+  assetsPath: FileTree
+  dataPath: Record<string, string>
+  projectStatus: Record<string, unknown>
+  data: ProjectData
+}
+
+/** 递归扫描目录，返回「名字 -> 绝对路径」或「名字 -> 子树」 */
+export function scanDir(dir: string): FileTree {
+  const result: FileTree = {}
+  for (const name of fs.readdirSync(dir, 'utf-8')) {
+    const target = path.join(dir, name)
+    if (fs.lstatSync(target).isDirectory()) {
+      result[name] = scanDir(target)
+    } else {
+      result[name] = target
+    }
+  }
+  return result
+}
+
+/** 老项目的 SystemConfig 缺字段时按模板补齐，并把旧字段迁到新字段 */
+export function normalizeSystemConfig(raw: Partial<SystemConfig> | null | undefined): SystemConfig {
+  const template = JSON.parse(JSON.stringify(settings.systemConfigTemplate)) as SystemConfig
+  const source = (raw || {}) as Record<string, unknown>
+  const config = { ...template } as SystemConfig & Record<string, unknown>
+  for (const key of Object.keys(source)) {
+    if (key in template) config[key] = source[key]
+  }
+
+  if (config.tileWidth !== 32 && config.tileWidth !== 48) config.tileWidth = 48
+  if (config.tileHeight !== 32 && config.tileHeight !== 48) config.tileHeight = 48
+
+  // 旧字段 maxFPS / minFPS / moveSpeed 迁移
+  const legacyFPS = Number(source.fps ?? source.maxFPS)
+  config.fps = legacyFPS === 30 ? 30 : 60
+  const legacySpeedMap: Record<number, number> = { 1: 0, 2: 1, 4: 2, 6: 3, 8: 4, 12: 5 }
+  const legacyLevel = legacySpeedMap[Number(source.moveSpeed)]
+  const clampLevel = (value: unknown, fallback: number) => {
+    const parsed = Number(value)
+    if (!Number.isFinite(parsed)) return fallback
+    return Math.min(5, Math.max(0, Math.round(parsed)))
+  }
+  config.playerSpeedLevel = clampLevel(source.playerSpeedLevel ?? legacyLevel, 2)
+  config.eventSpeedLevel = clampLevel(source.eventSpeedLevel ?? legacyLevel, 2)
+
+  config.playerStep = Number(config.playerStep) === 0.5 ? 0.5 : 1
+  config.eventStep = Number(config.eventStep) === 0.5 ? 0.5 : 1
+
+  const fonts = Array.isArray(config.fontFamilies) ? config.fontFamilies.filter(Boolean).map(String) : []
+  while (fonts.length < 4) fonts.push(template.fontFamilies[fonts.length])
+  config.fontFamilies = fonts.slice(0, 4)
+
+  config.gameVersion = typeof config.gameVersion === 'string' && config.gameVersion.trim() ? config.gameVersion.trim() : template.gameVersion
+  config.width = Math.min(3840, Math.max(320, Math.round(Number(config.width) || 768)))
+  config.height = Math.min(2160, Math.max(240, Math.round(Number(config.height) || 576)))
+
+  delete config.maxFPS
+  delete config.minFPS
+  delete config.moveSpeed
+  return config as SystemConfig
+}
+
+/** 按固定结构读取一个项目目录 */
+export function readProject(prefixPath: string): ProjectPayload {
+  const files = scanDir(prefixPath) as ProjectFiles
+  const readJSON = (name: string) => JSON.parse(fs.readFileSync(files.Data[name] as string, 'utf-8'))
+  const scene: Scene[] = []
+  for (const name of Object.keys(files.Scene || {})) {
+    const match = /^Map_(\d+)\.json$/.exec(name)
+    if (!match) {
+      continue
+    }
+    scene[Number(match[1])] = JSON.parse(fs.readFileSync(files.Scene[name] as string, 'utf-8')) as Scene
+  }
+  return {
+    prefixPath,
+    assetsPath: files.Assets,
+    dataPath: {
+      'StoreDB.json': files.Data['StoreDB.json'] as string,
+      'GameDB.json': files.Data['GameDB.json'] as string,
+      'SystemDB.json': files.Data['SystemDB.json'] as string,
+      'Tileset.json': files.Data['Tileset.json'] as string,
+      'SystemConfig.json': files.Data['SystemConfig.json'] as string,
+      'CommonEvent.json': files.Data['CommonEvent.json'] as string,
+    },
+    projectStatus: JSON.parse(fs.readFileSync(files['game.project'], 'utf-8')) as Record<string, unknown>,
+    data: {
+      scene,
+      gameDB: readJSON('GameDB.json') as DataClass[],
+      storeDB: readJSON('StoreDB.json') as DataClass[],
+      systemDB: readJSON('SystemDB.json') as DataClass[],
+      commonEvent: readJSON('CommonEvent.json') as unknown[],
+      tileset: readJSON('Tileset.json') as Tileset[],
+      systemConfig: normalizeSystemConfig(readJSON('SystemConfig.json') as Partial<SystemConfig>),
+    },
+  }
+}

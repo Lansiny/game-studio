@@ -18,11 +18,14 @@ Node 版本下限由 Electron 45 决定：`>= 22.12.0`（见 `package.json` 的 
 
 - **主进程**：`src/background.ts`。创建 1280×720 窗口（最小尺寸同）、维护原生菜单、注册 `app://` 协议、注册四条 IPC 通道。
 - **无 preload 脚本**。`webPreferences` 为 `nodeIntegration: true` + `contextIsolation: false` + `webSecurity: false`，因此渲染进程里直接 `window.require('fs' | 'path' | 'electron')`。
-- **IPC 四条**：
-  - `menu-action`（主 → 渲染）：菜单项被点击，载荷是 handle 字符串（`openProject` / `closeProject` / `toScene` …）。
+- **IPC 七条**：
+  - `menu-action`（主 → 渲染）：菜单项被点击，载荷是 handle 字符串（`openProject` / `closeProject` / `gameTest` / `toScene` …）。
   - `menu-state`（渲染 → 主）：项目打开 / 关闭后通知主进程重建菜单，切换各菜单项的可用状态。
   - `dialog:open`（渲染 → 主，`invoke`）：系统文件 / 目录对话框，返回选中路径数组（取消时为 `[]`）。
   - `dialog:message`（渲染 → 主，`invoke`）：系统消息框（提示 / 未保存确认），返回被点按钮的下标。
+  - `runtime:open`（渲染 → 主，`invoke`）：按项目路径、游戏宽高、标题新开一个游戏运行时窗口。
+  - `runtime:bootstrap`（渲染 → 主，`invoke`）：运行时窗口取回要读的项目路径。
+  - `runtime:close`（渲染 → 主）：运行时窗口里按 Esc 关闭自己。
 - 文件读写仍然由渲染进程直接调 `fs`，不经过 IPC。
 - 开发态由 `vue-cli-service electron:serve` 起 webpack dev server，主进程用 `WEBPACK_DEV_SERVER_URL` 加载；生产态 `createProtocol('app')` + `app://./index.html`。
 
@@ -32,8 +35,8 @@ Node 版本下限由 Electron 45 决定：`>= 22.12.0`（见 `package.json` 的 
 src/
   background.ts          主进程入口（webpack target: electron-main）
   menu.ts                原生菜单模板（buildMenuTemplate）
-  main.ts                渲染进程入口：createApp -> use(store) -> mount
-  App.vue                应用外壳：视图切换 + 菜单动作分发
+  main.ts                渲染进程入口：按 ?mode=game 挂编辑器（App）或游戏运行时（GameRuntime）
+  App.vue                应用外壳：视图切换 + 菜单动作分发 + 游戏测试入口
   settings.ts            常量与数据模板（上限、dataClassTemplate、sceneTemplate）
   types.d.ts             数据模型类型（TS 与 JSDoc 共用）
   shims-vue.d.ts         *.vue 模块声明
@@ -52,6 +55,12 @@ src/
     SelectionList.vue    列表控件（选择 / 剪贴板 / 键盘导航）
   tileset/
     autotile.js          自动图块：邻居掩码、A2/A3/A4 分组与图案表、四角拼图
+  project/
+    reader.ts            项目目录读取 + SystemConfig 归一化（编辑器与运行时共用）
+  runtime/
+    GameRuntime.vue      游戏窗口外壳：启动、主循环、键盘、HUD
+    game.ts              运行时状态：场景、玩家、整格移动、通行度碰撞、相机
+    renderer.ts          离屏地图缓存、图层绘制、角色切图
   store/index.ts         打开 / 新建 / 保存 / 关闭项目与全部文件读写（TypeScript）
   style/                 reset.css + style.css（CSS 变量）
 ```
@@ -106,6 +115,7 @@ toAbout（初始） | toScene | toGameDB | toStoreDB | toSystemDB | toCommonEven
 2. 渲染进程 `src/main.ts` 挂载 `App.vue`；`App.vue` 的 `windowTitle` 计算属性输出 `settings.defaultTitle`，`currentWindow = 'toAbout'`。
 3. 用户「打开项目」→ `store.dispatch('openProject')`：经 IPC 弹系统对话框 → 递归扫描项目目录成文件清单 → 按固定文件名取 `Data/*.json`、按 `Map_NNNN.json` 拼场景数组 → `commit('loadProject')` → `isOpened = true`，标题变为 `systemConfig.gameTitle - Game Studio`。
 4. 用户「新建项目」→ 选一个空目录 → `store.dispatch('createProject', dir)`：把 `template/` 递归复制过去、把 `SystemConfig.gameTitle` 改成目录名，再按第 3 步的流程载入。
+5. 用户「游戏测试」（F5 / 工具栏播放键 / 菜单）→ `App.vue` 先 `saveAll()` 落盘，再 `runtime:open` 让主进程开一个 `?mode=game` 的新窗口；运行时窗口自己 `readProject` 读盘，Esc 关闭。
 
 ## 工程约定
 

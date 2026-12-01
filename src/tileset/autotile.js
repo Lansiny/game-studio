@@ -234,8 +234,8 @@ export function groupOrigin(tileset, number) {
   }
 }
 
-// 把一个自动图块按邻居形状画进 ctx 的 48×48 格子里。
-export function drawAutotile(ctx, image, tileset, number, dx, dy, bitmask) {
+// 把一个自动图块按邻居形状画进 ctx 的格子里；size 是目标格子边长（默认图块尺寸）。
+export function drawAutotile(ctx, image, tileset, number, dx, dy, bitmask, size) {
   if (!image || !image.naturalWidth) return
   const origin = groupOrigin(tileset, number)
   if (!origin) return
@@ -250,14 +250,16 @@ export function drawAutotile(ctx, image, tileset, number, dx, dy, bitmask) {
   const table = isWall ? WALL_AUTOTILE_TABLE : FLOOR_AUTOTILE_TABLE
   const pattern = table[isWall ? wallPatternFromBitmask(bitmask) : patternFromBitmask(bitmask)]
   if (!pattern) return
-  const half = Math.max(1, Number(tileset.tileWidth) || 48) / 2
-  const halfHeight = Math.max(1, Number(tileset.tileHeight) || 48) / 2
+  const sourceHalfWidth = Math.max(1, Number(tileset.tileWidth) || 48) / 2
+  const sourceHalfHeight = Math.max(1, Number(tileset.tileHeight) || 48) / 2
+  const cell = Math.max(1, Number(size) || Number(tileset.tileWidth) || 48)
+  const destHalf = cell / 2
   for (let corner = 0; corner < 4; corner++) {
     const source = pattern[corner]
-    const sx = origin.x + source[0] * half
-    const sy = origin.y + source[1] * halfHeight
-    const tx = dx + (corner % 2) * half
-    const ty = dy + Math.floor(corner / 2) * halfHeight
-    ctx.drawImage(image, sx, sy, half, halfHeight, tx, ty, half, halfHeight)
+    const sx = origin.x + source[0] * sourceHalfWidth
+    const sy = origin.y + source[1] * sourceHalfHeight
+    const tx = dx + (corner % 2) * destHalf
+    const ty = dy + Math.floor(corner / 2) * destHalf
+    ctx.drawImage(image, sx, sy, sourceHalfWidth, sourceHalfHeight, tx, ty, destHalf, destHalf)
   }
 }

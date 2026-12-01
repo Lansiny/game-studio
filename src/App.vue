@@ -17,6 +17,9 @@
         >
           <Icon name="save" />
         </button>
+        <button class="icon-btn" title="游戏测试（F5）" :disabled="!isOpened" @click="gameTest">
+          <Icon name="play" />
+        </button>
       </div>
       <!-- 当前编辑器的工具由各视图 Teleport 进来 -->
       <div id="editor-tools" class="editor-tools"></div>
@@ -209,6 +212,27 @@ export default {
         this.showMessage('保存失败：' + err)
       }
     },
+    async gameTest() {
+      if (!this.isOpened) {
+        return
+      }
+      // 先把当前编辑器的待写改动落盘，运行时读的是磁盘上的项目
+      this.saveAll()
+      const config = this.$store.getters.systemConfig
+      try {
+        const result = await ipcRenderer.invoke('runtime:open', {
+          prefixPath: this.$store.state.prefixPath,
+          width: config.width,
+          height: config.height,
+          title: `${config.gameTitle || '游戏'} ${config.gameVersion || ''}`.trim(),
+        })
+        if (!result || !result.ok) {
+          this.showMessage((result && result.message) || '无法启动游戏窗口')
+        }
+      } catch (err) {
+        this.showMessage('启动游戏失败：' + err)
+      }
+    },
     async onMenuAction(event, handle) {
       if (handle === 'openProject') {
         await this.openProject()
@@ -218,6 +242,8 @@ export default {
         await this.closeProject()
       } else if (handle === 'saveAll') {
         this.saveAll()
+      } else if (handle === 'gameTest') {
+        this.gameTest()
       } else if (handle.startsWith('to')) {
         this.go(handle)
       }

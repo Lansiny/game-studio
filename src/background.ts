@@ -22,6 +22,8 @@ nativeTheme.themeSource = 'dark'
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { secure: true, standard: true } }])
 
 let mainWindow: BrowserWindow | null = null
+let runtimeWindow: BrowserWindow | null = null
+let runtimeInfo: { prefixPath: string } | null = null
 
 const sendAction = (handle: string) => {
   if (mainWindow && !mainWindow.isDestroyed()) {
@@ -63,6 +65,57 @@ ipcMain.handle('dialog:open', (event: IpcMainInvokeEvent, options: OpenDialogOpt
 ipcMain.handle('dialog:message', (event: IpcMainInvokeEvent, options: MessageBoxOptions) => {
   const win = BrowserWindowClass.getFocusedWindow()
   return win ? dialog.showMessageBoxSync(win, options) : dialog.showMessageBoxSync(options)
+})
+
+// 游戏运行时：独立窗口、独立尺寸，只读项目；数据由运行时自己按路径读盘
+ipcMain.handle(
+  'runtime:open',
+  async (event: IpcMainInvokeEvent, options: { prefixPath?: string; width?: number; height?: number; title?: string } = {}) => {
+    if (!options || !options.prefixPath) {
+      return { ok: false, message: '缺少项目路径' }
+    }
+    if (runtimeWindow && !runtimeWindow.isDestroyed()) {
+      runtimeWindow.focus()
+      return { ok: true }
+    }
+    const width = Math.min(3840, Math.max(320, Math.round(Number(options.width) || 768)))
+    const height = Math.min(2160, Math.max(240, Math.round(Number(options.height) || 576)))
+    runtimeInfo = { prefixPath: options.prefixPath }
+    const win = new BrowserWindowClass({
+      width,
+      height,
+      useContentSize: true,
+      resizable: false,
+      center: true,
+      title: options.title || '游戏测试',
+      backgroundColor: '#000000',
+      webPreferences: {
+        webSecurity: false,
+        nodeIntegration: true,
+        contextIsolation: false,
+        backgroundThrottling: false,
+      },
+    })
+    runtimeWindow = win
+    win.setMenu(null)
+    const url = process.env.WEBPACK_DEV_SERVER_URL
+      ? `${process.env.WEBPACK_DEV_SERVER_URL}?mode=game`
+      : 'app://./index.html?mode=game'
+    await win.loadURL(url)
+    win.once('ready-to-show', () => win.show())
+    win.on('closed', () => {
+      runtimeWindow = null
+      runtimeInfo = null
+      if (mainWindow && !mainWindow.isDestroyed()) mainWindow.focus()
+    })
+    return { ok: true }
+  }
+)
+
+ipcMain.handle('runtime:bootstrap', () => runtimeInfo)
+
+ipcMain.on('runtime:close', () => {
+  if (runtimeWindow && !runtimeWindow.isDestroyed()) runtimeWindow.close()
 })
 
 ipcMain.on('menu-state', (event: IpcMainEvent, isOpened: boolean) => {
