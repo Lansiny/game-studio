@@ -4,7 +4,7 @@ import settings from '@/settings'
 import type { ProjectPayload } from '@/project/reader'
 import { Interpreter } from './interpreter'
 import { EventInstance } from './event'
-import { evaluateConditions, systemClass } from './conditions'
+import { evaluateConditions, dataClass } from './conditions'
 import { runScriptCommonEvent } from './script'
 
 /** 0 下、1 左、2 右、3 上（图案行顺序） */
@@ -172,12 +172,18 @@ export class Game {
   }
 
   private initState() {
-    const switchClass = systemClass(this.payload, 'switch')
+    // 开关/变量在储存数据库（VB 开关 / VN 数值），旧项目回退系统数据库
+    const switchClass = dataClass(this.payload, 'switch')
+    const switchAttr = switchClass ? attrIdOf(switchClass, '是否开启') : -1
     for (const item of switchClass?.itemList || []) {
-      this.switches[item.id] = false
+      this.switches[item.id] = switchAttr >= 0 ? Boolean(item.value[switchAttr]) : false
     }
-    const variableClass = systemClass(this.payload, 'variable')
-    const initialAttr = variableClass ? attrIdOf(variableClass, '初始值') : -1
+    const variableClass = dataClass(this.payload, 'variable')
+    let initialAttr = -1
+    if (variableClass) {
+      initialAttr = attrIdOf(variableClass, '数值')
+      if (initialAttr < 0) initialAttr = attrIdOf(variableClass, '初始值')
+    }
     for (const item of variableClass?.itemList || []) {
       const value = initialAttr >= 0 ? Number(item.value[initialAttr]) : 0
       this.variables[item.id] = Number.isFinite(value) ? value : 0

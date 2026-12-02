@@ -8,9 +8,18 @@ export interface ConditionState {
   variables: Record<number, number>
 }
 
-/** 系统数据库里按 kind 找类（开关 / 变量 / 事件命令） */
-export function systemClass(payload: ProjectPayload, kind: 'switch' | 'variable' | 'command'): DataClass | undefined {
-  return payload.data.systemDB.find((item) => item.kind === kind)
+/** 按 kind 找数据类：开关/变量在储存数据库，事件命令在系统数据库；旧项目回退系统数据库 */
+export function dataClass(payload: ProjectPayload, kind: 'switch' | 'variable' | 'command'): DataClass | undefined {
+  if (kind === 'command') {
+    return (
+      payload.data.systemDB.find((item) => item.kind === kind) ||
+      payload.data.storeDB.find((item) => item.kind === kind)
+    )
+  }
+  return (
+    payload.data.storeDB.find((item) => item.kind === kind) ||
+    payload.data.systemDB.find((item) => item.kind === kind)
+  )
 }
 
 /** 数据类里按数据项 id 找项，找不到时按数组下标兜底 */
