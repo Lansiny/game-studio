@@ -59,6 +59,21 @@ export interface MessageState {
   background: number
 }
 
+export interface ChoiceState {
+  options: string[]
+  /** 非空时在选项末尾追加「取消」项 */
+  cancelLabel: string
+  /** 光标：0..options.length-1，等于 options.length 表示取消项 */
+  index: number
+  styleId: number
+  /** 0 下 / 1 中 / 2 上 */
+  position: number
+  /** 0 窗口 / 1 暗淡 / 2 透明 */
+  background: number
+  storeVariableId: number
+  cancelValue: number
+}
+
 export interface ScriptError {
   name: string
   message: string
@@ -110,6 +125,7 @@ export class Game {
   readonly variables: Record<number, number> = {}
   interpreter: Interpreter | null = null
   message: MessageState | null = null
+  choice: ChoiceState | null = null
   scriptError: ScriptError | null = null
   pendingTransfer: TransferRequest | null = null
   sceneChanged = false
@@ -117,6 +133,7 @@ export class Game {
   ready = false
 
   private messageResolve: (() => void) | null = null
+  private choiceResolve: ((index: number) => void) | null = null
   private frameWaiters: { frames: number; resolve: () => void }[] = []
   private transferResolve: (() => void) | null = null
 
@@ -477,6 +494,60 @@ export class Game {
     const resolve = this.messageResolve
     this.messageResolve = null
     if (resolve) resolve()
+  }
+
+  showChoice(
+    options: string[],
+    cancelLabel = '',
+    styleId = 1,
+    position = 1,
+    background = 0,
+    storeVariableId = 0,
+    cancelValue = -1,
+  ): Promise<number> {
+    this.choice = {
+      options: options.length ? options : [''],
+      cancelLabel,
+      index: 0,
+      styleId: Math.max(0, Math.round(Number(styleId) || 0)),
+      position: Math.min(2, Math.max(0, Math.round(Number(position) || 0))),
+      background: Math.min(2, Math.max(0, Math.round(Number(background) || 0))),
+      storeVariableId: Math.max(0, Math.round(Number(storeVariableId) || 0)),
+      cancelValue: Math.round(Number(cancelValue) || 0),
+    }
+    return new Promise((resolve) => {
+      this.choiceResolve = resolve
+    })
+  }
+
+  moveChoice(delta: number) {
+    if (!this.choice) return
+    const count = this.choice.options.length + (this.choice.cancelLabel ? 1 : 0)
+    if (count <= 0) return
+    this.choice.index = (this.choice.index + delta + count) % count
+  }
+
+  confirmChoice() {
+    const choice = this.choice
+    if (!choice) return
+    this.finishChoice(choice.index)
+  }
+
+  cancelChoice() {
+    const choice = this.choice
+    if (!choice || !choice.cancelLabel) return
+    this.finishChoice(-1)
+  }
+
+  private finishChoice(index: number) {
+    const choice = this.choice
+    if (!choice) return
+    const result = index >= 0 ? index : choice.cancelValue
+    if (choice.storeVariableId > 0) this.setVariable(choice.storeVariableId, result)
+    this.choice = null
+    const resolve = this.choiceResolve
+    this.choiceResolve = null
+    if (resolve) resolve(index)
   }
 
   waitFrames(frames: number): Promise<void> {

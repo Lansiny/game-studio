@@ -27,6 +27,8 @@ export interface WindowStyle {
   padding: number
   /** 0 左 / 1 中 / 2 右 */
   align: 0 | 1 | 2
+  /** 选项/列表选中行的底图，相对 Assets；空表示用强调色块 */
+  cursorImage: string
 }
 
 export const DEFAULT_WINDOW_STYLE: WindowStyle = {
@@ -49,6 +51,7 @@ export const DEFAULT_WINDOW_STYLE: WindowStyle = {
   textColor: '#e6e8ec',
   padding: 16,
   align: 0,
+  cursorImage: '',
 }
 
 const COLOR = /^#([0-9a-f]{6}|[0-9a-f]{8})$/i
@@ -116,6 +119,7 @@ export function resolveWindowStyle(systemDB: DataClass[], styleId: number): Wind
     textColor: toColor(read(cls, item, '文字颜色', DEFAULT_WINDOW_STYLE.textColor), DEFAULT_WINDOW_STYLE.textColor),
     padding: clamp(readNumber('内边距', DEFAULT_WINDOW_STYLE.padding), 0, 64),
     align: align as 0 | 1 | 2,
+    cursorImage: toText(read(cls, item, '选中高亮图片', ''), ''),
   }
 }
 

@@ -41,6 +41,22 @@ const HANDLERS: Record<string, Handler> = {
     return false
   },
 
+  choice: async ({ game, command }) => {
+    const options = String(commandParam(game, command, '选项', ''))
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean)
+    if (!options.length) return false
+    const cancelLabel = String(commandParam(game, command, '取消项', '') || '').trim()
+    const cancelValue = Math.round(Number(commandParam(game, command, '取消时返回值', -1)) || 0)
+    const styleId = Math.max(0, Math.round(Number(commandParam(game, command, '窗口样式', 1)) || 1))
+    const position = Math.max(0, Math.round(Number(commandParam(game, command, '位置', 1)) || 0))
+    const background = Math.max(0, Math.round(Number(commandParam(game, command, '背景', 0)) || 0))
+    const storeVariableId = Math.max(0, Math.round(Number(commandParam(game, command, '结果变量', 0)) || 0))
+    await game.showChoice(options, cancelLabel, styleId, position, background, storeVariableId, cancelValue)
+    return false
+  },
+
   wait: async ({ game, command }) => {
     const frames = Math.max(0, Math.round(Number(commandParam(game, command, '帧数', 60)) || 0))
     await game.waitFrames(frames)

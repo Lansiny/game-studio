@@ -21,8 +21,19 @@
         :lines="messageView.lines"
       />
     </div>
+    <div v-if="choiceView && choiceView.background === 1" class="message-dim"></div>
+    <div v-if="choiceView" class="choice-layer" :class="'pos-' + choiceView.position">
+      <ChoiceBox
+        :style="windowStyle"
+        :image-url="windowImageUrl"
+        :cursor-url="windowCursorUrl"
+        :options="choiceView.options"
+        :active-index="choiceView.index"
+        :cancel-label="choiceView.cancelLabel"
+      />
+    </div>
     <div class="fade" :class="{ 'fade-on': fade }"></div>
-    <div v-if="!error && !messageView" class="hint">Esc 退出 · F3 调试 · Z/回车 确认</div>
+    <div v-if="!error && !messageView && !choiceView" class="hint">Esc 退出 · F3 调试 · Z/回车 确认</div>
   </div>
 </template>
 
@@ -31,6 +42,7 @@ import { readProject } from '@/project/reader'
 import { Game } from './game'
 import { RuntimeRenderer } from './renderer'
 import WindowBox from './WindowBox.vue'
+import ChoiceBox from './ChoiceBox.vue'
 import { resolveWindowStyle } from './window'
 
 const { ipcRenderer } = window.require('electron')
@@ -48,7 +60,7 @@ const KEY_DIRECTION = {
 
 export default {
   name: 'GameRuntime',
-  components: { WindowBox },
+  components: { WindowBox, ChoiceBox },
   data() {
     return {
       viewW: 768,
@@ -66,8 +78,10 @@ export default {
       transferring: false,
       messageView: null,
       messageKey: '',
+      choiceView: null,
       windowStyle: null,
       windowImageUrl: '',
+      windowCursorUrl: '',
       scriptErrorView: null,
     }
   },
@@ -149,34 +163,48 @@ export default {
       const game = this.game
       if (!game) return
       const message = game.message
+      const choice = game.choice
       const key = message
-        ? `${message.styleId}|${message.speaker}|${message.lines.join('\n')}|${message.position}|${message.background}`
-        : ''
+        ? `m|${message.styleId}|${message.speaker}|${message.lines.join('\n')}|${message.position}|${message.background}`
+        : choice
+          ? `c|${choice.styleId}|${choice.index}|${choice.options.join('\n')}|${choice.cancelLabel}|${choice.position}|${choice.background}`
+          : ''
       if (key !== this.messageKey) {
         this.messageKey = key
-        if (!message) {
-          this.messageView = null
-          this.windowStyle = null
-          this.windowImageUrl = ''
-        } else {
-          const style = resolveWindowStyle(game.payload.data.systemDB, message.styleId)
-          const transparent = message.background === 2
-          this.windowStyle = transparent
-            ? { ...style, type: 0, background: '#000000', opacity: 0, borderWidth: 0 }
-            : style
-          this.windowImageUrl =
-            !transparent && style.type === 1 && style.image && this.renderer
-              ? this.renderer.assetUrl(style.image)
-              : ''
+        this.messageView = null
+        this.choiceView = null
+        this.windowStyle = null
+        this.windowImageUrl = ''
+        this.windowCursorUrl = ''
+        if (message) {
+          this.applyWindowStyle(resolveWindowStyle(game.payload.data.systemDB, message.styleId), message.background === 2)
           this.messageView = {
             speaker: message.speaker,
             lines: message.lines.slice(),
             position: message.position,
             background: message.background,
           }
+        } else if (choice) {
+          this.applyWindowStyle(resolveWindowStyle(game.payload.data.systemDB, choice.styleId), choice.background === 2)
+          this.choiceView = {
+            options: choice.options.slice(),
+            index: choice.index,
+            cancelLabel: choice.cancelLabel,
+            position: choice.position,
+            background: choice.background,
+          }
         }
       }
       this.scriptErrorView = game.scriptError ? { ...game.scriptError } : null
+    },
+    applyWindowStyle(style, transparent) {
+      this.windowStyle = transparent
+        ? { ...style, type: 0, background: '#000000', opacity: 0, borderWidth: 0 }
+        : style
+      this.windowImageUrl =
+        !transparent && style.type === 1 && style.image && this.renderer ? this.renderer.assetUrl(style.image) : ''
+      this.windowCursorUrl =
+        !transparent && style.cursorImage && this.renderer ? this.renderer.assetUrl(style.cursorImage) : ''
     },
     syncHud() {
       const game = this.game
@@ -196,6 +224,33 @@ export default {
         this.hud.visible = !this.hud.visible
         event.preventDefault()
         return
+      }
+      if (this.game && this.game.choice) {
+        const key = event.key
+        if (key === 'ArrowUp' || key === 'w' || key === 'W') {
+          this.game.moveChoice(-1)
+          event.preventDefault()
+          return
+        }
+        if (key === 'ArrowDown' || key === 's' || key === 'S') {
+          this.game.moveChoice(1)
+          event.preventDefault()
+          return
+        }
+        if (key === 'Enter' || key === ' ' || key === 'z' || key === 'Z') {
+          this.game.confirmChoice()
+          event.preventDefault()
+          return
+        }
+        if (key === 'x' || key === 'X' || key === 'Backspace') {
+          this.game.cancelChoice()
+          event.preventDefault()
+          return
+        }
+        if (key.startsWith('Arrow')) {
+          event.preventDefault()
+          return
+        }
       }
       if (event.key === 'Enter' || event.key === ' ' || event.key === 'z' || event.key === 'Z') {
         if (this.game && this.game.message) {
@@ -288,6 +343,27 @@ export default {
 }
 
 .message-layer.pos-2 {
+  top: 14px;
+}
+
+.choice-layer {
+  position: absolute;
+  left: 50%;
+  width: 420px;
+  z-index: 3;
+  transform: translateX(-50%);
+}
+
+.choice-layer.pos-0 {
+  bottom: 14px;
+}
+
+.choice-layer.pos-1 {
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.choice-layer.pos-2 {
   top: 14px;
 }
 

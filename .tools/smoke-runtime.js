@@ -221,6 +221,8 @@ async function run() {
   const server = await startServer()
   const port = server.address().port
   await win.loadURL('http://127.0.0.1:' + port + '/?mode=game')
+  win.show()
+  win.focus()
   const ready = await waitReady(win)
   if (!ready) {
     log('FAILED 运行时没有就绪')
