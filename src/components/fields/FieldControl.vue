@@ -1,46 +1,67 @@
 <template>
   <div class="field-control">
-    <template v-if="attr.type === 3">
-      <label class="check-line">
-        <input type="checkbox" :checked="boolValue" :disabled="disabled" @change="emit($event.target.checked)" />
-        <span>开</span>
-      </label>
-    </template>
-    <template v-else-if="attr.type === 4">
-      <input
-        class="grow"
-        type="text"
-        spellcheck="false"
-        :value="textValue"
-        :title="textValue"
-        :disabled="disabled"
-        @input="emit($event.target.value)"
-      />
-      <button type="button" class="compact" :disabled="disabled" @click="pickAsset">选择</button>
-    </template>
-    <template v-else-if="attr.type === 5 || attr.type === 6 || attr.type === 7 || attr.type === 8">
-      <select :value="selectValue" class="grow" :disabled="disabled" @change="emit(Number($event.target.value))">
-        <option v-if="!options.length" :value="0">（没有可选项）</option>
-        <option v-for="option in options" :key="'opt-' + option.value" :value="option.value">{{ option.label }}</option>
+    <!-- 取值来源：常量或参数/局部变量 -->
+    <template v-if="attr.allowRef">
+      <select class="source-select" :value="refChoice" @change="onRefChoiceChange">
+        <option value="const">常量</option>
+        <option v-for="slot in locals" :key="'ref-' + slot.source + slot.index" :value="slot.source + ':' + slot.index">
+          {{ slot.source === 'param' ? '参数' : '局部' }}·{{ slot.label }}
+        </option>
       </select>
     </template>
-    <template v-else-if="attr.type === 2">
-      <textarea
-        class="text-area"
-        spellcheck="false"
-        :value="textValue"
-        :disabled="disabled"
-        @input="emit($event.target.value)"
-      ></textarea>
+
+    <template v-if="attr.type === 10">
+      <select class="grow" :value="slotChoice" @change="onSlotChange">
+        <option v-if="!locals.length" value="">（先定义参数或局部变量）</option>
+        <option v-for="slot in locals" :key="'slot-' + slot.source + slot.index" :value="slot.source + ':' + slot.index">
+          {{ slot.source === 'param' ? '参数' : '局部' }}·{{ slot.label }}
+        </option>
+      </select>
     </template>
-    <template v-else>
-      <input
-        class="num-input"
-        type="number"
-        :value="numberValue"
-        :disabled="disabled"
-        @input="emit(Number($event.target.value))"
-      />
+
+    <template v-else-if="showConstant">
+      <template v-if="attr.type === 3">
+        <label class="check-line">
+          <input type="checkbox" :checked="boolValue" :disabled="disabled" @change="emit($event.target.checked)" />
+          <span>开</span>
+        </label>
+      </template>
+      <template v-else-if="attr.type === 4">
+        <input
+          class="grow"
+          type="text"
+          spellcheck="false"
+          :value="textValue"
+          :title="textValue"
+          :disabled="disabled"
+          @input="emit($event.target.value)"
+        />
+        <button type="button" class="compact" :disabled="disabled" @click="pickAsset">选择</button>
+      </template>
+      <template v-else-if="attr.type === 5 || attr.type === 6 || attr.type === 7 || attr.type === 8">
+        <select :value="selectValue" class="grow" :disabled="disabled" @change="emit(Number($event.target.value))">
+          <option v-if="!options.length" :value="0">（没有可选项）</option>
+          <option v-for="option in options" :key="'opt-' + option.value" :value="option.value">{{ option.label }}</option>
+        </select>
+      </template>
+      <template v-else-if="attr.type === 2">
+        <textarea
+          class="text-area"
+          spellcheck="false"
+          :value="textValue"
+          :disabled="disabled"
+          @input="emit($event.target.value)"
+        ></textarea>
+      </template>
+      <template v-else>
+        <input
+          class="num-input"
+          type="number"
+          :value="numberValue"
+          :disabled="disabled"
+          @input="emit(Number($event.target.value))"
+        />
+      </template>
     </template>
   </div>
 </template>
@@ -48,6 +69,10 @@
 <script>
 const { ipcRenderer } = window.require('electron')
 const path = window.require('path')
+
+function isRef(value) {
+  return Boolean(value && typeof value === 'object' && 'source' in value && 'index' in value)
+}
 
 export default {
   name: 'FieldControl',
@@ -66,6 +91,12 @@ export default {
         return []
       },
     },
+    locals: {
+      type: Array,
+      default() {
+        return []
+      },
+    },
     prefixPath: {
       type: String,
       default: '',
@@ -75,15 +106,35 @@ export default {
       default: false,
     },
   },
+  data() {
+    return {
+      constantValue: '',
+    }
+  },
   computed: {
+    refChoice() {
+      if (!isRef(this.modelValue)) return 'const'
+      const ref = this.modelValue
+      return ref.source + ':' + ref.index
+    },
+    showConstant() {
+      if (this.attr.type === 10) return false
+      if (!this.attr.allowRef) return true
+      return !isRef(this.modelValue)
+    },
+    slotChoice() {
+      return isRef(this.modelValue) ? this.modelValue.source + ':' + this.modelValue.index : ''
+    },
     boolValue() {
       return this.modelValue === true || this.modelValue === 1 || this.modelValue === '1'
     },
     textValue() {
-      return this.modelValue === undefined || this.modelValue === null ? '' : String(this.modelValue)
+      const value = isRef(this.modelValue) ? this.constantValue : this.modelValue
+      return value === undefined || value === null ? '' : String(value)
     },
     numberValue() {
-      const number = Number(this.modelValue)
+      const value = isRef(this.modelValue) ? this.constantValue : this.modelValue
+      const number = Number(value)
       return Number.isFinite(number) ? number : 0
     },
     selectValue() {
@@ -91,9 +142,33 @@ export default {
       return Number.isFinite(number) ? number : 0
     },
   },
+  watch: {
+    modelValue: {
+      immediate: true,
+      handler(value) {
+        if (!isRef(value)) this.constantValue = value
+      },
+    },
+  },
   methods: {
     emit(value) {
+      this.constantValue = value
       this.$emit('update:modelValue', value)
+    },
+    onRefChoiceChange(event) {
+      const choice = event.target.value
+      if (choice === 'const') {
+        this.emit(this.constantValue)
+        return
+      }
+      const [source, index] = choice.split(':')
+      this.$emit('update:modelValue', { source, index: Number(index) })
+    },
+    onSlotChange(event) {
+      const choice = event.target.value
+      if (!choice) return
+      const [source, index] = choice.split(':')
+      this.$emit('update:modelValue', { source, index: Number(index) })
     },
     async pickAsset() {
       if (this.disabled) return
@@ -128,6 +203,12 @@ export default {
   position: static;
 }
 
+.source-select {
+  flex: 0 0 108px;
+  height: 28px;
+  font-size: 12px;
+}
+
 .grow {
   flex: 1 1 0;
   min-width: 0;
@@ -135,7 +216,7 @@ export default {
 }
 
 .num-input {
-  width: 120px;
+  width: 100px;
   height: 28px;
 }
 

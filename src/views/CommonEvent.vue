@@ -18,6 +18,7 @@
         >
           <span class="ce-id">#{{ pad(item.id) }}</span>
           <span class="ce-name">{{ item.name || '未命名' }}</span>
+          <span v-if="hasSignature(item)" class="ce-fn" :title="signatureText(item)">ƒ</span>
           <span class="ce-kind">{{ item.kind === 1 ? '脚本' : '命令' }}</span>
           <span v-if="item.trigger" class="ce-trigger">{{ item.trigger === 1 ? '自动' : '并行' }}</span>
         </li>
@@ -32,39 +33,44 @@
     <!-- 编辑区 -->
     <section v-if="currentEvent" class="panel edit-panel">
       <div class="ce-head">
-        <input
-          ref="nameInput"
-          v-model="currentEvent.name"
-          class="name-input"
-          spellcheck="false"
-          placeholder="公共事件名称"
-          @change="commitList"
-        />
-        <div class="segmented">
-          <button :class="{ active: currentEvent.kind === 0 }" @click="switchKind(0)">命令列表</button>
-          <button disabled title="脚本模式下一步接入">脚本</button>
+        <div class="ce-head-row">
+          <input
+            ref="nameInput"
+            v-model="currentEvent.name"
+            class="name-input"
+            spellcheck="false"
+            placeholder="公共事件名称"
+            @change="commitList"
+          />
+          <div class="segmented">
+            <button :class="{ active: currentEvent.kind === 0 }" @click="switchKind(0)">命令列表</button>
+            <button disabled title="脚本模式下一步接入">脚本</button>
+          </div>
+          <span class="head-meta">{{ refCount }} 处引用 · {{ currentEvent.commands.length }} 条命令</span>
         </div>
-        <label class="inline-field">
-          触发
-          <select v-model.number="currentEvent.trigger" @change="commitList">
-            <option :value="0">无</option>
-            <option :value="1">自动执行</option>
-            <option :value="2">并行处理</option>
-          </select>
-        </label>
-        <label v-if="currentEvent.trigger" class="inline-field">
-          开关
-          <select v-model.number="currentEvent.switchId" @change="commitList">
-            <option :value="0">不使用</option>
-            <option v-for="(item, index) in switchItems" :key="'sw-' + index" :value="index">
-              #{{ index }} {{ item.label }}
-            </option>
-          </select>
-        </label>
-        <span class="head-meta">{{ refCount }} 处引用 · {{ currentEvent.commands.length }} 条命令</span>
-        <button class="ghost" :class="{ active: detailOpen }" title="展开/收起详情" @click="detailOpen = !detailOpen">
-          详情
-        </button>
+        <div class="ce-head-row sub">
+          <label class="inline-field">
+            触发
+            <select v-model.number="currentEvent.trigger" @change="commitList">
+              <option :value="0">无</option>
+              <option :value="1">自动执行</option>
+              <option :value="2">并行处理</option>
+            </select>
+          </label>
+          <label v-if="currentEvent.trigger" class="inline-field">
+            开关
+            <select v-model.number="currentEvent.switchId" @change="commitList">
+              <option :value="0">不使用</option>
+              <option v-for="(item, index) in switchItems" :key="'sw-' + index" :value="index">
+                #{{ index }} {{ item.label }}
+              </option>
+            </select>
+          </label>
+          <button class="ghost" :title="signatureSummary" @click="signatureVisible = true">参数与返回…</button>
+          <button class="ghost" :class="{ active: detailOpen }" title="展开/收起详情" @click="detailOpen = !detailOpen">
+            详情
+          </button>
+        </div>
       </div>
 
       <div class="command-area">
@@ -131,7 +137,8 @@
       <div class="panel-head">快捷键</div>
       <p class="detail-empty">Insert 插入 · Enter 编辑 · Delete 删除 · Ctrl+↑/↓ 移动 · Ctrl+Z/Y 撤销重做</p>
       <div class="panel-head">签名</div>
-      <p class="detail-empty">参数 / 局部变量 / 返回值在后续步骤接入。</p>
+      <p v-if="!hasSignature(currentEvent)" class="detail-empty">没有参数/局部变量/返回值。</p>
+      <p v-else class="detail-empty">{{ signatureText(currentEvent) }}</p>
     </section>
 
     <Teleport v-if="currentEvent && currentEvent.kind === 0" to="#editor-tools">
@@ -187,6 +194,12 @@
       :context="formContext"
       @save="saveCommand"
     />
+    <SignatureForm
+      v-if="currentEvent"
+      v-model:visible="signatureVisible"
+      :event="currentEvent"
+      @save="saveSignature"
+    />
   </div>
 
   <div v-else class="empty-state">
@@ -199,6 +212,7 @@
 import Icon from '@/components/Icon.vue'
 import CommandPicker from '@/components/event/CommandPicker.vue'
 import CommandForm from '@/components/event/CommandForm.vue'
+import SignatureForm from '@/components/event/SignatureForm.vue'
 import {
   CATEGORY_DEFS,
   canMoveCommand,
@@ -223,7 +237,7 @@ function clone(value) {
 
 export default {
   name: 'CommonEvent',
-  components: { Icon, CommandPicker, CommandForm },
+  components: { Icon, CommandPicker, CommandForm, SignatureForm },
   data() {
     return {
       events: [],
@@ -239,6 +253,7 @@ export default {
       pickerPosition: 0,
       formVisible: false,
       formIndex: -1,
+      signatureVisible: false,
       undoStack: [],
       redoStack: [],
     }
@@ -304,7 +319,19 @@ export default {
         switchItems: this.switchItems,
         variableItems: this.variableItems,
         dbLists: this.dbLists,
+        callerEvent: this.currentEvent,
       }
+    },
+    signatureSummary() {
+      if (!this.currentEvent) return ''
+      const params = (this.currentEvent.params || []).map((item) => `${item.name || '参数'}(${this.typeText(item.type)})`)
+      const locals = (this.currentEvent.locals || []).map((item) => item.name || '局部')
+      const returns = (this.currentEvent.returns || []).map((item) => item.name || '结果')
+      const parts = []
+      if (params.length) parts.push(`参数 ${params.length}：${params.join('、')}`)
+      if (locals.length) parts.push(`局部 ${locals.length}：${locals.join('、')}`)
+      if (returns.length) parts.push(`返回 ${returns.join('、')}`)
+      return parts.length ? parts.join('；') : '没有参数/局部变量/返回值'
     },
     pickerGroups() {
       return CATEGORY_DEFS.map((category) => ({
@@ -525,6 +552,39 @@ export default {
       this.currentEvent.commands.splice(this.formIndex, 1, command)
       this.commitList()
     },
+    saveSignature(payload) {
+      if (!this.currentEvent) return
+      this.currentEvent.params = payload.params
+      this.currentEvent.locals = payload.locals
+      this.currentEvent.returns = payload.returns
+      if (payload.returnSource) this.currentEvent.returnSource = payload.returnSource
+      else delete this.currentEvent.returnSource
+      this.commitList()
+      this.signatureVisible = false
+    },
+    hasSignature(event) {
+      if (!event) return false
+      return Boolean(
+        (event.params || []).length || (event.locals || []).length || (event.returns || []).length
+      )
+    },
+    signatureText(event) {
+      if (!event) return ''
+      const parts = []
+      if ((event.params || []).length) {
+        parts.push(`参数 ${event.params.map((item) => item.name || '?').join('、')}`)
+      }
+      if ((event.locals || []).length) {
+        parts.push(`局部 ${event.locals.map((item) => item.name || '?').join('、')}`)
+      }
+      if ((event.returns || []).length) {
+        parts.push(`返回 ${event.returns.map((item) => item.name || '?').join('、')}`)
+      }
+      return parts.join(' · ')
+    },
+    typeText(type) {
+      return type === 1 ? '字符串' : type === 2 ? '布尔' : type === 3 ? '任意' : '数字'
+    },
     deleteSelected() {
       if (!this.currentEvent || this.selectedCommand < 0) return
       const commands = this.currentEvent.commands
@@ -710,6 +770,13 @@ export default {
   white-space: nowrap;
 }
 
+.ce-fn {
+  flex: 0 0 auto;
+  color: var(--accent);
+  font-size: 12px;
+  font-style: italic;
+}
+
 .ce-kind,
 .ce-trigger {
   flex: 0 0 auto;
@@ -742,17 +809,23 @@ export default {
 .ce-head {
   flex: 0 0 auto;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 10px;
+  flex-direction: column;
+  gap: 6px;
   padding-bottom: 10px;
   border-bottom: 1px solid var(--border);
 }
 
+.ce-head-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
 .name-input {
   position: static;
-  flex: 1 1 160px;
-  min-width: 120px;
+  flex: 1 1 220px;
+  min-width: 140px;
   height: 30px;
   padding: 0 10px;
   font-size: 14px;

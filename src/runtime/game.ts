@@ -468,7 +468,7 @@ export class Game {
       return true
     }
     if (!commonEvent.commands.length) return true
-    this.interpreter = new Interpreter(this, commonEvent.commands)
+    this.interpreter = new Interpreter(this, commonEvent.commands, commonEvent)
     this.interpreter.start()
     return true
   }
@@ -675,3 +675,4 @@ export class Game {
     return { x: Math.round(this.camX), y: Math.round(this.camY), mapWidth, mapHeight }
   }
 }
+

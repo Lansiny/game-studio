@@ -13,8 +13,9 @@
           :attr="attr"
           :modelValue="draft.value[attr.id]"
           :options="optionsFor(attr)"
+          :locals="callerLocals"
           :prefixPath="context.prefixPath"
-          @update:modelValue="setValue(attr, $event)"
+          @update:modelValue="setFieldValue(attr, $event)"
         />
       </div>
 
@@ -80,19 +81,61 @@
       </template>
 
       <template v-if="isCall">
-        <div class="section-head"><span>调用信息</span></div>
-        <div class="section-empty">
-          目标签名：{{ targetSignature }}
-        </div>
-        <div class="form-row">
-          <label>结果变量</label>
-          <select v-model.number="draft.extra.storeVariableId" class="grow">
-            <option :value="0">丢弃返回值</option>
-            <option v-for="item in variableOptions" :key="'ret-' + item.value" :value="item.value">
-              {{ item.label }}
-            </option>
-          </select>
-        </div>
+        <div class="section-head"><span>调用参数</span></div>
+        <div v-if="!targetEvent" class="section-empty">先选择公共事件。</div>
+        <template v-else>
+          <div v-if="targetParams.length" class="arg-list">
+            <div v-for="(param, index) in targetParams" :key="'arg-' + index" class="arg-row">
+              <span class="arg-name" :title="param.name">
+                {{ param.name || '参数' + (index + 1) }}
+                <em>{{ typeLabel(param.type) }}</em>
+              </span>
+              <select v-model.number="args[index].kind" class="arg-kind">
+                <option :value="0">常量</option>
+                <option :value="1">全局变量</option>
+                <option :value="2">参数/局部</option>
+              </select>
+              <input
+                v-if="args[index].kind === 0"
+                v-model="args[index].value"
+                class="grow"
+                :type="param.type === 1 ? 'text' : 'number'"
+                :placeholder="String(param.default === null || param.default === undefined ? '' : param.default)"
+              />
+              <select v-else-if="args[index].kind === 1" v-model.number="args[index].refIndex" class="grow">
+                <option v-for="item in variableOptions" :key="'av-' + item.value" :value="item.value">{{ item.label }}</option>
+              </select>
+              <select v-else v-model="args[index].ref" class="grow">
+                <option v-if="!callerLocals.length" value="">（当前事件没有参数/局部变量）</option>
+                <option v-for="slot in callerLocals" :key="'as-' + slot.source + slot.index" :value="slot.source + ':' + slot.index">
+                  {{ slot.source === 'param' ? '参数' : '局部' }}·{{ slot.label }}
+                </option>
+              </select>
+            </div>
+          </div>
+          <div v-else class="section-empty">该事件没有参数。</div>
+
+          <div v-if="targetReturns.length" class="form-row">
+            <label>结果</label>
+            <div class="result-row">
+              <select v-model="storeMode" class="arg-kind">
+                <option value="none">丢弃</option>
+                <option value="global">存到全局变量</option>
+                <option value="local">存到参数/局部</option>
+              </select>
+              <select v-if="storeMode === 'global'" v-model.number="storeIndex" class="grow">
+                <option v-for="item in variableOptions" :key="'st-' + item.value" :value="item.value">{{ item.label }}</option>
+              </select>
+              <select v-if="storeMode === 'local'" v-model="storeLocal" class="grow">
+                <option v-if="!callerLocals.length" value="">（当前事件没有参数/局部变量）</option>
+                <option v-for="slot in callerLocals" :key="'stl-' + slot.source + slot.index" :value="slot.source + ':' + slot.index">
+                  {{ slot.source === 'param' ? '参数' : '局部' }}·{{ slot.label }}
+                </option>
+              </select>
+            </div>
+          </div>
+          <p v-else class="section-empty">该事件没有返回值。</p>
+        </template>
       </template>
     </div>
 
@@ -142,6 +185,10 @@ export default {
   data() {
     return {
       draft: { key: '', indent: 0, value: {}, extra: {} },
+      args: [],
+      storeMode: 'none',
+      storeIndex: 0,
+      storeLocal: '',
       operators: [
         { value: 0, label: '等于' },
         { value: 1, label: '大于等于' },
@@ -182,16 +229,29 @@ export default {
         label: `#${item.id === undefined ? index : item.id} ${item.label}`,
       }))
     },
-    targetSignature() {
-      const targetId = Number(this.draft.value[this.commonEventAttrId] || 0)
-      const target = (this.context.commonEvents || []).find((item) => item.id === targetId)
-      if (!target) return '未选择公共事件'
-      const params = target.params || []
-      const returns = target.returns || []
-      const parts = []
-      if (params.length) parts.push(`参数 ${params.length} 个：${params.map((item) => item.name).join('、')}`)
-      if (returns.length) parts.push(`返回 ${returns.length} 个`)
-      return parts.length ? parts.join('；') : '无参数、无返回值'
+    targetEvent() {
+      const id = Number(this.draft.value[this.commonEventAttrId] || 0)
+      return (this.context.commonEvents || []).find((item) => Number(item.id) === id) || null
+    },
+    targetParams() {
+      return this.targetEvent ? this.targetEvent.params || [] : []
+    },
+    targetReturns() {
+      return this.targetEvent ? this.targetEvent.returns || [] : []
+    },
+    callerLocals() {
+      const event = this.context.callerEvent
+      const list = []
+      if (!event) return list
+      for (let index = 0; index < (event.params || []).length; index++) {
+        const param = event.params[index]
+        list.push({ source: 'param', index, label: param.name || `参数${index + 1}`, type: param.type })
+      }
+      for (let index = 0; index < (event.locals || []).length; index++) {
+        const param = event.locals[index]
+        list.push({ source: 'local', index, label: param.name || `局部${index + 1}`, type: param.type })
+      }
+      return list
     },
     commonEventAttrId() {
       const attr = this.fields.find((item) => item.label === '公共事件')
@@ -210,9 +270,75 @@ export default {
       if (!this.draft.extra) this.draft.extra = {}
       for (const attr of this.fields) {
         if (this.draft.value[attr.id] === undefined) this.draft.value[attr.id] = this.defaultFor(attr)
+        if (attr.type === 10) {
+          const value = this.draft.value[attr.id]
+          const isRef = value && typeof value === 'object' && 'source' in value && 'index' in value
+          if (!isRef) {
+            const first = this.callerLocals[0]
+            this.draft.value[attr.id] = first
+              ? { source: first.source, index: first.index }
+              : 0
+          }
+        }
       }
       if (this.isIf && !Array.isArray(this.draft.extra.conditions)) this.draft.extra.conditions = []
-      if (this.isCall && this.draft.extra.storeVariableId === undefined) this.draft.extra.storeVariableId = 0
+      if (this.isCall) {
+        this.syncArgs()
+        const store = this.draft.extra.store
+        if (store && Number(store.kind) === 1) {
+          this.storeMode = 'local'
+          this.storeLocal = `${store.source === 'param' ? 'param' : 'local'}:${Number(store.index) || 0}`
+        } else if (store || Number(this.draft.extra.storeVariableId) > 0) {
+          this.storeMode = 'global'
+          this.storeIndex = store ? Number(store.index) || 0 : Number(this.draft.extra.storeVariableId) || 0
+        } else {
+          this.storeMode = 'none'
+        }
+      } else {
+        this.args = []
+        this.storeMode = 'none'
+      }
+    },
+    syncArgs() {
+      const existing = Array.isArray(this.draft.extra.args) ? this.draft.extra.args : []
+      this.args = this.targetParams.map((param, index) => {
+        const old = existing[index]
+        if (old && typeof old === 'object' && 'kind' in old) {
+          const kind = Number(old.kind) || 0
+          return {
+            kind,
+            value: old.value === undefined || old.value === null ? param.default : old.value,
+            refIndex: kind === 1 ? Number(old.value) || 0 : 0,
+            ref: kind === 2 ? `${old.source === 'param' ? 'param' : 'local'}:${Number(old.index) || 0}` : '',
+          }
+        }
+        return {
+          kind: 0,
+          value: param.default === undefined || param.default === null ? this.defaultForType(param.type) : param.default,
+          refIndex: 0,
+          ref: '',
+        }
+      })
+      this.draft.extra.args = this.args
+    },
+    defaultForType(type) {
+      if (type === 1) return ''
+      if (type === 2) return false
+      return 0
+    },
+    typeLabel(type) {
+      return type === 1 ? '字符串' : type === 2 ? '布尔' : type === 3 ? '任意' : '数字'
+    },
+    normalizeConst(value, type) {
+      if (type === 1) return String(value === undefined || value === null ? '' : value)
+      if (type === 2) return Boolean(value)
+      if (type === 3) return value
+      const number = Number(value)
+      return Number.isFinite(number) ? number : 0
+    },
+    setFieldValue(attr, value) {
+      this.setValue(attr, value)
+      if (attr.label === '公共事件') this.syncArgs()
     },
     defaultFor(attr) {
       if (attr.type === 2) return ''
@@ -300,6 +426,39 @@ export default {
       condition.attrId = attrs.length ? attrs[0].value : 0
     },
     save() {
+      if (this.isCall && this.targetEvent) {
+        this.draft.extra.args = this.args.map((arg, index) => {
+          const param = this.targetParams[index] || { type: 0 }
+          if (arg.kind === 1) return { kind: 1, value: Number(arg.refIndex) || 0 }
+          if (arg.kind === 2) {
+            const [source, refIndex] = String(arg.ref || 'local:0').split(':')
+            return { kind: 2, source: source === 'param' ? 'param' : 'local', index: Number(refIndex) || 0 }
+          }
+          return { kind: 0, value: this.normalizeConst(arg.value, param.type) }
+        })
+        if (this.targetReturns.length) {
+          if (this.storeMode === 'global') {
+            this.draft.extra.store = { kind: 0, index: Math.max(0, Number(this.storeIndex) || 0) }
+            this.draft.extra.storeVariableId = Math.max(0, Number(this.storeIndex) || 0)
+          } else if (this.storeMode === 'local') {
+            const [source, index] = String(this.storeLocal || 'local:0').split(':')
+            this.draft.extra.store = {
+              kind: 1,
+              source: source === 'param' ? 'param' : 'local',
+              index: Number(index) || 0,
+            }
+            this.draft.extra.storeVariableId = 0
+          } else {
+            delete this.draft.extra.store
+            this.draft.extra.storeVariableId = 0
+          }
+        } else {
+          delete this.draft.extra.store
+          this.draft.extra.storeVariableId = 0
+        }
+      } else if (this.isCall) {
+        this.draft.extra.args = []
+      }
       this.$emit('save', clone(this.draft))
       this.$emit('update:visible', false)
     },
@@ -312,6 +471,13 @@ export default {
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.command-form :deep(input),
+.command-form :deep(select),
+.command-form :deep(textarea),
+.command-form :deep(button) {
+  position: static;
 }
 
 .form-row {
@@ -346,6 +512,54 @@ export default {
   color: var(--text-dim);
   font-size: 12px;
   line-height: 1.5;
+}
+
+.arg-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.arg-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.arg-name {
+  flex: 0 0 124px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.arg-name em {
+  margin-left: 4px;
+  color: var(--text-dim);
+  font-style: normal;
+  font-size: 11px;
+}
+
+.arg-kind {
+  flex: 0 0 96px;
+  height: 28px;
+  font-size: 12px;
+}
+
+.arg-row .grow,
+.result-row .grow {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 28px;
+  font-size: 12px;
+}
+
+.result-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .condition-row {

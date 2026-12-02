@@ -108,7 +108,7 @@ async function run() {
     active: document.querySelector('.ce-row.active') ? document.querySelector('.ce-row.active').innerText : '',
     nameFocused: document.activeElement === document.querySelector('.name-input'),
   })`)
-  check('create event', JSON.parse(created).rows === 3, created)
+  check('create event', JSON.parse(created).rows === 5, created)
 
   // 改名
   await js(`(() => {
@@ -233,6 +233,93 @@ async function run() {
   const afterRedo = await js(`document.querySelectorAll('.command-row').length`)
   check('redo restores else', afterRedo === 4, afterRedo)
 
+  // 签名弹窗：查看模板里的 #4 加法
+  await js(`(() => {
+    const row = Array.from(document.querySelectorAll('.ce-row')).find((el) => el.innerText.includes('加法'))
+    if (row) row.click()
+  })()`)
+  await sleep(300)
+  await js(`(() => {
+    const button = Array.from(document.querySelectorAll('.ce-head button')).find((el) => el.title.includes('参数'))
+    if (button) button.click()
+  })()`)
+  await sleep(500)
+  const signature = await js(`JSON.stringify({
+    open: !!document.querySelector('.signature'),
+    params: document.querySelectorAll('.signature .block:nth-of-type(1) .row').length,
+    locals: document.querySelectorAll('.signature .block:nth-of-type(2) .row').length,
+    returnChecked: document.querySelector('.return-config input[type=checkbox]') ? document.querySelector('.return-config input[type=checkbox]').checked : false,
+  })`)
+  check('signature form', JSON.parse(signature).open && JSON.parse(signature).params === 2, signature)
+  await js(`(() => {
+    const button = Array.from(document.querySelectorAll('.modal-footer button')).find((el) => el.innerText.trim() === '取消')
+    if (button) button.click()
+  })()`)
+  await sleep(300)
+
+  // 回到冒烟事件，插入“公共事件”调用并填实参
+  await js(`(() => {
+    const row = Array.from(document.querySelectorAll('.ce-row')).find((el) => el.innerText.includes('冒烟事件'))
+    if (row) row.click()
+  })()`)
+  await sleep(300)
+  const lastIndex = await js(`document.querySelectorAll('.command-row').length - 1`)
+  await js(`(() => { const rows = document.querySelectorAll('.command-row'); if (rows[rows.length - 1]) rows[rows.length - 1].click() })()`)
+  await sleep(200)
+  await js(`(() => {
+    const button = Array.from(document.querySelectorAll('#editor-tools .tool-button')).find((el) => el.title.includes('插入命令'))
+    if (button) button.click()
+  })()`)
+  await sleep(400)
+  await js(`(() => {
+    const category = Array.from(document.querySelectorAll('.categories li')).find((el) => el.innerText.includes('流程控制'))
+    if (category) category.click()
+  })()`)
+  await sleep(200)
+  await js(`(() => {
+    const item = Array.from(document.querySelectorAll('.commands li')).find((el) => el.innerText.includes('公共事件'))
+    if (item) item.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+  })()`)
+  await sleep(500)
+  const callForm = await js(`JSON.stringify({
+    open: !!document.querySelector('.command-form'),
+    rows: document.querySelectorAll('.command-form .form-row').length,
+    args: document.querySelectorAll('.arg-row').length,
+  })`)
+  check('call form opens', JSON.parse(callForm).open, callForm)
+
+  await js(`(() => {
+    const row = Array.from(document.querySelectorAll('.command-form .form-row')).find((el) => el.innerText.includes('公共事件'))
+    if (!row) return
+    const select = row.querySelector('select')
+    select.value = '4'
+    select.dispatchEvent(new Event('change', { bubbles: true }))
+  })()`)
+  await sleep(400)
+  const callArgs = await js(`document.querySelectorAll('.arg-row').length`)
+  check('call args rendered', callArgs === 2, callArgs)
+  await js(`(() => {
+    const inputs = document.querySelectorAll('.arg-row input')
+    if (inputs[0]) { inputs[0].value = '3'; inputs[0].dispatchEvent(new Event('input', { bubbles: true })) }
+    if (inputs[1]) { inputs[1].value = '4'; inputs[1].dispatchEvent(new Event('input', { bubbles: true })) }
+    const resultSelect = document.querySelector('.result-row select')
+    if (resultSelect) {
+      resultSelect.value = 'global'
+      resultSelect.dispatchEvent(new Event('change', { bubbles: true }))
+    }
+  })()`)
+  await sleep(300)
+  await js(`(() => {
+    const button = Array.from(document.querySelectorAll('.modal-footer button')).find((el) => el.innerText.trim() === '确定')
+    if (button) button.click()
+  })()`)
+  await sleep(500)
+  const callRow = await js(`JSON.stringify({
+    commands: Array.from(document.querySelectorAll('.command-row')).map((el) => el.innerText.replace(/\\s+/g, ' ').trim()),
+    argsPresent: Array.from(document.querySelectorAll('.command-row')).some((el) => el.innerText.includes('加法')),
+  })`)
+  check('call command inserted', JSON.parse(callRow).commands.length === 5, callRow)
+
   // 保存并检查文件
   win.webContents.send('menu-action', 'saveAll')
   await sleep(800)
@@ -255,9 +342,13 @@ async function run() {
     createdEvent && createdEvent.commands.map((command) => command.key)
   )
 
-  fs.mkdirSync(path.join(root, '.tools', 'preview'), { recursive: true })
-  const shot = await win.webContents.capturePage()
-  fs.writeFileSync(path.join(root, '.tools', 'preview', 'common-event-edited.png'), shot.toPNG())
+  try {
+    fs.mkdirSync(path.join(root, '.tools', 'preview'), { recursive: true })
+    const shot = await win.webContents.capturePage()
+    fs.writeFileSync(path.join(root, '.tools', 'preview', 'common-event-edited.png'), shot.toPNG())
+  } catch (err) {
+    log('capture skipped', String(err))
+  }
 
   const failed = results.filter((item) => !item.ok)
   log('SUMMARY', JSON.stringify({ total: results.length, failed: failed.length }))

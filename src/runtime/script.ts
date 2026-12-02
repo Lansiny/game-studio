@@ -15,7 +15,10 @@ export async function runScriptCommonEvent(
   storeVariableId: number
 ): Promise<unknown> {
   const fn = compileScript(commonEvent)
-  const result = await fn(game, args)
+  const bound = (commonEvent.params || []).map((param, index) =>
+    args[index] === undefined ? param.default : args[index]
+  )
+  const result = await fn(game, bound)
   if (storeVariableId > 0) {
     game.setVariable(storeVariableId, Number(result) || 0)
   }

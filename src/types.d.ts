@@ -6,6 +6,15 @@ export type AttrType = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10
 /** 属性取值：字符串、数值、开关（0/1）或引用下标 */
 export type AttrValue = string | number | boolean | null
 
+/** 命令参数引用：取当前公共事件帧的参数或局部变量 */
+export interface ValueRef {
+  source: 'param' | 'local'
+  index: number
+}
+
+/** 命令参数的存储值：常量或引用 */
+export type CommandValue = AttrValue | ValueRef
+
 export interface Attr {
   /** 类内唯一编号，删除后不复用 */
   id: number
@@ -21,6 +30,8 @@ export interface Attr {
   quoteDB?: 'gameDB' | 'storeDB' | 'systemDB' | ''
   /** 仅 type 6：选项名称 */
   options: string[]
+  /** type 1/2 时允许改成取参数或局部变量 */
+  allowRef?: boolean
 }
 
 export interface DataItem {
@@ -120,7 +131,7 @@ export interface Command {
   key: string
   /** 分支层级，编辑器维护 */
   indent: number
-  value: Record<number, AttrValue>
+  value: Record<number, CommandValue>
   /** 动态参数：公共事件实参、条件分支的条件列表 */
   extra?: Record<string, unknown>
 }
