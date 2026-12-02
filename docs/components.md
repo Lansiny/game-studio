@@ -62,10 +62,27 @@
 - 显示文本：对象取 `item[label]`，字符串直接用；都是空的则显示 `<空>`。`title` 悬停显示全名。
 - `ondblclick` 目前没有调用方。
 
+## Modal
+
+`src/components/Modal.vue`：通用弹窗。`teleport` 到 body，props `visible` / `title` / `width`，footer 插槽放按钮；Esc 与点遮罩关闭；打开时锁滚动。内部表单控件统一 `position: static`（全局 `input/select/textarea` 是绝对定位，直接放进弹窗会跑到左上角）。
+
+## 事件编辑器组件
+
+`src/components/event/` 与 `src/event/commandMeta.js`，供公共事件编辑器使用：
+
+- `CommandPicker.vue`：两栏选择器。props `visible` / `groups`（`[{ id, label, items }]`），emit `pick`（命令 key）与 `update:visible`；顶部分类、右侧命令列表与搜索，双击/Enter 插入。
+- `CommandForm.vue`：按命令类属性生成表单。props `visible` / `command` / `commandClass` / `context`；跳过 type 0（隐藏处理器）；`if` 内嵌条件列表编辑器；`callCommonEvent` 生成实参行与结果存储行；emit `save`。
+- `SignatureForm.vue`：参数表（名称/类型/默认值，≤8）、局部变量表（≤16）、返回值表；命令型只能 1 个返回并选来源，脚本型可多条；emit `save`。
+- `DefaultValueEditor.vue`：按类型渲染默认值控件（数字、字符串、开关、任意）。
+- `src/components/fields/FieldControl.vue`：通用字段控件，覆盖属性类型 1–8、10；`allowRef` 时显示「常量 / 参数·x / 局部·y」来源切换；type 4 走 `dialog:open` 并限制目录；type 10 只列当前事件的参数与局部变量。
+- `src/event/commandMeta.js`：命令分类（`CATEGORY_DEFS`）、图标、标签去前缀、命令摘要、缩进计算、`if/else/endIf` 结构查找与删除范围、移动限制、编号生成。
+
+`src/views/CommonEvent.vue` 是它们的使用方：三栏布局、列表、命令列表、撤销栈与 store 写回。
+
 ## 菜单
 
 菜单不是组件：使用 Electron 原生菜单，模板与状态在主进程（`src/menu.ts` + `background.ts`）。渲染进程只负责用 `ipcRenderer.on('menu-action')` 接收点击、用 `ipcRenderer.send('menu-state', isOpened)` 通知主进程重建菜单。
 
 ## 其他
 
-`Tree` / 对话框这类控件还没有需求，等对应的编辑器做起来再按实际交互重写。
+`Tree` 与更通用的对话框控件还没有需求，等对应编辑器做起来再按实际交互重写。

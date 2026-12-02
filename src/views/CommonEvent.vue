@@ -44,9 +44,9 @@
           />
           <div class="segmented">
             <button :class="{ active: currentEvent.kind === 0 }" @click="switchKind(0)">命令列表</button>
-            <button disabled title="脚本模式下一步接入">脚本</button>
+            <button :class="{ active: currentEvent.kind === 1 }" @click="switchKind(1)">脚本</button>
           </div>
-          <span class="head-meta">{{ refCount }} 处引用 · {{ currentEvent.commands.length }} 条命令</span>
+          <span class="head-meta">{{ headSummary }}</span>
         </div>
         <div class="ce-head-row sub">
           <label class="inline-field">
@@ -73,7 +73,7 @@
         </div>
       </div>
 
-      <div class="command-area">
+      <div v-if="currentEvent.kind === 0" class="command-area">
         <ul
           v-if="rows.length"
           ref="commandList"
@@ -100,6 +100,38 @@
           <Icon name="list" />
           <p>还没有命令。点工具栏「插入命令」开始（Insert）。</p>
         </div>
+      </div>
+
+      <div v-else class="script-area">
+        <div class="script-head">
+          <span class="script-meta">
+            {{ (currentEvent.params || []).length }} 参数 ·
+            {{ (currentEvent.locals || []).length }} 局部 ·
+            {{ (currentEvent.returns || []).length }} 返回
+          </span>
+          <button class="ghost" @click="signatureVisible = true">参数与返回…</button>
+          <button class="ghost" @click="checkScript">语法检查</button>
+        </div>
+        <div class="script-editor">
+          <pre ref="scriptGutter" class="script-gutter">{{ scriptLineNumbers }}</pre>
+          <textarea
+            ref="scriptInput"
+            v-model="currentEvent.script.body"
+            class="script-text"
+            spellcheck="false"
+            placeholder="// 可用：game、args；返回值用 return"
+            @input="onScriptInput"
+            @change="commitScript"
+            @scroll="syncScriptScroll"
+            @keydown.tab.prevent="insertTab"
+          ></textarea>
+        </div>
+        <p class="script-hint">
+          可用 <code>game</code>、<code>args</code>；参数按顺序在 <code>args</code> 里，也可用
+          <code>game.getLocal(name)</code> / <code>game.setLocal(name, value)</code> 访问参数与局部变量；返回值用 <code>return</code>。
+        </p>
+        <p v-if="scriptError" class="script-error">{{ scriptError }}</p>
+        <p v-else-if="scriptOk" class="script-ok">语法正确</p>
       </div>
     </section>
 
@@ -185,6 +217,18 @@
       </div>
     </Teleport>
 
+    <Teleport v-if="currentEvent && currentEvent.kind === 1" to="#editor-tools">
+      <span class="divider"></span>
+      <div class="tool-group">
+        <button class="tool-button" title="语法检查" @click="checkScript">
+          <Icon name="code" />
+        </button>
+        <button class="tool-button" title="参数与返回…" @click="signatureVisible = true">
+          <Icon name="list" />
+        </button>
+      </div>
+    </Teleport>
+
     <CommandPicker v-model:visible="pickerVisible" :groups="pickerGroups" @pick="insertPicked" />
     <CommandForm
       v-if="currentEvent"
@@ -254,6 +298,9 @@ export default {
       formVisible: false,
       formIndex: -1,
       signatureVisible: false,
+      scriptError: '',
+      scriptOk: false,
+      scriptTimer: null,
       undoStack: [],
       redoStack: [],
     }
@@ -376,6 +423,19 @@ export default {
     canDelete() {
       return Boolean(this.selectedCommandData && this.selectedCommandData.key !== 'endIf')
     },
+    headSummary() {
+      const event = this.currentEvent
+      if (!event) return ''
+      if (event.kind === 1) return `${this.refCount} 处引用 · 脚本 ${this.scriptLineNumbers.split('\n').length} 行`
+      return `${this.refCount} 处引用 · ${(event.commands || []).length} 条命令`
+    },
+    scriptLineNumbers() {
+      const body = (this.currentEvent && this.currentEvent.script && this.currentEvent.script.body) || ''
+      const count = Math.max(1, body.split('\n').length)
+      const lines = []
+      for (let index = 1; index <= count; index += 1) lines.push(index)
+      return lines.join('\n')
+    },
     canAddElse() {
       if (!this.currentEvent || this.selectedCommand < 0) return false
       const ifIndex = containingIf(this.currentEvent.commands, this.selectedCommand)
@@ -395,6 +455,12 @@ export default {
     this.loadData()
   },
   beforeDestroy() {
+    if (this.scriptTimer) {
+      clearTimeout(this.scriptTimer)
+      this.scriptTimer = null
+      const data = this.$store.state.data
+      if (data && typeof data === 'object' && Array.isArray(data.commonEvent)) this.commitList()
+    }
     this.saveData()
   },
   methods: {
@@ -433,9 +499,67 @@ export default {
       if (this.$refs.nameInput) this.$refs.nameInput.focus()
     },
     switchKind(kind) {
-      if (!this.currentEvent || kind !== 0) return
+      if (!this.currentEvent || this.currentEvent.kind === kind) return
+      if (kind === 1 && !this.currentEvent.script) this.currentEvent.script = { body: '' }
       this.currentEvent.kind = kind
+      this.selectedCommand = -1
+      this.scriptError = ''
+      this.scriptOk = false
       this.commitList()
+      if (kind === 1) {
+        this.$nextTick(() => {
+          if (this.$refs.scriptInput) this.$refs.scriptInput.focus()
+        })
+      }
+    },
+    checkScript() {
+      const event = this.currentEvent
+      if (!event) return false
+      const body = (event.script && event.script.body) || 'return undefined'
+      try {
+        new Function('game', 'args', body)
+        this.scriptError = ''
+        this.scriptOk = true
+        return true
+      } catch (error) {
+        const message = error && error.message ? error.message : String(error)
+        const stack = (error && error.stack) || ''
+        const matched = /<anonymous>:(\d+):(\d+)/.exec(stack)
+        this.scriptOk = false
+        this.scriptError = matched ? `第 ${matched[1]} 行：${message}` : message
+        return false
+      }
+    },
+    onScriptInput() {
+      this.scriptOk = false
+      if (this.scriptTimer) clearTimeout(this.scriptTimer)
+      this.scriptTimer = setTimeout(() => {
+        this.commitList()
+      }, 400)
+    },
+    commitScript() {
+      if (this.scriptTimer) {
+        clearTimeout(this.scriptTimer)
+        this.scriptTimer = null
+      }
+      this.commitList()
+    },
+    syncScriptScroll(event) {
+      if (this.$refs.scriptGutter) this.$refs.scriptGutter.scrollTop = event.target.scrollTop
+    },
+    insertTab(event) {
+      const textarea = this.$refs.scriptInput
+      const currentEvent = this.currentEvent
+      if (!textarea || !currentEvent || !currentEvent.script) return
+      const start = textarea.selectionStart
+      const end = textarea.selectionEnd
+      const value = currentEvent.script.body || ''
+      currentEvent.script.body = `${value.slice(0, start)}  ${value.slice(end)}`
+      this.$nextTick(() => {
+        textarea.selectionStart = start + 2
+        textarea.selectionEnd = start + 2
+      })
+      this.onScriptInput()
     },
     createEvent() {
       const event = {
@@ -1096,5 +1220,101 @@ export default {
 
 .tool-button:disabled {
   opacity: 0.35;
+}
+
+.script-area {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+}
+
+.script-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.script-meta {
+  color: var(--text-dim);
+  font-size: 12px;
+  margin-right: auto;
+}
+
+.script-editor {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-0);
+  overflow: hidden;
+}
+
+.script-gutter {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 10px 8px;
+  min-width: 42px;
+  text-align: right;
+  color: var(--text-dim);
+  background: var(--bg-1);
+  border-right: 1px solid var(--border);
+  font-family: 'Cascadia Code', 'Consolas', monospace;
+  font-size: 12px;
+  line-height: 20px;
+  overflow: hidden;
+  user-select: none;
+}
+
+.script-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 10px 12px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-family: 'Cascadia Code', 'Consolas', monospace;
+  font-size: 12px;
+  line-height: 20px;
+  resize: none;
+  outline: none;
+  white-space: pre;
+  overflow: auto;
+  position: static;
+  text-align: left;
+}
+
+.script-hint {
+  margin: 0;
+  color: var(--text-dim);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.script-hint code {
+  color: var(--accent);
+  background: var(--bg-2);
+  padding: 0 4px;
+  border-radius: 4px;
+}
+
+.script-error {
+  margin: 0;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: rgba(239, 68, 68, 0.12);
+  color: #f87171;
+  font-size: 12px;
+  white-space: pre-wrap;
+}
+
+.script-ok {
+  margin: 0;
+  color: #34d399;
+  font-size: 12px;
 }
 </style>

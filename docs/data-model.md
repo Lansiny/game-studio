@@ -144,17 +144,23 @@
   "kind": 0,            // 0 命令列表 / 1 脚本
   "trigger": 0,         // 0 无 / 1 自动执行 / 2 并行处理
   "switchId": 0,        // 自动/并行时用哪个开关启停
+  "params": [],         // 参数：{ name, type, default }，最多 8 个
+  "locals": [],         // 局部变量：每次调用重置，最多 16 个
+  "returns": [],        // 返回值描述
+  "returnSource": { "scope": 0, "index": 0 }, // 命令型返回来源：0 参数 / 1 局部变量 / 2 常量
   "commands": [         // kind 0
     { "key": "text", "indent": 0, "value": { "1": "旅行者", "2": "欢迎来到 Game Studio。", "3": 0, "4": 0 } },
     { "key": "wait", "indent": 0, "value": { "1": 30 } }
   ],
-  "script": { "params": [], "returns": [], "body": "" } // kind 1
+  "script": { "body": "" } // kind 1
 }
 ```
 
 - 命令实例是 `{ key, indent, value, extra? }`：`key` 对应系统数据库里命令类的 `key`，`value` 按该类的属性 id 存参数。
+- 参数/局部变量/返回值放在公共事件顶层（早期版本在 `script` 里，读取时自动迁移）。
+- 属性带 `allowRef: true` 时，命令的 `value` 可以是常量，也可以是引用 `{ "source": "param" | "local", "index": 0 }`；编辑器给这类字段显示「常量 / 参数·名 / 局部·名」来源切换。
 - 条件分支由 `if` / `else` / `endIf` 三条命令和 `indent` 组成；`extra.conditions` 存条件列表。
-- 脚本公共事件的 `script.params` / `returns` 是 `{ name, type, default }` 列表，`body` 是函数体；详见 `docs/event-system.md`。
+- 脚本公共事件的 `body` 是函数体，签名为 `function (game, args)`；`args` 按参数表顺序传入，局部变量通过 `game.getLocal(name)` / `game.setLocal(name, value)` 读写；详见 `docs/event-system.md`。
 
 ## Tileset（地图元件集）
 
@@ -222,7 +228,7 @@
 
 - **GameDB**：`0 角色`（全名/昵称/初始等级/最高等级/职业→引用类 1/行走图(type4, `Graphic\Characters`)/行走图格式(type5→系统数据库类 21)/行走图区块(type1)）、`1 职业`（描述）；角色 3 条、职业 3 条。
 - **StoreDB**：三个全局变量类：`0 (VN)数值`（`kind: "variable"`，属性「数值」= 初始值）、`1 (VS)字符串`（字符串变量，运行时未接）、`2 (VB)开关`（`kind: "switch"`，属性「是否开启」= 初始状态）。数据项 = 一个全局变量/开关，数据项 id 就是运行时编号；模板里有「示例变量」「选项结果」「示例开关」。
-- **SystemDB**：33 个类（下标 0–32），其中 11 个是空占位（只有一行空属性）。有内容的：
+- **SystemDB**：34 个类（下标 0–33），其中 11 个是空占位（只有一行空属性）。有内容的：
 
 | id  | 类名         | 属性要点                                                                 |
 | --- | ------------ | ------------------------------------------------------------------------ |
@@ -241,6 +247,7 @@
 | 30  | 窗口样式     | `kind: "window"`；类型/窗口图片/四边边距/填充方式/背景色/透明度/边框/字号/行高/文字颜色/内边距/对齐；默认样式用 `Graphic\System\WindowBase.png` 九宫格，四边 6px；见 `docs/window-system.md` |
 | 31  | 关闭窗口     | `kind: "command"`、`key: "closeWindow"`，无参数                          |
 | 32  | 显示选项     | `kind: "command"`、`key: "choice"`；选项/取消项/取消时返回值/窗口样式(type5→类30)/位置/背景/结果变量(type5→储存数据库类0)；见 `docs/window-system.md` |
+| 33  | 局部变量操作 | `kind: "command"`、`key: "localVar"`；目标(type10 参数/局部变量)、操作(赋值/加/减/乘/除)、值(可引用)；读写当前调用的作用域 |
 
 ### 角色行走图（精灵图格式）
 
@@ -276,5 +283,5 @@
 
 同一张 48×48 的图里可能混排两种素材：3 列 × 4 行是四方向行走（如 `Actor1.png`），3 列 × 1 行是原地帧动画（如 `!Flame.png` 里的火焰、`!Chest.png` 里的宝箱）。这类图需要建两条几何相同的格式（帧尺寸、区块、图案列数一致，只有「方向数 / 是否偏移 / 行走动画」不同），角色按自己用到的行为引用对应格式。
 
-- **Tileset.json**：一条「室外草地」（A2_outside，kind 2，32 组）；**CommonEvent.json**：一个示例公共事件「向导」（文字 + 等待）。
+- **Tileset.json**：一条「室外草地」（A2_outside，kind 2，32 组）；**CommonEvent.json**：示例公共事件「向导」「选项示例」「问候（参数）」「加法（局部变量 + 返回）」。
 - **Scene**：只有 `Map_0000.json` 一张 20×15、5 层的初始地图：第 0 层草地 + 十字沙路，第 1 层放池塘（第 32 组）和几丛灌木（第 24 组），其余层为空；出生点 (10, 7)；(11, 7) 放了一个「向导」事件（决定键触发、不可穿过，挡住玩家）。

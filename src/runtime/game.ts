@@ -1,5 +1,5 @@
 // 游戏运行时的核心状态：场景、玩家、事件、移动与通行判断。渲染交给 renderer.ts。
-import type { Command, CommonEvent, DataClass, EventCondition, Scene, SystemConfig, Tileset } from '@/types'
+import type { AttrValue, Command, CommonEvent, DataClass, EventCondition, Scene, SystemConfig, Tileset } from '@/types'
 import settings from '@/settings'
 import type { ProjectPayload } from '@/project/reader'
 import { Interpreter } from './interpreter'
@@ -132,6 +132,9 @@ export class Game {
   confirmQueued = false
   ready = false
 
+  /** 脚本事件执行期间的参数/局部变量作用域 */
+  scriptLocals: { names: string[]; values: AttrValue[] } | null = null
+
   private messageResolve: (() => void) | null = null
   private choiceResolve: ((index: number) => void) | null = null
   private frameWaiters: { frames: number; resolve: () => void }[] = []
@@ -225,6 +228,23 @@ export class Game {
 
   setVariable(id: number, value: number) {
     if (id >= 0) this.variables[id] = Number(value) || 0
+  }
+
+  /** 脚本事件里按名称读参数/局部变量 */
+  getLocal(name: string): AttrValue {
+    const scope = this.scriptLocals
+    if (!scope) return ''
+    const index = scope.names.indexOf(String(name))
+    return index < 0 || scope.values[index] === undefined ? '' : scope.values[index]
+  }
+
+  /** 脚本事件里按名称写参数/局部变量 */
+  setLocal(name: string, value: AttrValue): void {
+    const scope = this.scriptLocals
+    if (!scope) return
+    const index = scope.names.indexOf(String(name))
+    if (index < 0) return
+    scope.values[index] = value
   }
 
   log(...args: unknown[]) {

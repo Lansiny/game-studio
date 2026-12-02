@@ -1,6 +1,6 @@
 # 事件系统设计
 
-地图事件与公共事件的设计与实现记录。E1（数据模型、解释器、运行时、模板示例）已实现；事件编辑器尚未做，按文末里程碑推进。
+地图事件与公共事件的设计与实现记录。E1（数据模型、解释器、运行时、模板示例）与公共事件编辑器（命令列表、自动表单、条件分支、签名、脚本模式）已实现；场景编辑器的「事件」页签与事件页编辑尚未做，按文末里程碑推进。
 
 外部参考：Wolf 的指令分类与窗口拼装做法见 `reference-wolf-event-commands.md`（资料，不是规格）。
 
@@ -159,38 +159,38 @@ interface ScriptParam {
 
 - 事件页只引用公共事件：页面执行时按 `commonEventId` 找到公共事件并运行；页面本身不存命令。
 - 命令列表模式：普通命令序列，可被「公共事件」命令调用，也能用自动/并行触发器。
-- 脚本模式：`body` 作为函数体执行，签名 `function (game, args)`；`args` 按参数表顺序传入。
+- 脚本模式：`body` 作为函数体执行，签名 `function (game, args)`；`args` 按参数表顺序传入（未传的用默认值）。
 - 执行：`new Function('game', 'args', body)`，`await fn(game, args)`；返回 Promise 时解释器等待，期间玩家锁定（并行脚本除外）。
+- 参数与局部变量：脚本执行期间运行时设置作用域（参数在前、局部变量在后），用 `game.getLocal(name)` / `game.setLocal(name, value)` 读写；局部变量每次调用重置，需要持久化就用全局变量。命令列表模式用「局部变量操作」命令读写同一作用域。
+- 返回值：命令型在公共事件结尾按 `returnSource`（参数 / 局部变量 / 常量）回传，调用方用「结果存储」接；脚本型直接 `return`，调用方可存到全局变量或调用方局部变量。
+- 调用栈：上限 32 层，超出时抛错并停止；错误信息显示在运行时遮罩上。
 - 错误：抛错时运行时停在错误遮罩上，显示公共事件名和错误信息。
-- 调用：公共事件命令的实参按被调事件的参数表**可视化生成**——每个参数一行，常量/变量下拉切换，数字框/文本框/勾选框按类型；返回值用变量下拉（含「不保存」）。作者不手写 `args` 结构。
+- 调用：公共事件命令的实参按被调事件的参数表**可视化生成**——每个参数一行，常量/全局变量/调用方参数或局部变量切换，数字框/文本框/勾选框按类型；结果存储同样可视化。作者不手写 `args` 结构。
 - 脚本可用的 `game` API：
 
-| 成员                                         | 说明                       |
-| -------------------------------------------- | -------------------------- |
-| `game.scene`                                 | 当前场景数据               |
-| `game.player`                                | `{ x, y, dir }`            |
-| `game.switches.get(id)` / `.set(id, value)`  | 开关读写                   |
-| `game.variables.get(id)` / `.set(id, value)` | 变量读写                   |
-| `game.showText(lines, speaker?)`             | 弹消息窗，等确认后 resolve |
-| `game.transfer(sceneId, x, y, direction?)`   | 场所移动，等转场结束       |
-| `game.wait(frames)`                          | 等待若干帧                 |
-| `game.callCommonEvent(id, ...args)`          | 调用其他公共事件           |
-| `game.log(...args)`                          | 输出到开发者工具           |
+| 成员                                           | 说明                         |
+| ---------------------------------------------- | ---------------------------- |
+| `game.scene`                                   | 当前场景数据                 |
+| `game.player`                                  | `{ x, y, dir }`              |
+| `game.getSwitch(id)` / `setSwitch(id, value)`  | 开关读写                     |
+| `game.getVariable(id)` / `setVariable(id, v)`  | 变量读写                     |
+| `game.getLocal(name)` / `setLocal(name, value)` | 当前调用的参数/局部变量读写  |
+| `game.showText(lines, speaker?)`               | 弹消息窗，等确认后 resolve   |
+| `game.transfer(sceneId, x, y, direction?)`     | 场所移动，等转场结束         |
+| `game.wait(frames)`                            | 等待若干帧                   |
+| `game.startCommonEvent(id)`                    | 调用其他公共事件（命令型）   |
+| `game.log(...args)`                            | 输出到开发者工具             |
 
-示例（参数 `gold`，返回布尔）：
+示例（参数 `a`、`b`，局部变量 `sum`，返回和）：
 
 ```js
-if (game.variables.get(1) >= gold) {
-  game.variables.set(1, game.variables.get(1) - gold)
-  await game.showText(['买下了。'])
-  return true
-}
-await game.showText(['金币不够。'])
-return false
+const total = Number(args[0]) + Number(args[1])
+game.setLocal('sum', total)
+return game.getLocal('sum')
 ```
 
 - 安全边界：脚本由项目作者编写、在本机运行；Electron 开了 Node 集成，无法真正沙箱，只提示「只运行可信项目」。
-- 编辑器：公共事件页顶部切「命令列表 / 脚本」；脚本模式显示参数表（名称、类型、默认值）、返回值表、代码框（等宽字体、Tab 缩进、保存时 `new Function` 语法检查并定位行）；两种模式互斥，切换保留另一份数据。
+- 编辑器：参数/局部/返回在「参数与返回…」弹窗维护；脚本模式有行号、Tab 缩进、语法检查（错误定位到行）、API 提示；两种模式互斥，切换保留另一份数据。
 
 ## 触发器与执行规则
 
@@ -225,20 +225,33 @@ return false
 
 ### 公共事件编辑器
 
-- 左侧列表（编号、名称、类型、触发器、开关）、右侧名称/类型/触发器/开关 + 命令行或脚本编辑；命令行组件与地图事件共用。
-- 命令行列表：显示缩进层级；按钮：插入（命令选择器，列出「事件命令」类的数据项，按 note 分组）、编辑（按属性自动生成表单）、删除、上移、下移。
-- 条件分支：插入时自动生成 `if` + `endIf`，可在分支内插命令、在 `if`/`else` 之间切换；缩进由编辑器维护，不允许手改。
-- 公共事件命令：选好公共事件后，按参数表生成实参行，返回值选变量。
+三栏：左 280px 列表、中间命令列表或脚本、右侧 280px 详情。
+
+- 左栏：搜索（编号/名称）、新建/复制/删除；每行显示编号、名称、`ƒ` 签名徽标与类型（命令/脚本）。
+- 顶部：名称输入、命令列表/脚本分段按钮、引用数与摘要；第二行是触发、开关（自动/并行时）、参数与返回…、详情开关。
+- 工具栏（Teleport 进主工具栏）：插入命令、编辑、删除、上移、下移、撤销、重做、添加否则；脚本模式换成语法检查与参数与返回。
+- 命令列表：缩进导轨显示层级与 `if/else/endIf` 结构；摘要按命令类属性生成；双击编辑；Insert/Enter/Delete/Ctrl+↑↓/Ctrl+Z/Y 快捷键。
+- 命令选择器：按命令类 `note` 归入分类（文字与窗口、流程控制、场景与移动、系统），支持搜索；`if` 插入时自动补 `endIf`，`else` 只能由「添加否则」插入。
+- 命令表单：按命令类属性自动生成控件（`CommandForm` + `FieldControl`），跳过隐藏的 type 0；条件分支内嵌条件编辑器；公共事件调用按目标签名生成实参行（常量 / 全局变量 / 调用方的参数或局部变量）与结果存储（全局变量 / 调用方局部变量）。
+- 撤销栈上限 50；每次改动立即 `writeCommonEvent` 写回 store，切场景/关闭前统一落盘。
+- 签名弹窗（`SignatureForm`）：参数表（名称/类型/默认值，最多 8）、局部变量表（最多 16）、返回值表；命令型只能 1 个返回并选来源（参数/局部变量/常量），脚本型可多条。
+- 脚本模式：分段按钮切换后显示参数/局部/返回摘要、行号栏与代码框（Tab 插入两空格、行号随滚动）、语法检查（`new Function('game','args',body)`，错误定位到行）、可用 API 提示；切回命令列表保留原来的命令。
+
+### 场景编辑器「事件」页签（未做）
+
+- 右栏新增「事件」页签：列表显示编号、名称、坐标、页数；按钮：新建、删除、编辑。
+- 事件模式画布按坐标绘制事件图标（角色图首帧，没有角色图时画编号方块），点击选中、拖拽改坐标（吸附格子），右键菜单：新建、编辑、删除。
+- 双击事件打开事件编辑页（条件、图形、触发器、优先级、可穿过、公共事件引用）。
 
 ## 运行时
 
 模块划分：
 
-- `src/runtime/interpreter.ts`：解释器。`frames` 是调用栈（每帧命令列表 + 下标）；`run()` 是 async 循环，处理器返回的 Promise 会让它挂起；`callCommonEvent()` 压栈、`jumpIfFalse()/skipElse()` 处理分支跳转。
+- `src/runtime/interpreter.ts`：解释器。`frames` 是调用栈（每帧命令列表 + 下标 + 事件的参数/局部变量作用域）；`run()` 是 async 循环，处理器返回的 Promise 会让它挂起；`callCommonEvent()` 压栈并限制 32 层、`jumpIfFalse()/skipElse()` 处理分支跳转、帧结束时按 `returnSource` 回传。
 - `src/runtime/commands.ts`：处理器表 `HANDLERS`，按命令 `key` 分发；`commandParam()` 按命令类属性 label 取参数。
 - `src/runtime/event.ts`：事件实例。`page(game)` 从最后一页往前找第一个条件满足的页。
 - `src/runtime/conditions.ts`：条件求值（开关 / 变量 / 数据项属性），以及 `systemClass()`、`readItemValue()` 等数据查询。
-- `src/runtime/script.ts`：脚本公共事件的编译（`new Function('game','args',body)`）、参数绑定与返回值写变量。
+- `src/runtime/script.ts`：脚本公共事件的编译（`new Function('game','args',body)`）、参数绑定、设置 `game.scriptLocals` 作用域、返回值写变量。
 - `src/runtime/game.ts`：持有 `events`、`switches`、`variables`、`interpreter`、`message`、`pendingTransfer`；每帧检测触发器、推进等待与移动。
 - `src/runtime/renderer.ts`：按优先级把事件与玩家排序绘制；事件图形用角色图切帧（48×48、3×4 图案、4×2 区块）。
 - `src/runtime/GameRuntime.vue`：消息窗、转场遮罩、确认键、脚本错误遮罩、HUD。
@@ -249,7 +262,7 @@ return false
 - 显示文字：把「内容」按行拆开，弹出消息窗，等待确认键（Z / 回车 / 空格）。
 - 场所移动：淡出 240ms → 切到目标场景、玩家放到目标格、重建世界、相机 `snapCamera` → 淡入；开关/变量/玩家状态保留。
 - 等待：按帧倒计时（`dt * 60`）。
-- 公共事件：命令列表压栈执行；脚本类型直接 await，返回值写变量；递归深度上限未加（E3）。
+- 公共事件：命令列表压栈执行；脚本类型直接 await，返回值写变量；调用栈上限 32 层。
 - 条件分支：`if` 按条件列表求值，不成立时跳到同缩进的 `else` 或 `endIf`；`indent` 决定归属。
 - 自动执行：每帧在没有解释器时检查，执行完自然回到检查；死循环风险由「条件变化」保证。
 - 并行处理：未实现（E3）。
@@ -261,8 +274,8 @@ return false
 - `src/store/index.ts`：`commonEvent` 改为 `CommonEvent[]`。
 - `src/runtime/interpreter.ts`、`commands.ts`、`event.ts`、`conditions.ts`、`script.ts`：新增。
 - `src/runtime/game.ts`、`renderer.ts`、`GameRuntime.vue`：接入事件、消息窗、转场、确认键。
-- `template/Data/SystemDB.json`：10 个命令类、1 个窗口样式类；开关/变量在 `StoreDB.json` 的 `(VB)开关` / `(VN)数值` 类。
-- `template/Data/CommonEvent.json`：示例公共事件「向导」。
+- `template/Data/SystemDB.json`：34 个类（0–33），其中 11 个命令类（22–29、31–33）、1 个窗口样式类（30）；开关/变量在 `StoreDB.json` 的 `(VB)开关` / `(VN)数值` 类。
+- `template/Data/CommonEvent.json`：示例公共事件「向导」「选项示例」「问候（参数）」「加法（局部变量 + 返回）」。
 - `template/Scene/Map_0000.json`：引用该公共事件的地图事件。
 - 尚未做（E2）：`src/views/Scene.vue` 的事件页签/事件编辑页、`src/views/CommonEvent.vue`、`Database.vue` 的类型 8 控件、`CommandList/CommandForm/ConditionList` 组件。
 
