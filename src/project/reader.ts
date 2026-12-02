@@ -1,5 +1,5 @@
 // 项目目录的读取与 SystemConfig 归一化。编辑器和游戏运行时共用这一份，避免两边解析逐渐分叉。
-import type { Command, CommonEvent, DataClass, Event, EventPage, Scene, SystemConfig, Tileset } from '@/types'
+import type { Command, CommonEvent, DataClass, Event, EventPage, Scene, ScriptParam, SystemConfig, Tileset } from '@/types'
 import settings from '@/settings'
 
 const fs: typeof import('fs') = window.require('fs')
@@ -139,20 +139,49 @@ export function normalizeEvent(raw: Partial<Event> | null | undefined): Event {
   }
 }
 
+function normalizeScriptParam(raw: Partial<ScriptParam> | null | undefined): ScriptParam {
+  const source = raw || {}
+  const type = [0, 1, 2, 3].includes(Number(source.type)) ? (Number(source.type) as ScriptParam['type']) : 0
+  let fallback: ScriptParam['default'] = 0
+  if (type === 1) fallback = ''
+  if (type === 2) fallback = false
+  if (type === 3) fallback = null
+  return {
+    name: typeof source.name === 'string' && source.name ? source.name : '',
+    type,
+    default: source.default === undefined ? fallback : source.default,
+  }
+}
+
 export function normalizeCommonEvent(raw: Partial<CommonEvent> | null | undefined): CommonEvent {
   const source = raw || {}
-  const script = source.script || ({} as CommonEvent['script'])
+  // 旧数据把参数/返回值放在 script 里，读取时迁到顶层
+  const legacy = (source.script || {}) as Partial<CommonEvent['script']> & { params?: unknown[]; returns?: unknown[] }
+  const rawParams = Array.isArray(source.params) ? source.params : Array.isArray(legacy.params) ? legacy.params : []
+  const rawReturns = Array.isArray(source.returns) ? source.returns : Array.isArray(legacy.returns) ? legacy.returns : []
+  const rawLocals = Array.isArray(source.locals) ? source.locals : []
+  const returnSource = source.returnSource
+  const normalizedReturnSource =
+    returnSource && [0, 1, 2].includes(Number(returnSource.scope))
+      ? {
+          scope: Number(returnSource.scope) as 0 | 1 | 2,
+          index: Math.max(0, Math.floor(Number(returnSource.index) || 0)),
+          value: returnSource.value,
+        }
+      : undefined
   return {
     id: Number(source.id) || 0,
     name: typeof source.name === 'string' ? source.name : '',
     kind: Number(source.kind) === 1 ? 1 : 0,
     trigger: [0, 1, 2].includes(Number(source.trigger)) ? (Number(source.trigger) as CommonEvent['trigger']) : 0,
     switchId: Math.max(0, Math.floor(Number(source.switchId) || 0)),
+    params: rawParams.map((param) => normalizeScriptParam(param as Partial<ScriptParam>)),
+    locals: rawLocals.map((param) => normalizeScriptParam(param as Partial<ScriptParam>)),
+    returns: rawReturns.map((param) => normalizeScriptParam(param as Partial<ScriptParam>)),
+    returnSource: normalizedReturnSource,
     commands: Array.isArray(source.commands) ? source.commands.map(normalizeCommand) : [],
     script: {
-      params: Array.isArray(script.params) ? script.params : [],
-      returns: Array.isArray(script.returns) ? script.returns : [],
-      body: typeof script.body === 'string' ? script.body : '',
+      body: typeof legacy.body === 'string' ? legacy.body : '',
     },
   }
 }

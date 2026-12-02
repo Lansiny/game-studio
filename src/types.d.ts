@@ -1,7 +1,7 @@
 // 数据模型类型。只给编辑器（Volar / TS）做补全与检查，不参与构建。
 
-/** 属性类型：0 禁用 / 1 数值 / 2 字符串 / 3 开关 / 4 资源路径 / 5 数据项选择 / 6 自定义选项 / 7 场景选择 / 8 公共事件 */
-export type AttrType = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8
+/** 属性类型：0 禁用 / 1 数值 / 2 字符串 / 3 开关 / 4 资源路径 / 5 数据项选择 / 6 自定义选项 / 7 场景选择 / 8 公共事件；9 取值来源 / 10 局部变量选择 见事件命令 */
+export type AttrType = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10
 
 /** 属性取值：字符串、数值、开关（0/1）或引用下标 */
 export type AttrValue = string | number | boolean | null
@@ -141,10 +141,20 @@ export interface CommonEvent {
   trigger: 0 | 1 | 2
   /** 自动/并行时用来启停，指向「开关」类数据项，0 表示不用 */
   switchId: number
+  /** 入参：每次调用绑定，命令型与脚本型共用 */
+  params: ScriptParam[]
+  /** 局部变量：每次调用新建作用域，初始值取 default */
+  locals: ScriptParam[]
+  /** 返回值声明；脚本型可多条，命令型最多一条 */
+  returns: ScriptParam[]
+  /** 命令型：事件结束时从参数/局部变量/常量取值回传调用方 */
+  returnSource?: {
+    scope: 0 | 1 | 2
+    index?: number
+    value?: AttrValue
+  }
   commands: Command[]
   script: {
-    params: ScriptParam[]
-    returns: ScriptParam[]
     body: string
   }
 }
