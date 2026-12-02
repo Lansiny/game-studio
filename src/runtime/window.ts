@@ -29,6 +29,11 @@ export interface WindowStyle {
   align: 0 | 1 | 2
   /** 选项/列表选中行的底图，相对 Assets；空表示用强调色块 */
   cursorImage: string
+  /** 选中高亮图的九宫格四边边距，源图像素 */
+  cursorLeft: number
+  cursorTop: number
+  cursorRight: number
+  cursorBottom: number
 }
 
 export const DEFAULT_WINDOW_STYLE: WindowStyle = {
@@ -52,6 +57,10 @@ export const DEFAULT_WINDOW_STYLE: WindowStyle = {
   padding: 16,
   align: 0,
   cursorImage: '',
+  cursorLeft: 4,
+  cursorTop: 4,
+  cursorRight: 4,
+  cursorBottom: 4,
 }
 
 const COLOR = /^#([0-9a-f]{6}|[0-9a-f]{8})$/i
@@ -120,6 +129,10 @@ export function resolveWindowStyle(systemDB: DataClass[], styleId: number): Wind
     padding: clamp(readNumber('内边距', DEFAULT_WINDOW_STYLE.padding), 0, 64),
     align: align as 0 | 1 | 2,
     cursorImage: toText(read(cls, item, '选中高亮图片', ''), ''),
+    cursorLeft: clamp(readNumber('光标左边距', 4), 0, 512),
+    cursorTop: clamp(readNumber('光标上边距', 4), 0, 512),
+    cursorRight: clamp(readNumber('光标右边距', 4), 0, 512),
+    cursorBottom: clamp(readNumber('光标下边距', 4), 0, 512),
   }
 }
 

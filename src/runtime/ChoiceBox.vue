@@ -65,15 +65,26 @@ export default {
   },
   methods: {
     rowStyle(index) {
-      if (index !== this.activeIndex) return {}
+      const style = this.style
+      const widths = `${style.cursorTop}px ${style.cursorRight}px ${style.cursorBottom}px ${style.cursorLeft}px`
+      const base = {
+        borderStyle: 'solid',
+        borderWidth: widths,
+        borderColor: 'transparent',
+        boxSizing: 'border-box',
+        padding: `0 ${Math.max(0, 10 - style.cursorRight)}px 0 ${Math.max(0, 10 - style.cursorLeft)}px`,
+      }
+      if (index !== this.activeIndex) return base
       if (this.cursorUrl) {
         return {
-          backgroundImage: `url("${this.cursorUrl}")`,
-          backgroundSize: '100% 100%',
-          backgroundRepeat: 'no-repeat',
+          ...base,
+          borderImageSource: `url("${this.cursorUrl}")`,
+          borderImageSlice: `${style.cursorTop} ${style.cursorRight} ${style.cursorBottom} ${style.cursorLeft} fill`,
+          borderImageWidth: widths,
+          borderImageRepeat: 'stretch',
         }
       }
-      return { background: 'rgba(79, 140, 255, 0.28)' }
+      return { ...base, background: 'rgba(79, 140, 255, 0.28)' }
     },
   },
 }
@@ -95,8 +106,9 @@ export default {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 4px 10px;
+  min-height: 32px;
   white-space: nowrap;
+  border-radius: 0;
 }
 
 .arrow {
