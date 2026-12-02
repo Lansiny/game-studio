@@ -117,7 +117,7 @@ interface CommonEvent {
 | 29    | 结束分支 | `endIf`           | —                                                         | 分支结束                     |
 | 30    | 开关     | —                 | `kind: 'switch'`，属性「说明」                            | 每个开关一条数据项           |
 | 31    | 变量     | —                 | `kind: 'variable'`，属性「初始值」                        | 每个变量一条数据项           |
-| 33    | 关闭窗口 | `closeWindow`     | —                                                         | W1 计划：关闭消息窗，见 `docs/window-system.md` |
+| 33    | 关闭窗口 | `closeWindow`     | —                                                         | 关闭消息窗，见 `docs/window-system.md` |
 
 - 类型 8「公共事件」是新增的属性类型：下拉选 `CommonEvent.json` 里的公共事件；数据库编辑器也要支持这个类型（E2）。
 - 条件分支的条件列表复用 `EventCondition` 结构，`extra.conditions` 存一份，编辑体验与页面条件一致。

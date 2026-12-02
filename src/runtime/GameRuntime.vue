@@ -12,10 +12,14 @@
       <span>{{ hud.speed }} 格/秒</span>
       <span>{{ hud.fps }} FPS</span>
     </div>
-    <div v-if="messageView" class="message">
-      <div v-if="messageView.speaker" class="speaker">{{ messageView.speaker }}</div>
-      <div v-for="(line, index) in messageView.lines" :key="'line-' + index" class="line">{{ line }}</div>
-      <div class="message-next">确认 ▼</div>
+    <div v-if="messageView && messageView.background === 1" class="message-dim"></div>
+    <div v-if="messageView" class="message-layer" :class="'pos-' + messageView.position">
+      <WindowBox
+        :style="windowStyle"
+        :image-url="windowImageUrl"
+        :speaker="messageView.speaker"
+        :lines="messageView.lines"
+      />
     </div>
     <div class="fade" :class="{ 'fade-on': fade }"></div>
     <div v-if="!error && !messageView" class="hint">Esc 退出 · F3 调试 · Z/回车 确认</div>
@@ -26,6 +30,8 @@
 import { readProject } from '@/project/reader'
 import { Game } from './game'
 import { RuntimeRenderer } from './renderer'
+import WindowBox from './WindowBox.vue'
+import { resolveWindowStyle } from './window'
 
 const { ipcRenderer } = window.require('electron')
 
@@ -42,6 +48,7 @@ const KEY_DIRECTION = {
 
 export default {
   name: 'GameRuntime',
+  components: { WindowBox },
   data() {
     return {
       viewW: 768,
@@ -58,6 +65,9 @@ export default {
       fade: false,
       transferring: false,
       messageView: null,
+      messageKey: '',
+      windowStyle: null,
+      windowImageUrl: '',
       scriptErrorView: null,
     }
   },
@@ -139,7 +149,33 @@ export default {
       const game = this.game
       if (!game) return
       const message = game.message
-      this.messageView = message ? { speaker: message.speaker, lines: message.lines.slice() } : null
+      const key = message
+        ? `${message.styleId}|${message.speaker}|${message.lines.join('\n')}|${message.position}|${message.background}`
+        : ''
+      if (key !== this.messageKey) {
+        this.messageKey = key
+        if (!message) {
+          this.messageView = null
+          this.windowStyle = null
+          this.windowImageUrl = ''
+        } else {
+          const style = resolveWindowStyle(game.payload.data.systemDB, message.styleId)
+          const transparent = message.background === 2
+          this.windowStyle = transparent
+            ? { ...style, type: 0, background: '#000000', opacity: 0, borderWidth: 0 }
+            : style
+          this.windowImageUrl =
+            !transparent && style.type === 1 && style.image && this.renderer
+              ? this.renderer.assetUrl(style.image)
+              : ''
+          this.messageView = {
+            speaker: message.speaker,
+            lines: message.lines.slice(),
+            position: message.position,
+            background: message.background,
+          }
+        }
+      }
       this.scriptErrorView = game.scriptError ? { ...game.scriptError } : null
     },
     syncHud() {
@@ -226,36 +262,33 @@ export default {
   pointer-events: none;
 }
 
-.message {
+.message-dim {
   position: absolute;
-  left: 14px;
-  right: 14px;
-  bottom: 14px;
-  padding: 12px 16px 24px;
-  border-radius: 8px;
-  background: rgba(12, 14, 19, 0.92);
-  border: 1px solid #2a2f3a;
-  color: #e6e8ec;
-  font: 15px/1.7 'Segoe UI', 'Microsoft YaHei UI', sans-serif;
+  inset: 0;
+  z-index: 2;
+  background: rgba(0, 0, 0, 0.45);
   pointer-events: none;
 }
 
-.message .speaker {
-  margin-bottom: 4px;
-  color: #4f8cff;
-  font-weight: 600;
-}
-
-.message .line {
-  white-space: pre-wrap;
-}
-
-.message-next {
+.message-layer {
   position: absolute;
-  right: 14px;
-  bottom: 4px;
-  color: rgba(230, 232, 236, 0.5);
-  font-size: 12px;
+  left: 16px;
+  right: 16px;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.message-layer.pos-0 {
+  bottom: 14px;
+}
+
+.message-layer.pos-1 {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.message-layer.pos-2 {
+  top: 14px;
 }
 
 .fade {

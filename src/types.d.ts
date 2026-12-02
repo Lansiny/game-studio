@@ -40,8 +40,8 @@ export interface DataClass {
   copyClass: number
   attr: Attr[]
   itemList: DataItem[]
-  /** 事件系统用：普通数据类省略；command 事件命令定义 / switch 开关定义 / variable 变量定义 */
-  kind?: 'data' | 'command' | 'switch' | 'variable'
+  /** 事件系统用：普通数据类省略；command 事件命令定义 / switch 开关定义 / variable 变量定义 / window 窗口样式 */
+  kind?: 'data' | 'command' | 'switch' | 'variable' | 'window'
   /** 仅 command：稳定标识，解释器按它找处理器，改类顺序不影响引用 */
   key?: string
 }

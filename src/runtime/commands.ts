@@ -29,7 +29,15 @@ const HANDLERS: Record<string, Handler> = {
   text: async ({ game, command }) => {
     const lines = String(commandParam(game, command, '内容', '')).split('\n')
     const speaker = String(commandParam(game, command, '说话人', '') || '')
-    await game.showText(lines, speaker)
+    const styleId = Math.max(0, Math.round(Number(commandParam(game, command, '窗口样式', 1)) || 1))
+    const position = Math.max(0, Math.round(Number(commandParam(game, command, '位置', 0)) || 0))
+    const background = Math.max(0, Math.round(Number(commandParam(game, command, '背景', 0)) || 0))
+    await game.showText(lines, speaker, styleId, position, background)
+    return false
+  },
+
+  closeWindow: ({ game }) => {
+    game.closeMessage()
     return false
   },
 

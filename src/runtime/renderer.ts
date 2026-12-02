@@ -16,7 +16,7 @@ export class RuntimeRenderer {
     this.prefixPath = prefixPath
   }
 
-  private assetUrl(relative: string): string {
+  assetUrl(relative: string): string {
     const absolute = path.join(this.prefixPath, 'Assets', relative)
     return 'file:///' + encodeURI(absolute.replace(/\\/g, '/'))
   }

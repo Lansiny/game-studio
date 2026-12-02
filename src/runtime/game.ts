@@ -51,6 +51,12 @@ export interface PlayerState {
 export interface MessageState {
   lines: string[]
   speaker: string
+  /** 系统数据库「窗口样式」类里的数据项 id */
+  styleId: number
+  /** 0 下 / 1 中 / 2 上 */
+  position: number
+  /** 0 窗口 / 1 暗淡 / 2 透明 */
+  background: number
 }
 
 export interface ScriptError {
@@ -448,14 +454,24 @@ export class Game {
     if (this.interpreter === interpreter) this.interpreter = null
   }
 
-  showText(lines: string[], speaker = ''): Promise<void> {
-    this.message = { lines: lines.length ? lines : [''], speaker }
+  showText(lines: string[], speaker = '', styleId = 1, position = 0, background = 0): Promise<void> {
+    this.message = {
+      lines: lines.length ? lines : [''],
+      speaker,
+      styleId: Math.max(0, Math.round(Number(styleId) || 0)),
+      position: Math.min(2, Math.max(0, Math.round(Number(position) || 0))),
+      background: Math.min(2, Math.max(0, Math.round(Number(background) || 0))),
+    }
     return new Promise((resolve) => {
       this.messageResolve = resolve
     })
   }
 
   confirmMessage() {
+    this.closeMessage()
+  }
+
+  closeMessage() {
     if (!this.message) return
     this.message = null
     const resolve = this.messageResolve
